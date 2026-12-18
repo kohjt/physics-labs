@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>비열 실험실 — 물질별 비열 비교 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🌡️ 비열 실험실 — Q = m·c·ΔT</h1>
+    <p>같은 열을 받아도 온도 상승이 다르다 · 물 4186 &gt; 기름 2000 &gt; 알루미늄 900 &gt; 구리 385 · 비열 측정·열평형</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>⚙️ 실험 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-title">물질 선택</div>
+        <div class="quick-btns">
+          <button class="qbtn on" data-s="water">💧 물</button>
+          <button class="qbtn" data-s="oil">🛢️ 기름</button>
+          <button class="qbtn" data-s="sand">🏖️ 모래</button>
+          <button class="qbtn" data-s="iron">🔩 철</button>
+          <button class="qbtn" data-s="copper">🥉 구리</button>
+          <button class="qbtn" data-s="alum">⚙️ 알루미늄</button>
+        </div>
+        <div class="ctrl-row"><label>질량 m</label><input type="range" id="m-slider" class="nicer" min="0.5" max="3" step="0.1" value="1"><span class="val" id="m-out">1.0 kg</span></div>
+        <div class="ctrl-row"><label>히터 출력</label><input type="range" id="p-slider" class="nicer" min="50" max="300" step="10" value="100"><span class="val" id="p-out">100 W</span></div>
+        <div class="ctl-row"><button class="btn small" id="reset-btn">↺ 온도 리셋</button></div>
+      </div>
+
+      <h3>📊 측정 결과</h3>
+      <div class="meter" id="sc-out"></div>
+
+      <h3>비열 설명</h3>
+      <div class="meter">
+        <b>비열</b>: 1 kg의 물질 온도를 1 K 올리는 데 필요한 열량 — Q = m·c·ΔT.<br><br>
+        <b>비열 측정 원리</b>: 히터로 열을 공급(Q = P·t)하고 온도 상승 ΔT를 재면 c = Q/(m·ΔT). 같은 조건에서 <b>온도가 덜 오르는 물질이 비열이 큰 물질</b>.<br><br>
+        <b>비열 순위 (J/(kg·K))</b>: 물 4186 &gt; 기름 2000 &gt; 알루미늄 900 &gt; 모래 830 &gt; 철 450 &gt; 구리 385.<br>
+        물은 분자 간 수소결합으로 회전·진동 자유도가 많아 열을 흡수할 방법이 많음 → 비열 최대!<br><br>
+        <b>물의 비열이 큰 결과</b>:<br>
+        · 해안의 낮·밤 온도차가 내륙보다 작음 (바다가 온도 조절)<br>
+        · 자동차 냉각수·난방 순환수로 물 사용<br>
+        · 서울 7월 바다 수영장 물이 아침에 차가움<br>
+        · 사막의 모래(비열 작음)는 낮엔 뜨겁고 밤엔 차가움<br><br>
+        <b>열평형</b>: 뜨거운 물체 + 차가운 물체 → T_f = (m₁c₁T₁ + m₂c₂T₂)/(m₁c₁ + m₂c₂). 비열이 큰 쪽이 온도를 덜 변하게 함 — 물 1kg + 철 1kg 섞으면 철이 물보다 훨씬 크게 변함.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  비열: Q = m·c·ΔT · 측정 c = Q/(m·ΔT) · 물 4186 최대 · 열평형 T_f = ΣmcT/Σmc
+</footer>
+
+<script src="specheat.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

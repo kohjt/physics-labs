@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>동전 확률 실험실 — N개 동전 시행 누적과 이항분포 비교 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🪙 동전 확률 실험실 — 앞면 개수 분포 vs 이항분포</h1>
+    <p>동전 N개를 던져 앞면 개수(0~N)를 누적 · 앞·뒤 확률 1/2 · 이항분포 B(N, 1/2)와 비교</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>실험 설정</h3>
+      <div class="sup-row"><span>동전 개수 N</span><input type="range" id="n-slider" min="2" max="20" step="1" value="10"><b id="n-out">10개</b></div>
+      <div class="ctl-row">
+        <button class="btn small" id="run-1">1회</button>
+        <button class="btn small" id="run-10">10회</button>
+        <button class="btn small" id="run-100">100회</button>
+        <button class="btn small" id="run-1000">1,000회</button>
+      </div>
+      <div class="ctl-row">
+        <button class="btn small ghost" id="auto-btn">▶ 자동 시행</button>
+        <button class="btn small ghost" id="reset-btn">↺ 리셋</button>
+      </div>
+      <p class="hint">동전 개수 N을 바꾸면 누적 분포는 <b>초기화</b>됩니다 — 분포 모양(이항분포)이 N에 따라 바뀌는지 관찰하세요.</p>
+
+      <h3>결과 누적 — 이론 확률 비교</h3>
+      <div class="meter" id="table-out"></div>
+
+      <h3>요약 — 평균·분산</h3>
+      <div class="meter" id="sum-out"></div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  이론 확률 (이항분포 B(N, ½)): P(k) = C(N,k)·(1/2)ᴺ · 평균 N·p = N/2 · 분산 N·p(1−p) = N/4 —
+  실험적 확률 = 누적 횟수 / 전체 시행 수 · N개 동전을 던져 앞면 k개가 나올 확률
+</footer>
+
+<script src="coin.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

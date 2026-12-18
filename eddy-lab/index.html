@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>자기 브레이크 실험실 — 와전류 감속 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🧲 자기 브레이크 실험실 — 도체판과 자석의 와전류</h1>
+    <p>패러데이 법칙 ε = −dΦ/dt → 와전류 → 렌츠 법칙 반대 방향 자기장 → 감속력 F = B²L²v/R</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>⚙️ 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-row"><label>자기장 B</label><input type="range" id="b-slider" class="nicer" min="0" max="2" step="0.1" value="0.8"><span class="val" id="b-out">0.80 T</span></div>
+        <div class="ctrl-row"><label>초기 속도</label><input type="range" id="v-slider" class="nicer" min="0.5" max="3" step="0.1" value="2"><span class="val" id="v-out">2.0 m/s</span></div>
+        <div class="ctl-row"><button class="btn small" id="push-btn">▶ 밀어주기</button></div>
+      </div>
+
+      <h3>📊 상태</h3>
+      <div class="meter" id="eddy-out"></div>
+
+      <h3>자기 브레이크 설명</h3>
+      <div class="meter">
+        <b>와전류 (에디 전류)</b>: 도체가 자기장을 통과하면 판 안에 소용돌이 모양 전류가 흐른다.<br><br>
+        <b>원리 (4단계)</b>:<br>
+        ① 도체판이 자기장에 진입 → 판을 통과하는 자속 Φ가 변화<br>
+        ② 패러데이 법칙: 변화하는 자속이 유도 기전력 ε = −dΦ/dt 발생<br>
+        ③ 도체판은 닫힌 경로 → 유도 전류가 소용돌이(와전류)로 흐름<br>
+        ④ 렌츠 법칙: 와전류의 자기장은 자속 변화를 <b>반대</b>하는 방향<br><br>
+        <b>결과</b>: 자석과 와전류 사이에 <b>반발력(감속력)</b> — F = B²·L²·v/R.<br>
+        · 속도 v에 <b>비례</b> — 빠를수록 강하게 감속 (부드러운 정지)<br>
+        · B²에 비례 — 자석을 강하게 하면 브레이크도 강해짐<br>
+        · 접촉·마찰 없음! — 소모품 없는 브레이크<br><br>
+        <b>실제 활용</b>: 고속철도·롤러코스터 비상 제동, 전기 미터, 금속 탐지기, 트램 회생 제동.<br><br>
+        <b>관찰</b>: B = 0이면 등속 운동, B를 올리면 빠르게 감속.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  와전류: 패러데이 ε = −dΦ/dt → 렌츠 반대 자기장 → 감속 F = B²L²v/R · 접촉 없는 브레이크
+</footer>
+
+<script src="eddy.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

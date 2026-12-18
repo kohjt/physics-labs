@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>등전위선 실험실 — 전기장과 전위 분포 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🗺️ 등전위선 실험실 — 전하 배치와 전위 분포</h1>
+    <p>물리학 실험 [12물실03-01] 회로 시험기로 등전위선 그리기 · V = kq/r 중첩 · 전기장 ⟂ 등전위선</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>전하 배치</h3>
+      <div class="ctl-row" id="preset-btns"></div>
+      <div class="sup-row"><span>탐침 위치 드래그</span><span>실험대를 클릭·드래그</span></div>
+      <div class="sup-row"><span>등전위선 전위 간격</span><input type="range" id="step-slider" min="0.5" max="5" step="0.5" value="2"><b id="step-out">2 kV</b></div>
+
+      <h3>회로 시험기 (탐침 측정)</h3>
+      <div class="meter" id="probe-out"></div>
+
+      <h3>등전위선·전기장 설명</h3>
+      <div class="meter" id="explain">
+        <b>전위</b>: 점전하 q에서 거리 r일 때 V = k·q/r — 여러 전하의 전위는 <b>스칼라라서 그냥 더한다</b>.<br><br>
+        <b>등전위선</b>: 전위가 같은 점들을 이은 선 — 회로 시험기 두 탐침의 전위차가 0인 선을 따라 그리면 나타난다. 등전위선 위를 이동해도 일을 하지 않는다.<br><br>
+        <b>전기장과의 관계</b>: 전기력선은 <b>등전위선에 항상 수직</b>이고, 등전위선이 촘촘할수록 전기장이 세다 (고르게 퍼져 있으면 약하다). 전기력선 방향으로 전위가 낮아진다.<br><br>
+        <b>양전하에서는 방사형 원</b> (거리의 역수) · 쌍극자(+−)는 대칭 뒤틀린 곡선 — 배치를 바꿔 관찰하세요.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  전위 V = k·q/r (스칼라 합) · 전기장 E = k·q/r² (벡터 합) · 등전위선 ⟂ 전기력선 ·
+  전기력선 방향으로 전위 ↓ · 등전위선 위 이동: 일 0 · V–d 그래프 기울기 = E
+</footer>
+
+<script src="field.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

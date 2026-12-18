@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>수소 스펙트럼 실험실 — 에너지 준위 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🌈 수소 스펙트럼 실험실 — 에너지 준위와 방출선</h1>
+    <p>1/λ = R(1/n₁² − 1/n₂²) · E_n = −13.6/n² eV · 발머 계열 가시광선 4줄 · 선 스펙트럼</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>⚙️ 계열 선택</h3>
+      <div class="ctrl-box">
+        <div class="quick-btns">
+          <button class="qbtn" data-s="1">⚫ 라이머 (자외)</button>
+          <button class="qbtn on" data-s="2">🌈 발머 (가시)</button>
+          <button class="qbtn" data-s="3">🔴 파셴 (적외)</button>
+        </div>
+      </div>
+
+      <h3>📊 스펙트럼 정보</h3>
+      <div class="meter" id="spec-out"></div>
+
+      <h3>선 스펙트럼 설명</h3>
+      <div class="meter">
+        <b>에너지 준위</b>: 수소 원자 전자의 에너지는 <b>불연속</b> — E_n = −13.6/n² eV (n = 1 기저 −13.6, 2 −3.4, 3 −1.51, ∞ 0 eV).<br><br>
+        <b>방출선 (전이)</b>: 전자가 높은 준위 n₂에서 낮은 준위 n₁로 떨어지면 ΔE = E_{n₁} − E_{n₂}를 광자로 방출.<br>
+        · 파장: λ = 1240/ΔE [nm] (ΔE eV)<br>
+        · 리드버그: 1/λ = R·(1/n₁² − 1/n₂²), R = 1.097×10⁷ m⁻¹<br><br>
+        <b>발머 계열 (n₁ = 2)</b> — 가시광선 4줄:<br>
+        · 3→2: 656 nm (빨강, Hα) · 4→2: 486 nm (청록, Hβ)<br>
+        · 5→2: 434 nm (보라, Hγ) · 6→2: 410 nm (보라, Hδ)<br><br>
+        <b>라이머 (n₁ = 1)</b>: 자외선 (91~122 nm) · <b>파셴 (n₁ = 3)</b>: 적외선 (820~1875 nm).<br><br>
+        <b>의미</b>: 원자마다 고유 준위 → 고유 스펙트럼. 별빛 분석으로 원소 구성·우주 팽창(적색 이동) 확인 — 분광학의 토대. 보어 모델(1913)이 예측, 양자역학으로 확립.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  수소 스펙트럼: 1/λ = R(1/n₁²−1/n₂²) · E_n = −13.6/n² eV · 발머 656·486·434·410 nm
+</footer>
+
+<script src="spectrum.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>열역학 제2법칙 실험실 — 엔트로피 분석 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>⚖️ 열역학 제2법칙 실험실 — 엔트로피로 보는 가능과 불가능</h1>
+    <p>ΔS_total = ΔS_H + ΔS_C ≥ 0 — 엔트로피가 증가하는 과정만 자발적으로 일어납니다</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>⚖️ 시나리오 선택</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-title">어떤 과정을 시뮬레이션할까요?</div>
+        <div class="quick-btns" id="scen-btns"></div>
+      </div>
+      <div class="ctrl-box">
+        <div class="ctrl-title">🌡️ 조건</div>
+        <div class="ctrl-row"><label>뜨거운 T_H</label><input type="range" id="th-slider" class="nicer" min="400" max="1500" step="50" value="800"><span class="val" id="th-out">800 K</span></div>
+        <div class="ctrl-row"><label>차가운 T_C</label><input type="range" id="tc-slider" class="nicer" min="200" max="600" step="25" value="300"><span class="val" id="tc-out">300 K</span></div>
+        <div class="ctrl-row"><label>이동 열 Q</label><input type="range" id="q-slider" class="nicer" min="100" max="2000" step="50" value="500"><span class="val" id="q-out">500 J</span></div>
+        <div class="ctrl-row" id="eff-row" style="display:none"><label>효율 η</label><input type="range" id="eff-slider" class="nicer" min="10" max="100" step="5" value="60"><span class="val" id="eff-out">60%</span></div>
+      </div>
+      <div class="ctl-row">
+        <button class="btn small" id="run-btn">▶ 엔트로피 계산</button>
+      </div>
+
+      <h3>엔트로피 분석 결과</h3>
+      <div class="meter" id="result-out"></div>
+
+      <h3>열역학 제2법칙 — 핵심 요약</h3>
+      <div class="meter" id="explain">
+        <b>열역학 제2법칙</b>: 고립계의 엔트로피는 감소하지 않는다 (ΔS ≥ 0).<br><br>
+        <b>엔트로피와 열</b>: 열 Q가 온도 T에서 이동할 때 엔트로피 변화는 ΔS = Q/T. 같은 열이라도 <b>낮은 온도에서 받으면 더 큰 엔트로피 증가</b> (T가 작으므로 Q/T가 큼).<br><br>
+        <b>자발 열흐름 (고온→저온)</b>: ΔS = Q/T_C − Q/T_H > 0 (T_C &lt; T_H이므로 항상 양수) → 자발적!<br><br>
+        <b>역방향 열흐름 (저온→고온) 불가</b>: ΔS = Q/T_H − Q/T_C &lt; 0 (T_C &lt; T_H이므로 음수) → 자발적 불가능! 냉장고는 외부 일 W를 투입해야 가능.<br><br>
+        <b>100% 일 변환 불가</b>: 열이 T_H에서 나와 모두 일 W로 바뀌면 (Q_C = 0), ΔS = −Q/T_H &lt; 0 → 엔트로피 감소! 반드시 일부 열을 저온에 버려야 ΔS ≥ 0.<br><br>
+        <b>열기관이 존재할 수 있는 이유</b>: 일부 열을 버리면 버린 열의 엔트로피 증가가 상쇄 → ΔS ≥ 0 유지. 버려야 하는 최소 열 = Q·T_C/T_H.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  열역학 제2법칙: ΔS_total = ΔS_H + ΔS_C ≥ 0 · 자발 열흐름(고온→저온): ΔS = Q(1/T_C − 1/T_H) > 0 ·
+  역방향(저온→고온): ΔS &lt; 0 → 불가능 (냉장고는 W 투입 필요) · 100% 일 변환: ΔS = −Q/T_H &lt; 0 → 불가능
+</footer>
+
+<script src="secondlaw.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

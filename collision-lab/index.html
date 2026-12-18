@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>충돌 실험실 — 운동량 보존과 충격량 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🎱 충돌 실험실 — 일차원 충돌에서 운동량 보존 확인</h1>
+    <p>물리학 실험 [12물실02-07] 접촉·밀어내기 충돌의 운동량 보존 · 통합과학 충격량·운동량 — p = mv, 운동량 합 보존, 탄성계수 e</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>충돌 설정</h3>
+      <div class="ctrl-box">
+      <div class="ctrl-title">⚙️ 물체 1 (빨강)</div>
+      <div class="ctrl-row"><label>질량 m₁</label><input type="range" id="m1-slider" class="nicer" min="0.5" max="5" step="0.5" value="2"><span class="val" id="m1-out">2.0 kg</span></div>
+      <div class="ctrl-row"><label>속도 v₁ →</label><input type="range" id="v1-slider" class="nicer" min="1" max="5" step="0.5" value="3"><span class="val" id="v1-out">3.0 m/s</span></div>
+      <div class="ctrl-title">⚙️ 물체 2 (파랑)</div>
+      <div class="ctrl-row"><label>질량 m₂</label><input type="range" id="m2-slider" class="nicer" min="0.5" max="5" step="0.5" value="2"><span class="val" id="m2-out">2.0 kg</span></div>
+      <div class="ctrl-row"><label>속도 v₂</label><input type="range" id="v2-slider" class="nicer" min="-2" max="3" step="0.5" value="0"><span class="val" id="v2-out">0.0 m/s</span></div>
+      <div class="ctrl-title">🔬 충돌 모드</div>
+      <div class="ctrl-row"><label>탄성계수 e</label><input type="range" id="e-slider" class="nicer" min="0" max="1" step="0.1" value="1"><span class="val" id="e-out">1.0</span></div>
+      <div class="quick-btns">
+        <button class="qbtn" data-e="1">완전탄성 (e=1)</button>
+        <button class="qbtn" data-e="0.5">비탄성 (e=0.5)</button>
+        <button class="qbtn" data-e="0">완전비탄성 (e=0)</button>
+      </div>
+    </div>
+      <div class="ctl-row">
+        <button class="btn small" id="run-btn">▶ 충돌 실행</button>
+        <button class="btn small ghost" id="reset-btn">↺ 초기화</button>
+      </div>
+
+      <h3>측정 결과 — 운동량 보존</h3>
+      <div class="meter" id="live-out"></div>
+
+      <h3>운동량 보존 설명</h3>
+      <div class="meter" id="explain">
+        <b>운동량</b>: p = m·v (질량 × 속도, 방향 있는 양) — 단위 kg·m/s.<br><br>
+        <b>운동량 보존 법칙</b>: 두 물체가 충돌할 때 서로에게 <b>작용·반작용 힘</b>을 주고받는다 — 이 힘은 크기가 같고 방향이 반대이므로 운동량 변화도 크기 같고 방향 반대 → <b>충돌 전후 총 운동량이 항상 같다</b>: m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′. 내부 힘만 작용하면(마찰·외력 없음) e와 무관하게 항상 성립!<br><br>
+        <b>탄성계수 e</b>: e = (서로 멀어지는 속도)/(가까워지던 속도) — e = 1 완전탄성(운동에너지 보존, 같은 질량이면 속도 교환), 0 &lt; e &lt; 1 비탄성(운동에너지 일부 손실 — 소리·변형으로), e = 0 완전비탄성(붙어서 함께 이동).<br><br>
+        <b>충격량</b>: J = Δp = F·Δt — 충돌 중 받은 충격량이 운동량 변화와 같다. 충돌 시간이 짧을수록 힘이 크다 (에어백·안전띠가 Δt를 늘려 F를 줄이는 원리).<br><br>
+        <b>비탄성이면 KE 감소</b>: e &lt; 1이면 운동에너지 일부가 사라지지만 운동량은 그래도 보존 — 두 법칙의 차이!
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  운동량 p = m·v · 보존: m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′ (e와 무관) · 탄성계수 e = (v₂′−v₁′)/(v₁−v₂) ·
+  충격량 J = Δp = F·Δt · KE 손실: e &lt; 1에서 발생
+</footer>
+
+<script src="collision.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

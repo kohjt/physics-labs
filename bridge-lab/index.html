@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>브리지 실험실 — 휘트스톤 브리지와 내부 저항 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🌉 브리지 실험실 — 휘트스톤 브리지와 건전지 내부 저항</h1>
+    <p>물리학 실험 [12물실03-05] 휘트스톤브리지 미지 저항 측정 · [12물실03-04] 건전지 내부 저항 · V = E − Ir</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>실험 모드</h3>
+      <div class="ctl-row" id="mode-btns">
+        <button class="btn small" id="mode-bridge">🌉 휘트스톤 브리지</button>
+        <button class="btn small ghost" id="mode-internal">🔋 건전지 내부 저항</button>
+      </div>
+      <div id="mode-props"></div>
+      <div class="ctl-row">
+        <button class="btn small" id="measure-btn">📏 측정 (기록)</button>
+        <button class="btn small ghost" id="reset-btn">↺ 기록 지우기</button>
+      </div>
+
+      <h3>측정 결과</h3>
+      <div class="meter" id="live-out"></div>
+
+      <h3>브리지·내부저항 설명</h3>
+      <div class="meter" id="explain">
+        <b>휘트스톤 브리지</b>: 저항 4개를 마름모로 연결 — <b>평형 조건 R₁/R₂ = Rₓ/Rₛ</b>일 때 두 중간점 전위가 같아 검류계 전류 = 0. 미지 저항 Rₓ = Rₛ·R₁/R₂ — 검류계가 0을 가리키도록 저항을 조정하면 정밀하게 측정된다 (전압계·전류계의 내부저항 영향을 안 받는 방법!).<br><br>
+        <b>슬라이드 와이어</b>: R₁/R₂ = 선 길이 비 — 와이어 위 접촉점을 움직여 평형을 찾으면 <b>Rₓ = Rₛ·L₂/L₁</b>.<br><br>
+        <b>건전지 내부 저항</b>: 실제 건전지는 내부 저항 r을 가진다 — 전류 I가 흐르면 단자 전압은 <b>V = E − I·r</b>로 떨어진다 (E: 기전력). 전류를 바꿔 V–I 그래프를 그리면 직선이고 <b>기울기 = −r, 절편 = E</b>.<br><br>
+        <b>단락 전류</b>: I<sub>sc</sub> = E/r — r이 작은 새 건전지는 단락 전류가 크다 (위험!).
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  브리지 평형: R₁/R₂ = Rₓ/Rₛ (검류계 0) · 슬라이드 와이어 Rₓ = Rₛ·L₂/L₁ ·
+  내부 저항 V = E − Ir (V–I 직선 기울기 −r·절편 E) · 단락 전류 I = E/r
+</footer>
+
+<script src="bridge.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

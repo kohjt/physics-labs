@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>물리 실험 시뮬레이션 — 2022 개정 교육과정 (44개 실험실)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Malgun Gothic', '맑은 고딕', sans-serif; background: #f5f2ea; color: #1e293b; }
+  .hero { background: linear-gradient(135deg, #1d4ed8, #7c2d12); color: #fff; padding: 42px 24px 34px; text-align: center; }
+  .hero h1 { font-size: 26px; margin-bottom: 10px; }
+  .hero p { font-size: 13.5px; opacity: .92; line-height: 1.6; }
+  .hero a.btn { display: inline-block; margin-top: 16px; background: #fff; color: #1d4ed8; font-weight: bold;
+    padding: 11px 26px; border-radius: 24px; text-decoration: none; font-size: 15px; }
+  .hero a.btn:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+  main { max-width: 1100px; margin: 0 auto; padding: 26px 18px 40px; }
+  h2 { font-size: 17px; margin: 22px 0 12px; color: #7c2d12; border-left: 4px solid #b0a684; padding-left: 10px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  a.card { background: #fff; border: 1px solid #e2e0d8; border-radius: 10px; padding: 12px 14px;
+    text-decoration: none; color: #1e293b; transition: .15s; display: block; }
+  a.card:hover { border-color: #1d4ed8; box-shadow: 0 3px 10px rgba(29,78,216,.12); transform: translateY(-2px); }
+  a.card b { font-size: 13.5px; display: block; margin-bottom: 4px; }
+  a.card span { font-size: 11px; color: #64748b; line-height: 1.45; display: block; }
+  .portal { background: #eef2ff; border-color: #c7d2fe; }
+  .portal b { color: #1d4ed8; font-size: 15px; }
+  footer { text-align: center; font-size: 11.5px; color: #94a3b8; padding: 18px; }
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>🔬 물리 실험 시뮬레이션 — 2022 개정 교육과정</h1>
+  <p>중학교 1~3학년 · 고등학교 물리학·역학과 에너지·전자기와 양자 · 물리학 실험 대상<br>
+     44개 직접 조작형 실험실 + 실험 DB 포털 (안전 유의사항·탐구 흐름·퀴즈 포함)</p>
+  <a class="btn" href="physics-lab/index.html">🧪 실험 포털 열기 (전체 과정 안내)</a>
+</div>
+
+<main>
+  <h2>⭐ 추천 진입 — 실험 DB 포털</h2>
+  <div class="grid">
+    <a class="card portal" href="physics-lab/index.html"><b>🧪 물리 실험 포털</b><span>144개 교육과정 실험 DB · 66개 항목 연결 · 안전 교육 · 6단계 탐구 흐름 · 확장 실험실</span></a>
+  </div>
+
+  <h2>🌀 역학 · 열 · 확률</h2>
+  <div class="grid">
+    <a class="card" href="motion-lab/index.html"><b>🏎️ 힘과 가속도</b><span>10단계 · 테이프 타이머·MBL</span></a>
+    <a class="card" href="fall-lab/index.html"><b>🍎 낙하 · 에너지 보존</b><span>g = 2h/t² 오차 통계</span></a>
+    <a class="card" href="circular-lab/index.html"><b>🎠 원운동 · 구심력</b><span>F = mv²/r · 실 끊기</span></a>
+    <a class="card" href="friction-lab/index.html"><b>🛷 마찰력</b><span>수평·경사면 · 임계각</span></a>
+    <a class="card" href="collision-lab/index.html"><b>🎱 충돌 · 운동량</b><span>회복계수 e · 충격량</span></a>
+    <a class="card" href="pendulum-lab/index.html"><b>⏱ 진자</b><span>단진자 T = 2π√(L/g) · 용수철</span></a>
+    <a class="card" href="kettle-lab/index.html"><b>🫖 열역학 제1법칙</b><span>ΔU = Q − W · 기화잠열</span></a>
+    <a class="card" href="thermal-lab/index.html"><b>🔥 열량계</b><span>융해열 · 열의 일당량</span></a>
+    <a class="card" href="gas-lab/index.html"><b>💨 기체</b><span>보일·샤를 · PV = nRT</span></a>
+    <a class="card" href="buoyancy-lab/index.html"><b>🌊 부력</b><span>아르키메데스 · ρ 비교</span></a>
+    <a class="card" href="specheat-lab/index.html"><b>🌡️ 비열</b><span>Q = m·c·ΔT · 열평형</span></a>
+    <a class="card" href="insulation-lab/index.html"><b>🧊 단열 · R값</b><span>푸리에 법칙 · 냉각 곡선</span></a>
+    <a class="card" href="measure-lab/index.html"><b>📐 측정 · 오차</b><span>최소제곱법 · 신뢰구간</span></a>
+    <a class="card" href="yut-lab/index.html"><b>🎲 윷놀이 확률</b><span>B(4, 2/3) · 수렴</span></a>
+    <a class="card" href="coin-lab/index.html"><b>🪙 동전 확률</b><span>이항분포 B(N, ½)</span></a>
+  </div>
+
+  <h2>⚡ 전기 · 자기 · 회로</h2>
+  <div class="grid">
+    <a class="card" href="ohm-lab/index.html"><b>⚡ 옴의 법칙</b><span>직렬·병렬 · V-I 그래프</span></a>
+    <a class="card" href="magnet-lab/index.html"><b>🧲 자기장</b><span>10단계 · 비오–사바르</span></a>
+    <a class="card" href="induction-lab/index.html"><b>🌀 전자기 유도</b><span>10단계 · 패러데이·렌츠</span></a>
+    <a class="card" href="rc-lab/index.html"><b>⏱ RC·RLC 회로</b><span>시상수 τ · 보데 곡선</span></a>
+    <a class="card" href="capacitor-lab/index.html"><b>🔋 축전기</b><span>C = ε₀A/d · 연결/분리</span></a>
+    <a class="card" href="equip-lab/index.html"><b>🗺️ 등전위선</b><span>전기력선 ⟂ 등전위선</span></a>
+    <a class="card" href="bridge-lab/index.html"><b>⚖️ 휘트스톤 브리지</b><span>미지 저항 · 내부 저항</span></a>
+    <a class="card" href="wireforce-lab/index.html"><b>🧲 도선 힘</b><span>F = BIL · 왼손 법칙</span></a>
+    <a class="card" href="diode-lab/index.html"><b>🔀 다이오드 정류</b><span>반파·전파 · 평균 전압</span></a>
+    <a class="card" href="thevenin-lab/index.html"><b>🔄 테브냉·노턴</b><span>등가회로 · 최대 전력</span></a>
+    <a class="card" href="kirchhoff-lab/index.html"><b>🔀 키르히호프</b><span>KCL·KVL · 밀만 정리</span></a>
+    <a class="card" href="deltawye-lab/index.html"><b>🔺 델타-와이</b><span>Δ ↔ Y 등가 변환</span></a>
+    <a class="card" href="eddy-lab/index.html"><b>🧲 자기 브레이크</b><span>와전류 · 렌츠 법칙</span></a>
+  </div>
+
+  <h2>🌈 파동 · 광학 · 온도</h2>
+  <div class="grid">
+    <a class="card" href="optics-lab/index.html"><b>🔭 광학</b><span>10단계 · 렌즈·거울 + 이중슬릿</span></a>
+    <a class="card" href="standing-lab/index.html"><b>〰️ 정상파 · 공명</b><span>마디·배 · 파속 v = √(T/µ)</span></a>
+    <a class="card" href="doppler-lab/index.html"><b>🚗 도플러 효과</b><span>파동면 · 마하 원뿔</span></a>
+    <a class="card" href="thinfilm-lab/index.html"><b>🫧 비누막 간섭</b><span>박막 Δ = 2nd + λ/2</span></a>
+    <a class="card" href="polar-lab/index.html"><b>🕶️ 편광</b><span>말루스 법칙 I = I₀cos²θ</span></a>
+    <a class="card" href="scope-lab/index.html"><b>📈 오실로스코프</b><span>V/div·T/div · 파형 4종</span></a>
+    <a class="card" href="diffusion-lab/index.html"><b>💧 확산</b><span>브라운 운동 · 균등 혼합</span></a>
+  </div>
+
+  <h2>⚛️ 현대 물리 · 심화</h2>
+  <div class="grid">
+    <a class="card" href="photo-lab/index.html"><b>💡 광전효과</b><span>K_max = hν − φ · 기울기 h</span></a>
+    <a class="card" href="emratio-lab/index.html"><b>🧪 음극선 · e/m</b><span>전자 비전하 측정</span></a>
+    <a class="card" href="frank-lab/index.html"><b>💡 프랑크-헤르츠</b><span>에너지 준위 · 585 nm 발광</span></a>
+    <a class="card" href="qslit-lab/index.html"><b>🔬 전자 이중 슬릿</b><span>물질파 · 관측 시 소멸</span></a>
+    <a class="card" href="spectrum-lab/index.html"><b>🌈 수소 스펙트럼</b><span>발머 계열 · 리드버그</span></a>
+    <a class="card" href="entropy-lab/index.html"><b>🔀 엔트로피</b><span>S = k_B·ln W · 맥스웰 도깨비</span></a>
+    <a class="card" href="heatengine-lab/index.html"><b>🔥 열기관</b><span>카르노·오토·브레이턴 · 산키</span></a>
+    <a class="card" href="secondlaw-lab/index.html"><b>⚖️ 제2법칙</b><span>엔트로피로 본 가능·불가능</span></a>
+    <a class="card" href="neuron-lab/index.html"><b>🧠 신경 회로</b><span>호지킨-헉슬리 활동전위</span></a>
+  </div>
+</main>
+
+<footer>2022 개정 교육과정 기반 자체 개발 시뮬레이션 · 학교 현장 수업·예습·복습용 · 오프라인에서도 동작 (정적 파일)</footer>
+</body>
+</html>

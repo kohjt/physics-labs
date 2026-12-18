@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>기체 실험실 — 압력·부피·온도 관계 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>💨 기체 실험실 — 기체의 압력·부피·온도 관계</h1>
+    <p>중1 [9과06-02] 기체의 성질 · 실린더 피스톤 실험 · 이상기체 상태방정식 PV = nRT — 실험 데이터를 이론 곡선과 비교</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>실험 모드</h3>
+      <div class="ctl-row" id="mode-btns">
+        <button class="btn small" id="mode-boyle">부피 → 압력 (온도 고정)</button>
+        <button class="btn small ghost" id="mode-charles">온도 → 부피 (압력 고정)</button>
+      </div>
+      <div id="mode-props"></div>
+      <div class="ctl-row">
+        <button class="btn small" id="measure-btn">📏 측정 (그래프에 기록)</button>
+        <button class="btn small ghost" id="reset-btn">↺ 기록 지우기</button>
+      </div>
+      <p class="hint">슬라이더를 움직여 상태를 바꾸고 <b>측정</b>을 눌러 데이터를 쌓으세요. 기록된 점이 이론 곡선(점선) 위에 올라오는지 확인하세요.</p>
+
+      <h3>현재 상태</h3>
+      <div class="meter" id="state-out"></div>
+
+      <h3>기체 법칙 · 설명</h3>
+      <div class="meter" id="explain">
+        <b>이상기체 상태방정식</b>: PV = nRT (R = 8.314 J/(mol·K), T는 절대온도 K)<br><br>
+        <b>보일 법칙 (온도 고정)</b>: P₁V₁ = P₂V₂ — 온도가 같으면 분자의 평균 운동에너지는 그대로이고(벽에 부딪히는 세기 변화 없음), 부피가 줄면 분자 수밀도가 커져 <b>같은 넓이의 벽에 분자가 더 자주 부딪혀</b> 압력이 커진다. <b>반비례</b> 그래프(쌍곡선).<br><br>
+        <b>샤를 법칙 (압력 고정)</b>: V/T = 일정 — 온도가 오르면 분자가 빨라져(속력 ∝ √T) 더 세게 밀어내어 피스톤을 밀어 부피가 커짐. <b>정비례</b> 직선 (−273.15°C = 0 K에서 부피 0으로 외삽).<br><br>
+        <b>게이뤼삭 법칙 (부피 고정)</b>: P/T = 일정 — 같은 원리로 압력이 정비례해 커짐.<br><br>
+        <b>입자 모형</b>: 기체 분자는 빈번하고 무작위로 벽과 충돌 — 압력은 벽에 부딪히는 운동량의 흐름. 온도 ↑ = 속력 ∝ √T ↑ = 충돌 세기·횟수 ↑.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  이상기체 상태방정식 PV = nRT · 보일 법칙 P₁V₁ = P₂V₂ (온도 고정) · 샤를 법칙 V/T = 일정 (압력 고정) ·
+  게이뤼삭 법칙 P/T = 일정 (부피 고정) · 절대온도 T = °C + 273.15
+</footer>
+
+<script src="gas.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

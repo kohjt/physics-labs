@@ -1,0 +1,6 @@
+# 문서·임시 파일 (배포 제외)
+*.docx
+*.md
+!README.md
+Thumbs.db
+desktop.ini

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>델타-와이 실험실 — Δ ↔ Y 등가 변환 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🔺 델타-와이 실험실 — Δ ↔ Y 등가 변환</h1>
+    <p>복잡한 저항망을 직렬·병렬로 단순화 — Δ(삼각형)와 Y(별)는 두 단자 등가 저항이 동일</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>⚙️ 델타 저항 설정</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-title">Δ 저항 (Ω)</div>
+        <div class="ctrl-row"><label>R₁₂</label><input type="range" id="r12-slider" class="nicer" min="1" max="20" step="1" value="6"><span class="val" id="r12-out">6 Ω</span></div>
+        <div class="ctrl-row"><label>R₂₃</label><input type="range" id="r23-slider" class="nicer" min="1" max="20" step="1" value="3"><span class="val" id="r23-out">3 Ω</span></div>
+        <div class="ctrl-row"><label>R₃₁</label><input type="range" id="r31-slider" class="nicer" min="1" max="20" step="1" value="6"><span class="val" id="r31-out">6 Ω</span></div>
+      </div>
+
+      <h3>📊 변환 결과</h3>
+      <div class="meter" id="conv-out"></div>
+
+      <h3>델타-와이 변환 설명</h3>
+      <div class="meter" id="explain">
+        <b>왜 필요한가?</b> 복잡한 저항망에서 일부는 직렬·병렬로 단순화할 수 없는 구조(브리지 회로 등)가 있다. 델타-와이 변환을 쓰면 이런 구조를 단순화할 수 있다.<br><br>
+        <b>델타(Δ, 삼각형) 연결</b>: 3개 저항이 삼각형 모양으로 연결 — 각 변이 하나의 저항. 터미널 A, B, C가 각 꼭짓점.<br>
+        · R₁₂ (A-B), R₂₃ (B-C), R₃₁ (C-A)<br><br>
+        <b>와이(Y, 별) 연결</b>: 3개 저항이 공통 노드에서 뻗어 나가는 별 모양.<br>
+        · R₁ (A-중심), R₂ (B-중심), R₃ (C-중심)<br><br>
+        <b>Δ → Y 공식</b>: R₁ = R₁₂·R₃₁/(R₁₂+R₂₃+R₃₁) — 분자는 R₁에 인접한 두 저항의 곱, 분모는 합.<br><br>
+        <b>Y → Δ 공식</b>: R₁₂ = (R₁R₂ + R₂R₃ + R₃R₁)/R₃ — 분자는 두 와이 저항의 곱의 합, 분모는 반대쪽 와이 저항.<br><br>
+        <b>대칭 특수 케이스</b>: 모든 저항이 R인 델타 → Y 등가는 <b>R/3</b>. 반대로 모든 저항이 R인 와이 → Δ 등가는 <b>3R</b>.<br><br>
+        <b>물리적 의미</b>: 두 단자(A-B) 사이의 등가 저항이 변환 전후로 동일 — 외부에서 보면 구별할 수 없다. 그래서 복잡한 저항망을 단순화할 수 있다.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  Δ → Y: R₁ = R₁₂·R₃₁/ΣR · Y → Δ: R₁₂ = Σ(RᵢRⱼ)/R₃ · 대칭: Δ(R) ↔ Y(R/3) ·
+  복잡한 저항망 단순화 필수 도구
+</footer>
+
+<script src="deltawye.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

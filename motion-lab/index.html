@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>힘과 가속도 실험실 — 종이테이프부터 MBL까지 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🏎️ 힘과 가속도 실험실 — 종이테이프 → MBL</h1>
+    <p>중3 [9과19-01~04] 운동과 에너지 · 물리학 실험 [12물실02-01~02] · 타이머·모션 센서·포토게이트 모두 지원</p>
+  </div>
+  <nav id="step-chips"></nav>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="520"></canvas>
+      <div id="tip" class="canvas-tip hidden"></div>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>측정 방식</h3>
+      <div class="sup-row"><span>방식</span>
+        <select id="meas-mode">
+          <option value="tape">종이테이프 타이머</option>
+          <option value="mbl">MBL — 모션 센서</option>
+        </select>
+      </div>
+      <div class="sup-row" id="freq-row"><span>타이머 주파수</span>
+        <select id="tick-freq"><option value="20">20 Hz</option><option value="50" selected>50 Hz</option></select>
+      </div>
+      <div class="sup-row hidden" id="fs-row"><span>샘플링</span>
+        <select id="samp-freq"><option value="10">10 Hz</option><option value="20" selected>20 Hz</option><option value="50">50 Hz</option></select>
+      </div>
+
+      <h3>장치 조건 (모두 조절)</h3>
+      <div class="sup-row"><span>경사각</span><input type="range" id="theta" min="0" max="8" step="0.5" value="3"><b id="theta-out">3.0°</b></div>
+      <div class="sup-row"><span>마찰계수</span><input type="range" id="mu" min="0" max="0.2" step="0.01" value="0.05"><b id="mu-out">0.05</b></div>
+      <div class="sup-row"><span>카트 질량</span><input type="range" id="mcart" min="0.2" max="1.0" step="0.05" value="0.4"><b id="mcart-out">0.40 kg</b></div>
+      <div class="sup-row"><span>추 질량</span><input type="range" id="mhang" min="0" max="0.5" step="0.05" value="0.2"><b id="mhang-out">0.20 kg</b></div>
+      <div class="ctl-row">
+        <button class="btn big" id="run-btn">▶ 실행</button>
+        <button class="btn ghost" id="reset-btn">초기화</button>
+      </div>
+      <button class="btn small ghost" id="auto-btn">🧮 테이프 전 구간 자동 측정</button>
+      <div class="meter" id="meas-out">측정 대기 — ▶ 실행을 누르세요</div>
+      <div class="meter" id="force-out">힘 센서(MBL): — </div>
+    </aside>
+  </div>
+
+  <div class="canvas-wrap" style="margin-top:14px">
+    <canvas id="graph" width="960" height="320"></canvas>
+  </div>
+
+  <section class="step-area">
+    <div id="step-content"></div>
+  </section>
+</main>
+
+<footer class="app">
+  물리 모델: a = (Mg − mg·sinθ − μmg·cosθ)/(m+M), T = M(g−a) · 종이테이프 타이머 20/50 Hz ·
+  MBL 모션 센서(10/20/50 Hz, 잡음 ±3 mm) · 포토게이트 a=(v2²−v1²)/2Δx · 프로토타입 v0.1
+</footer>
+
+<script src="physics.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

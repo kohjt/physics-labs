@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>부력 실험실 — 아르키메데스 원리 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🌊 부력 실험실 — 아르키메데스 원리</h1>
+    <p>F_b = ρ_유체 · g · V_잠김 · 흘러넘친 물의 무게 = 부력 · ρ_물체 vs ρ_유체로 침몰·부양 판정</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>⚙️ 실험 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-title">유체 선택</div>
+        <div class="quick-btns">
+          <button class="qbtn on" data-f="water">💧 물</button>
+          <button class="qbtn" data-f="seawater">🌊 바닷물</button>
+          <button class="qbtn" data-f="oil">🛢️ 기름</button>
+          <button class="qbtn" data-f="honey">🍯 꿀</button>
+        </div>
+        <div class="ctrl-title">물체 선택</div>
+        <div class="quick-btns">
+          <button class="qbtn on" data-o="wood">🪵 나무</button>
+          <button class="qbtn" data-o="ice">🧊 얼음</button>
+          <button class="qbtn" data-o="plastic">📦 플라스틱</button>
+          <button class="qbtn" data-o="alum">🔩 알루미늄</button>
+          <button class="qbtn" data-o="iron">⛓️ 쇠</button>
+        </div>
+        <div class="ctrl-row"><label>질량 m</label><input type="range" id="m-slider" class="nicer" min="0.5" max="5" step="0.1" value="1"><span class="val" id="m-out">1.0 kg</span></div>
+      </div>
+
+      <h3>📊 측정 결과</h3>
+      <div class="meter" id="result-out"></div>
+
+      <h3>아르키메데스 원리 설명</h3>
+      <div class="meter">
+        <b>부력</b>: 유체 속 물체가 위로 밀어 올리는 힘. F_b = ρ_유체 · g · V_잠김 (잠긴 부피만 작용!).<br><br>
+        <b>아르키메데스 원리</b>: 물체가 밀어낸 유체의 무게 = 부력. 물체를 유체에 완전히 담그면 흘러넘치는 물의 무게를 재면 부력을 바로 알 수 있다.<br><br>
+        <b>침몰·부양 판정</b> (밀도 비교):<br>
+        · ρ_물체 &gt; ρ_유체 → 침몰 (무게 &gt; 최대 부력)<br>
+        · ρ_물체 &lt; ρ_유체 → 부양 (잠긴 부피만으로 무게를 지지)<br>
+        · ρ_물체 = ρ_유체 → 중립 (어느 깊이든 정지)<br><br>
+        <b>부양 시 잠김 비율</b>: V_잠김/V = ρ_물체/ρ_유체 — 얼음(917)은 물(1000)에서 92% 잠기고 8%만 물 위!<br><br>
+        <b>용수철 저울</b>: 공기 중 W → 유체 속에서는 W − F_b. 이 차이로 부력을 측정.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  F_b = ρ_유체 · g · V_잠김 · 흘러넘친 물 = 부력 · 부양: 잠김 비율 = ρ_물체/ρ_유체 · 얼음 92% 잠김
+</footer>
+
+<script src="buoyancy.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

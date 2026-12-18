@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>축전기 실험실 — 전기용량 변화 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🔋 축전기 실험실 — 간이 축전기 전기용량 변화</h1>
+    <p>물리학 실험 [12물실03-02] 간이 축전기 전기용량 변화 · C = εᵣε₀A/d · Q = CV · U = ½CV² — 판 넓이·간격·유전율 조절</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>축전기 설정</h3>
+      <div class="sup-row"><span>판 넓이 A</span><input type="range" id="a-slider" min="20" max="100" step="5" value="50"><b id="a-out">50 cm²</b></div>
+      <div class="sup-row"><span>판 간격 d</span><input type="range" id="d-slider" min="1" max="10" step="0.5" value="2"><b id="d-out">2.0 mm</b></div>
+      <div class="sup-row"><span>유전율 εᵣ</span><input type="range" id="er-slider" min="1" max="10" step="0.5" value="1"><b id="er-out">1.0 (진공)</b></div>
+      <div class="sup-row"><span>전원 전압 V</span><input type="range" id="v-slider" min="5" max="50" step="1" value="20"><b id="v-out">20 V</b></div>
+      <div class="ctl-row" id="mode-btns">
+        <button class="btn small" id="mode-conn">🔌 전원 연결 (V 일정)</button>
+        <button class="btn small ghost" id="mode-disc">✂️ 충전 후 분리 (Q 일정)</button>
+      </div>
+
+      <h3>측정 — C·Q·U</h3>
+      <div class="meter" id="live-out"></div>
+
+      <h3>축전기 설명</h3>
+      <div class="meter" id="explain">
+        <b>전기용량</b>: C = εᵣ·ε₀·A/d — 판이 <b>넓을수록(A↑)</b>, <b>간격이 좁을수록(d↓)</b>, 유전체를 넣으면(<b>εᵣ↑</b>) 커진다. ε₀ = 8.854×10⁻¹² F/m.<br><br>
+        <b>충전</b>: Q = C·V — 전압 V를 걸면 +Q와 −Q가 두 판에 모인다. 저장 에너지 U = ½·C·V².<br><br>
+        <b>전원 연결 상태 (V 일정)</b>: d를 늘리면 C가 줄어 Q도 빠져나가 줄어든다 (Q = CV).<br><br>
+        <b>충전 후 분리 (Q 일정)</b>: 충전된 뒤 전선을 떼면 전하 Q가 갇힘 — d를 늘리면 C가 줄어 <b>V = Q/C가 커진다</b> (팁: 두 판이 서로 끌어당기는 힘에 맞서 판을 벌린 만큼 일을 한 것이 전압 상승으로 나타남).<br><br>
+        <b>단위</b>: F(패럿)는 매우 큰 단위 — 실험실 축전기는 pF(피코패럿, 10⁻¹² F)급.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  전기용량 C = εᵣ·ε₀·A/d · 충전 전하 Q = C·V · 에너지 U = ½·C·V² ·
+  전원 연결: V 일정(Q 변함) · 분리 후: Q 일정(V = Q/C 변함) · ε₀ = 8.854×10⁻¹² F/m
+</footer>
+
+<script src="capacitor.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

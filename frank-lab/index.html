@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>프랑크-헤르츠 실험실 — 네온 원자 충돌·전리 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>⚛️ 프랑크-헤르츠 실험실 — 네온 원자와 전자의 충돌</h1>
+    <p>물리학 실험 [12물실05-04] 원자 에너지 준위 · 네온 들뜬 16.6 eV · 전리 21.6 eV · 방출 주황빛 585 nm · 전자-원자 충돌 시각화</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>⚡ 가속 전압</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-title">전자 가속</div>
+        <div class="ctrl-row"><label>전압 V</label><input type="range" id="v-slider" class="nicer" min="1" max="90" step="0.5" value="8"><span class="val" id="v-out">8.0 V</span></div>
+        <div class="quick-btns">
+          <button class="qbtn" data-v="8">8 V (탄성)</button>
+          <button class="qbtn" data-v="17">17 V (들뜬!)</button>
+          <button class="qbtn" data-v="25">25 V (전리!)</button>
+          <button class="qbtn" data-v="40">40 V</button>
+          <button class="qbtn" data-v="70">70 V</button>
+        </div>
+      </div>
+      <div class="ctl-row">
+        <button class="btn small" id="sweep-btn">📊 전압 훑기</button>
+        <button class="btn small ghost" id="reset-btn">↺ 초기화</button>
+      </div>
+
+      <h3>측정 — 전류 곡선</h3>
+      <div class="meter" id="live-out"></div>
+
+      <h3>⚡ 네온 원자와의 충돌 — 외각 전자</h3>
+      <div class="meter" id="explain">
+        <b>네온 원자</b>: 가운데 핵(+10) + 껍질 2·8 (외각 8개 — 안정)<br><br>
+        <b>탄성 충돌 (E &lt; 16.6 eV)</b>: 전자가 네온 원자와 부딪혀도 에너지를 못 주고 튕기기만 함 — 원자는 그대로. <b>전류 계속 증가</b>.<br><br>
+        <b>들뜸 (E ≥ 16.6 eV)</b>: 외각 전자 1개가 높은 껍질로 점프! (원자가 에너지 흡수) — 전자가 에너지를 통째로 양도 → <b>전류 급감 (골!)</b><br>
+        들뜬 원자는 돌아오며 <b>주황빛 광자 585 nm</b> 방출 (hν = 16.6 eV)<br><br>
+        <b>전리 (E ≥ 21.6 eV)</b>: 외각 전자가 완전히 떨어져 나감 — 네온이 Ne⁺ 이온이 됨. 스파크·플라즈마 발생.<br><br>
+        <b>골의 반복</b>: 전자가 관을 통과하며 여러 원자를 만나는데, 에너지가 16.6 eV 배수가 될 때마다 양도 → <b>전류 곡선에 골이 반복</b> — 원자 에너지 준위의 증거!
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  네온: 들뜬 16.6 eV · 전리 21.6 eV · 방출 주황빛 585 nm (hν = 16.6 eV) ·
+  전자 에너지 = 들뜬 에너지 → 비탄성 충돌 (에너지 양도 → 전류 골) · 원자 에너지는 준위!
+</footer>
+
+<script src="frank.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

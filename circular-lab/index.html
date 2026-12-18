@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>원운동 실험실 — 구심력 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🎡 원운동 실험실 — 구심력과 원운동</h1>
+    <p>물리학 실험 [12물실02-05] 원운동 구심력 물리량 확인 · F = m·v²/r — 회전 낫 실험, 실 장력 측정</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>실험 설정 (회전 낫)</h3>
+      <div class="sup-row"><span>추 질량 m</span><input type="range" id="m-slider" min="0.1" max="1" step="0.05" value="0.3"><b id="m-out">0.30 kg</b></div>
+      <div class="sup-row"><span>회전 속도 v</span><input type="range" id="v-slider" min="1" max="8" step="0.5" value="2"><b id="v-out">2.0 m/s</b></div>
+      <div class="sup-row"><span>반지름 r</span><input type="range" id="r-slider" min="0.2" max="1" step="0.05" value="0.5"><b id="r-out">0.50 m</b></div>
+      <div class="sup-row"><span>실 최대 장력 T_max</span><input type="range" id="t-slider" min="1" max="40" step="1" value="10"><b id="t-out">10 N</b></div>
+      <div class="ctl-row">
+        <button class="btn small" id="cut-btn">✂️ 실 끊기 (산포 관찰)</button>
+        <button class="btn small ghost" id="reset-btn">↺ 초기화</button>
+      </div>
+
+      <h3>측정</h3>
+      <div class="meter" id="live-out"></div>
+
+      <h3>구심력 설명</h3>
+      <div class="meter" id="explain">
+        <b>구심력</b>: 원운동하는 물체는 중심을 향한 힘을 받는다 — <b>F = m·v²/r</b> (방향: 항상 중심 향함).<br><br>
+        <b>비례 관계</b>: 속도를 2배로 하면 구심력은 <b>4배</b>(제곱 비례!) · 질량 2배 → 2배 · 반지름 2배 → 1/2 (반비례).<br><br>
+        <b>회전 낫 실험</b>: 손으로 낫을 돌리며 실 장력(= 구심력)을 측정 — 속도가 빠를수록 실이 팽팽해진다.<br><br>
+        <b>산포 원리</b>: 실이 끊어지면 구심력이 사라져 물체는 <b>접선 방향</b>으로 날아간다 (중심 방향 아님!). 관성 법칙.<br><br>
+        <b>생활 속 예</b>: 자동차 회전 커브(마찰이 구심력), 세탁기 탈수, 인공위성(중력이 구심력).
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  구심력 F = m·v²/r (중심 향함) · ω = v/r · T = 2πr/v · 이탈 속도 v = √(T_max·r/m) ·
+  실이 끊어지면 접선 방향으로 (관성)
+</footer>
+
+<script src="circular.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>광학 실험실 — 빛의 경로·반사·굴절·렌즈·거울 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🔭 광학 실험실 — 빛의 경로와 반사·굴절·렌즈·거울</h1>
+    <p>중2 [9과10-01·02] 빛과 파동 · 물리학 [12물리03-03·04] 굴절률·렌즈 방정식 · 광학 소자를 직접 배치 실험</p>
+  </div>
+  <nav id="step-chips"></nav>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <div class="ctl-row" id="mode-toggle" style="margin-bottom:8px">
+        <button class="btn small on" id="btn-geo">📐 기하 광학 — 경로·렌즈·거울</button>
+        <button class="btn small ghost" id="btn-wave">🌊 간섭·회절 — 이중슬릿·단일슬릿</button>
+      </div>
+      <canvas id="bench" width="960" height="560"></canvas>
+      <div id="tip" class="canvas-tip hidden"></div>
+    </div>
+
+    <aside class="panel" id="controls">
+      <div id="sec-geo">
+        <h3>광학 소자 트레이 — 클릭 후 실험대 클릭으로 배치</h3>
+        <div id="tray"></div>
+        <p class="hint">배치된 소자는 <b>드래그</b>로 좌우 이동, <b>클릭</b>으로 선택합니다. 선택하면 속성(각도·초점거리 등)을 조절할 수 있습니다.</p>
+
+        <h3>선택한 소자</h3>
+        <div class="meter" id="sel-out">소자를 선택하세요.</div>
+        <div id="sel-props"></div>
+        <div class="ctl-row hidden" id="del-row"><button class="btn ghost small" id="del-btn">🗑 소자 치우기</button></div>
+      </div>
+
+      <div id="sec-wave" class="hidden">
+        <h3>🌊 간섭·회절 실험 설정</h3>
+        <div class="ctl-row" id="wave-kind"></div>
+        <div id="wave-props"></div>
+      </div>
+
+      <h3>측정 · 공식</h3>
+      <div class="meter" id="meas-out">빛의 경로가 여기 표시됩니다.</div>
+      <div class="meter hidden" id="wave-info"></div>
+    </aside>
+  </div>
+
+  <section class="step-area">
+    <div id="step-content"></div>
+  </section>
+</main>
+
+<footer class="app">
+  물리 모델: 반사 법칙(θi = θr) · 스넬 법칙 n1·sinθ1 = n2·sinθ2 · 얇은 렌즈 1/f = 1/do + 1/di, m = −di/do ·
+  이중슬릿 d·sinθ = mλ (간섭) · 단일슬릿 a·sinθ = mλ (회절) · 슬랩 광경로차 Δ = (n−1)t ·
+  레이저 안전: 절대 눈을 향해 비추지 않기
+</footer>
+
+<script src="optics.js"></script>
+<script src="wave.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

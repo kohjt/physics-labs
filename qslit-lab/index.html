@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>전자 이중 슬릿 실험실 — 물질파 간섭 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🔬 전자 이중 슬릿 실험실 — 물질파 간섭</h1>
+    <p>λ = h/(mv) 드 브로이 · 하나씩 쏴도 간섭 무늬 축적 · 관측하면 간섭 소멸 (파동↔입자 이중성)</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>⚙️ 실험 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-row"><label>가속 전압</label><input type="range" id="v-slider" class="nicer" min="10" max="200" step="10" value="50"><span class="val" id="v-out">50 V</span></div>
+        <div class="quick-btns">
+          <button class="qbtn" id="obs-btn">👁 관측 장치 설치</button>
+          <button class="qbtn" id="clear-btn">↺ 화면 지우기</button>
+        </div>
+      </div>
+
+      <h3>📊 측정 결과</h3>
+      <div class="meter" id="qs-out"></div>
+
+      <h3>전자 이중 슬릿 설명</h3>
+      <div class="meter">
+        <b>드 브로이 물질파</b>: 전자 같은 입자도 파동 성질을 가진다 — λ = h/(mv). 가속 전압이 높으면 전자가 빨라져 파장이 짧아짐.<br><br>
+        <b>50 V 가속 전자</b>: λ ≈ 0.174 nm — 원자 크기와 비슷! 슬릿 간격 d = 1 µm이면 Δy = λL/d ≈ 0.17 µm 간격 무늬.<br><br>
+        <b>하나씩 쏴도 간섭!</b>: 전자를 하나씩 쏘면 처음엔 스크린에 무작위 점이 찍힌다. 그런데 <b>수천 개가 쌓이면 간섭 무늬(cos²)가 나타난다</b> — 전자가 파동처럼 두 슬릿을 동시에 통과한 것!<br><br>
+        <b>확률 진폭</b>: 각 전자의 도착 위치는 확률 밀도 I(y) = cos²(πdy/λL)·sinc²(πay/λL)에 따라 무작위. 개별 사건은 예측 불가, <b>통계적 분포만 예측</b> — 양자역학의 핵심.<br><br>
+        <b>관측 효과 (핵심!)</b>: 슬릿에 관측 장치를 놓아 <b>전자가 어느 슬릿을 지나는지 확인하면</b> 간섭이 사라지고 단일 슬릿 회절만 남는다. 관측이라는 행동이 파동 성분을 무너뜨리기 때문.<br><br>
+        <b>역사</b>: 1961 클라우스 뢴먼(단일 전자 간섭 최초), 1989 토노무라-와타나베-시미즈(전자 이중슬릿 축적 무늬), 2002 물리학자들이 뽑은 가장 아름다운 실험 1위.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  드 브로이 λ = h/(mv) · 무늬 간격 Δy = λL/d · 하나씩 → 간섭 무늬 축적 · 관측 → 간섭 소멸
+</footer>
+
+<script src="qslit.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

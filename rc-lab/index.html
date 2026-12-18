@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RLC 회로 실험실 — 충전·방전·진동과 공진 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>⚡ RLC 회로 실험실 — 충전·방전·진동과 공진</h1>
+    <p>물리학 실험 [12물실03-08] RC·RL 시간 상수 · 직류 RC/RL/LC + 교류 RLC 주파수 응답 · 커서로 τ·T0·공진 측정</p>
+  </div>
+  <nav id="step-chips"></nav>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="400"></canvas>
+      <div id="tip" class="canvas-tip hidden"></div>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>전원 (직류/교류 선택)</h3>
+      <div class="sup-row"><span>종류</span>
+        <select id="src-type"><option value="dc">직류 (DC)</option><option value="ac">교류 (AC)</option></select>
+      </div>
+      <div class="sup-row" id="vdc-row"><span>DC 전압</span><input type="range" id="v0" min="1" max="12" step="0.5" value="5"><b id="v0-out">5.0 V</b></div>
+      <div class="sup-row hidden" id="vac-row"><span>AC 진폭</span><input type="range" id="vm" min="0.5" max="12" step="0.1" value="5"><b id="vm-out">5.0 V</b></div>
+      <div class="sup-row hidden" id="fac-row"><span>진동수</span><input type="range" id="f-slider" min="0" max="1000" step="1" value="200"><b id="f-out">10 Hz</b></div>
+      <div class="sup-row hidden" id="frange-row"><span>범위(Hz)</span>
+        <input type="number" id="f-min" min="0.1" step="1" value="1" style="width:74px"> ~
+        <input type="number" id="f-max" min="10" step="1000" value="100000000" max="100000000" style="width:92px">
+      </div>
+      <p class="hint hidden" id="fac-hint">진동수 슬라이더는 로그 균등 배치(같은 비율로 증가) — 0.1 Hz ~ 100 MHz를 고르게 커버합니다. 범위(Hz)를 바꾸면 슬라이더·응답 곡선의 범위도 함께 바뀝니다. 공진 실험 시 R을 낮추면 Q·반치폭이 뚜렷해집니다.</p>
+
+      <h3>소자 구성 (RC · RL · LC · RLC)</h3>
+      <div class="sup-row"><span>구성</span>
+        <select id="rlc-mode"><option value="RC" selected>R + C (RC)</option><option value="RL">R + L (RL)</option><option value="LC">L + C (LC)</option><option value="RLC">R + L + C (RLC)</option></select>
+      </div>
+      <div class="sup-row"><span>저항 R</span><input type="range" id="r-slider" min="0" max="100" step="1" value="67"><b id="r-out">—</b></div>
+      <div class="sup-row"><span>인덕턴스 L</span>
+        <select id="l-select"><option value="10">10 mH</option><option value="47">47 mH</option><option value="100" selected>100 mH</option><option value="220">220 mH</option><option value="470">470 mH</option><option value="1000">1 H</option><option value="2000">2 H</option></select>
+      </div>
+      <div class="sup-row"><span>콘덴서 C</span>
+        <select id="c-select"><option value="10">10 µF</option><option value="47">47 µF</option><option value="100" selected>100 µF</option><option value="220">220 µF</option><option value="470">470 µF</option><option value="1000">1000 µF</option><option value="2200">2200 µF</option><option value="4700">4700 µF</option></select>
+      </div>
+      <div class="ctl-row">
+        <button class="btn big" id="sw-btn">스위치: 충전</button>
+        <button class="btn ghost" id="clear-cur">커서 지움</button>
+      </div>
+      <div class="meter" id="rc-out">τ 표시가 여기 나옵니다.</div>
+      <div class="meter" id="stat-out">스위치를 눌러 충전하세요.</div>
+      <p class="hint">실험대의 <b>스위치를 클릭</b>해도 충전 → 개방 → 방전으로 바뀝니다. 화면을 클릭하면 <b>커서 A·B</b>가 놓여 Δt·전압을 읽을 수 있어요.</p>
+    </aside>
+  </div>
+
+  <div class="canvas-wrap" style="margin-top:14px">
+    <canvas id="scope" width="960" height="340"></canvas>
+  </div>
+
+  <div class="canvas-wrap" style="margin-top:14px">
+    <canvas id="bode" width="960" height="300"></canvas>
+  </div>
+
+  <section class="step-area">
+    <div id="step-content"></div>
+  </section>
+</main>
+
+<footer class="app">
+  물리 모델: dVc/dt = (Vs − Vc)/RC · τ = RC · 충전 Vc = V0(1−e^(−t/τ)) · 방전 Vc = V0·e^(−t/τ) ·
+  AC 정상상태 |Vc| = Vm/√(1+(ωRC)²), 커트오프 fc = 1/(2πRC) · 근거: [12물실03-08] · 프로토타입 v0.1
+</footer>
+
+<script src="physics.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

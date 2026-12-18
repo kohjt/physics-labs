@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>도플러 실험실 — 이동 음원 파동면 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🚗 도플러 실험실 — 이동 음원의 파동면</h1>
+    <p>f' = f·v/(v − v_s) 접근 시 높아짐 · 파동면 압축·신장 · 마하 수 vs/v · 소닉붐</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>⚙️ 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-row"><label>주파수 f</label><input type="range" id="f-slider" class="nicer" min="100" max="800" step="10" value="300"><span class="val" id="f-out">300 Hz</span></div>
+        <div class="ctrl-row"><label>음원 속도 v_s</label><input type="range" id="vs-slider" class="nicer" min="10" max="500" step="10" value="60"><span class="val" id="vs-out">60 m/s</span></div>
+      </div>
+
+      <h3>📊 측정 결과</h3>
+      <div class="meter" id="dop-out"></div>
+
+      <h3>도플러 효과 설명</h3>
+      <div class="meter">
+        <b>도플러 효과</b>: 음원과 관측자가 상대 운동하면 관측 주파수가 달라진다.<br><br>
+        <b>이동 음원·정지 관측자</b>:<br>
+        · 접근(전방): f' = f·v/(v−v_s) — 파동면이 압축되어 λ↓·f↑ (높은 소리)<br>
+        · 멀어짐(후방): f' = f·v/(v+v_s) — 파동면이 신장되어 λ↑·f↓ (낮은 소리)<br><br>
+        <b>구급차 사이렌</b>: 다가올 때 높은 소리 → 지나칠 때 급격히 낮아짐.<br><br>
+        <b>마하 수</b>: M = v_s/v — 음속의 배수. M = 1이면 음원이 자기 파동면과 같은 속도로 이동 (파동면 겹침).<br><br>
+        <b>소닉붐 (초음속)</b>: v_s &gt; v이면 파동면이 음원을 따라잡지 못해 원뿔 모양(마하 원뿔)으로 쌓임 — sin θ = v/v_s. 이 충격파가 도달할 때 큰 소리(소닉붐).<br><br>
+        <b>관찰 포인트</b>: 파동면 원들의 간격을 보라 — 전방(오른쪽)은 촘촘, 후방(왼쪽)은 넓음.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  도플러: 접근 f' = f·v/(v−v_s) · 멀어짐 f·v/(v+v_s) · 마하 수 M = v_s/v · 초음속 → 마하 원뿔 sinθ = v/v_s
+</footer>
+
+<script src="doppler.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

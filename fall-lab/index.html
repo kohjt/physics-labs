@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>낙하 실험실 — 자유 낙하와 역학적 에너지 보존 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🍎 낙하 실험실 — 자유 낙하와 역학적 에너지 보존</h1>
+    <p>중3 [9과19-02] 자유 낙하 · 물리학 실험 [12물실02-04] 중력 가속도 측정 · v = gt, h = ½gt², PE + KE = 일정</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>실험 설정</h3>
+      <div class="sup-row"><span>낙하 높이 h</span><input type="range" id="h-slider" min="1" max="20" step="0.5" value="5"><b id="h-out">5.0 m</b></div>
+      <div class="sup-row"><span>물체 질량 m</span><input type="range" id="m-slider" min="0.5" max="5" step="0.5" value="1"><b id="m-out">1.0 kg</b></div>
+      <div class="ctl-row">
+        <button class="btn small" id="drop-btn">⬇ 낙하시키기</button>
+        <button class="btn small ghost" id="g-btn">📐 g 측정 (10회)</button>
+        <button class="btn small ghost" id="reset-btn">↺ 초기화</button>
+      </div>
+      <p class="hint">낙하시키면 <b>스톱워치·속도·에너지</b>가 실시간 기록됩니다. 낙하 중 위치에너지가 운동에너지로 바뀌어도 <b>합이 일정</b>한지 확인하세요.</p>
+
+      <h3>실시간 측정</h3>
+      <div class="meter" id="live-out"></div>
+
+      <h3>g 측정 결과 (오차 포함)</h3>
+      <div class="meter" id="g-out">[g 측정] 버튼으로 측정하세요 — h와 t를 10회 측정해 g = 2h/t²의 평균·표준오차를 냅니다.</div>
+
+      <h3>낙하 운동 · 에너지 보존 설명</h3>
+      <div class="meter" id="explain">
+        <b>자유 낙하 (공기 저항 없음)</b>: 모든 물체는 질량과 관계없이 같은 중력 가속도 g = 9.8 m/s²로 떨어진다.<br>
+        속도 v = g·t · 거리 h = ½·g·t² · 착지 속도 v = √(2gh) · 낙하 시간 t = √(2h/g)<br><br>
+        <b>역학적 에너지 보존</b>: 위치에너지 PE = m·g·h, 운동에너지 KE = ½·m·v² — 낙하하며 PE가 줄어든 만큼 KE가 늘어나 <b>PE + KE = 일정</b>. 지면에서 v = √(2gh)인 이유가 바로 이것입니다.<br><br>
+        <b>질량과 무관</b>: h가 같으면 착지 속도가 같다 — m이 커져도 PE·KE가 함께 커질 뿐 v는 동일.<br><br>
+        <b>g 측정</b>: 높이 h에서 낙하 시간 t를 재면 g = 2·h/t² — 측정(반응시간) 오차가 있으면 값이 흔들리고, <b>여러 번 측정해 평균</b>을 내면 참값(9.8)에 가까워진다(오차 감소).
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  등가속도 운동: v = g·t · h = ½·g·t² · v² = 2gh · 역학적 에너지 보존: PE = mgh + KE = ½mv² = 일정 ·
+  g = 2h/t² (중력 가속도 측정) · ⚠ 낙하물 아래에 있지 않기 (안전)
+</footer>
+
+<script src="fall.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

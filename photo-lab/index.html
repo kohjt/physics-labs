@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>광전효과 실험실 — 빛의 입자성 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>💡 광전효과 실험실 — 빛은 파동일까 입자일까</h1>
+    <p>물리학 실험 [12물실05-01] 광전효과 · E = hν · K_max = hν − φ — 문턱 진동수와 정지 전압으로 빛의 입자성 확인</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>실험 설정</h3>
+      <div class="sup-row"><span>빛 파장 λ</span><input type="range" id="nm-slider" min="200" max="800" step="5" value="400"><b id="nm-out">400 nm</b></div>
+      <div class="sup-row"><span>빛의 세기</span><input type="range" id="int-slider" min="0" max="100" step="5" value="60"><b id="int-out">60%</b></div>
+      <div class="sup-row"><span>금속(음극)</span><select id="metal-select"></select></div>
+      <div class="ctl-row">
+        <button class="btn small" id="measure-btn">📏 측정 (K_max–ν 그래프에 기록)</button>
+        <button class="btn small ghost" id="reset-btn">↺ 기록 지우기</button>
+      </div>
+
+      <h3>광전효과 계기판</h3>
+      <div class="meter" id="pe-out"></div>
+
+      <h3>광전효과란? — 빛의 입자성 증거</h3>
+      <div class="meter" id="explain">
+        <b>광전효과</b>: 빛을 금속에 쬐면 <b>전자가 튀어나오는</b> 현상.<br><br>
+        <b>광자(빛 알갱이) 가설</b>: 빛은 에너지 <b>E = hν</b>를 가진 알갱이(광자)로 온다. 전자 1개는 광자 1개와 1대1로 상호작용해 에너지 hν를 받고, 금속에서 나오는 데 필요한 최소 에너지(일함수 φ)를 빼고 남은 것이 전자의 운동에너지:<br>
+        <b>K_max = hν − φ = hc/λ − φ</b><br><br>
+        <b>문턱 효과 (핵심 모순)</b>: 진동수가 임계 진동수 ν₀ = φ/h보다 낮으면(파장 λ > λ₀ = hc/φ) <b>빛을 아무리 세게 비춰도 전자가 하나도 나오지 않는다</b>. 파동 모델이라면 세기를 키우면 언젠가 나와야 하지만 실제로는 그렇지 않다 → 빛은 알갱이!<br><br>
+        <b>정지 전압</b>: 전자를 막는 최소 전압 V₀ = K_max/e — 전자의 최대 운동에너지를 전압으로 재는 방법.<br><br>
+        <b>세기의 역할</b>: ν > ν₀이면 세기(광자 개수)를 키울수록 전자가 <b>더 많이</b>(전류 ↑) 나오지만, 전자 하나하나의 에너지 K_max는 세기와 무관 — 진동수만이 결정한다.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  광자 에너지 E = hν = hc/λ · 광전 방정식 K_max = hν − φ (아인슈타인, 1921 노벨 물리학상) ·
+  임계 진동수 ν₀ = φ/h, 임계 파장 λ₀ = hc/φ · 정지 전압 eV₀ = K_max · h = 6.626×10⁻³⁴ J·s
+</footer>
+
+<script src="photo.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>테브냉·노턴 실험실 — 등가회로와 최대 전력 전달 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🔄 테브냉·노턴 실험실 — 등가 회로 변환</h1>
+    <p>테브냉 정리: 복잡한 회로 → 전압원 V_th + 직렬 저항 R_th · 노턴 정리: 전류원 I_N + 병렬 저항 R_N · 최대 전력 전달</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>⚙️ 원본 회로 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-title">전원·내부 저항</div>
+        <div class="ctrl-row"><label>전압 V_s</label><input type="range" id="vs-slider" class="nicer" min="1" max="24" step="1" value="12"><span class="val" id="vs-out">12 V</span></div>
+        <div class="ctrl-row"><label>내부 저항 R_s</label><input type="range" id="rs-slider" class="nicer" min="0.5" max="10" step="0.5" value="4"><span class="val" id="rs-out">4.0 Ω</span></div>
+        <div class="ctrl-row"><label>부하 R_L</label><input type="range" id="rl-slider" class="nicer" min="0.5" max="20" step="0.5" value="4"><span class="val" id="rl-out">4.0 Ω</span></div>
+        <div class="quick-btns">
+          <button class="qbtn" data-rl="0.5">R_L = R_s</button>
+          <button class="qbtn" data-rl="4">4 Ω</button>
+          <button class="qbtn" data-rl="8">8 Ω</button>
+          <button class="qbtn" data-rl="20">20 Ω</button>
+        </div>
+      </div>
+
+      <h3>📊 등가 회로 비교</h3>
+      <div class="meter" id="eq-out"></div>
+
+      <h3>⚡ 테브냉·노턴 정리 설명</h3>
+      <div class="meter" id="explain">
+        <b>테브냉 정리</b>: 어떤 선형 회로(전원·저항이 복잡하게 연결)든 <b>하나의 전압원 V_th + 하나의 직렬 저항 R_th</b>로 바꿀 수 있다.<br>
+        · V_th = 개방 전압 (부하를 떼었을 때 단자 전압)<br>
+        · R_th = 전원을 단락시켰을 때 단자에서 본 저항<br><br>
+        <b>노턴 정리</b>: 같은 회로를 <b>전류원 I_N + 병렬 저항 R_N</b>으로 바꿀 수 있다.<br>
+        · I_N = 단락 전류 = V_th/R_th<br>
+        · R_N = R_th (같은 저항)<br><br>
+        <b>등가성</b>: 두 방법 모두 부하 R_L에 같은 전류·전압·전력을 전달 — 어떤 방법을 써도 결과가 같다!<br><br>
+        <b>최대 전력 전달</b>: R_L = R_th일 때 부하가 최대 전력 P = V_th²/(4R_th)를 받는다 (단, 이때 효율은 50% — 나머지는 내부 저항에서 열로).<br><br>
+        <b>활용</b>: 복잡한 회로를 단순화하여 분석 — 스피커-앰프 임피던스 정합, 전송선 임피던스 정합 등.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  테브냉: V_th + R_th (직렬) · 노턴: I_N + R_N (병렬) · V_th = I_N·R_N · R_th = R_N ·
+  최대 전력: R_L = R_th → P_max = V_th²/(4R_th) — 효율 50% · 임피던스 정합의 원리
+</footer>
+
+<script src="thevenin.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

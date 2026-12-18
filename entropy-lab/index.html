@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>엔트로피 실험실 — 기체 섞임과 볼츠만 엔트로피 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🌡️ 엔트로피 실험실 — 뜨거운 방과 차가운 방의 섞임</h1>
+    <p>뜨거운 기체 N + 차가운 기체 N · 간막이를 열면 스스로 섞임 · S = k<sub>B</sub>·ln W — 동전 던지기와 같은 원리</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>실험 설정</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-title">🌡️ 방 온도 설정</div>
+        <div class="ctrl-row"><label>🔥 뜨거운 T</label><input type="range" id="ht-slider" class="nicer" min="200" max="1000" step="50" value="600"><span class="val" id="ht-out">600 K</span></div>
+        <div class="ctrl-row"><label>❄️ 차가운 T</label><input type="range" id="ct-slider" class="nicer" min="50" max="500" step="25" value="200"><span class="val" id="ct-out">200 K</span></div>
+        <div class="ctrl-row"><label>방당 분자 N</label><input type="range" id="n-slider" class="nicer" min="20" max="150" step="5" value="60"><span class="val" id="n-out">60개</span></div>
+        <div class="ctrl-row"><label>시간 속도</label><input type="range" id="spd-slider" class="nicer" min="0.5" max="3" step="0.25" value="1"><span class="val" id="spd-out">×1</span></div>
+      </div>
+      <div class="ctl-row">
+        <button class="btn small" id="open-btn">🚪 간막이 열기</button>
+        <button class="btn small ghost" id="close-btn">🚪 간막이 닫기</button>
+        <button class="btn small ghost" id="reset-btn">↺ 초기화</button>
+      </div>
+      <div class="ctl-row">
+        <button class="btn small ghost" id="demon-btn">😈 맥스웰 도깨비 ON</button>
+      </div>
+      <p class="hint">온도 ↑ → 분자 속력 ∝ √T ↑ → 운동 빨라짐. 간막이를 열면 속력이 섞여 <b>두 방 온도가 평형</b>에 도달합니다.</p>
+
+      <h3>엔트로피 계기판</h3>
+      <div class="meter" id="ent-out"></div>
+
+      <h3>열역학 제2법칙 · 열기관</h3>
+      <div class="meter" id="explain">
+        <b>열역학 제2법칙</b>: 열은 자발적으로 <b>뜨거운 곳에서 차가운 곳으로</b>만 흐른다. 열기관은 이 열의 흐름을 이용해 <b>일을 추출</b>하지만, 모든 열을 일로 바꿀 수는 없다 — 반드시 일부는 차가운 열원으로 버려야 한다.<br><br>
+        <b>열기관 실험실</b>에서 뜨거운 열원 → 열기관 → 차가운 열원의 열 흐름과 카르노 효율을 직접 확인할 수 있습니다.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  볼츠만 엔트로피 S = k<sub>B</sub>·ln W · 상태(a,c)의 미시상태 수 W = C(N,a)·C(N,c) ·
+  섞임 엔트로피 ΔS = 2N·k<sub>B</sub>·ln 2 · 뜨거운 분자(빨강)는 빠르고 차가운 분자(파랑)는 느림 — 속력 ∝ √T ·
+  열역학 제2법칙: 고립계의 엔트로피는 감소하지 않는다
+</footer>
+
+<script src="entropy.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

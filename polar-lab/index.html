@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>편광 실험실 — 말루스 법칙 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🕶️ 편광 실험실 — 편광판과 말루스 법칙</h1>
+    <p>물리학 실험 [12물실04-07] 편광 현상 실험 · I = I₀·cos²θ — 빛은 횡파(진동 방향이 있음), 편광판 2개 실험</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>실험 설정</h3>
+      <div class="sup-row"><span>빛의 세기 I₀</span><input type="range" id="i0-slider" min="1" max="10" step="0.5" value="6"><b id="i0-out">6.0</b></div>
+      <div class="sup-row"><span>편광판 2 각도 θ</span><input type="range" id="th-slider" min="0" max="180" step="5" value="60"><b id="th-out">60°</b></div>
+      <div class="ctl-row">
+        <button class="btn small ghost" id="cross-btn">교차 편광판 (90°)</button>
+        <button class="btn small ghost" id="par-btn">평행 편광판 (0°)</button>
+      </div>
+
+      <h3>측정 — 말루스 법칙</h3>
+      <div class="meter" id="live-out"></div>
+
+      <h3>편광 설명</h3>
+      <div class="meter" id="explain">
+        <b>빛은 횡파</b>: 전기장·자기장이 진행 방향에 <b>수직으로</b> 진동 — 진동 방향(편광 방향)이 있다. 소리(종파)에는 없는 성질.<br><br>
+        <b>편광판</b>: 한 방향 진동만 통과시키는 필터 — 자연광(모든 방향 진동)을 통과시키면 <b>I₀/2</b>만 남는다 (편광된 빛).<br><br>
+        <b>말루스 법칙</b>: 편광된 빛이 두 번째 편광판을 통과할 때 투과 축 사이 각도 θ면 <b>I = I₀·cos²θ</b>.<br>
+        θ = 0° 평행 → 완전 통과 · θ = 90° 교차 → 완전 차단(어둠!) · 중간은 cos²로 부드럽게 변함.<br><br>
+        <b>놀라운 점</b>: 두 편광판 사이에 세 번째 편광판을 45°로 끼우면 <b>다시 보인다</b> — cos²를 두 번 계산해보면 왜인지 알 수 있다.<br><br>
+        <b>활용</b>: 반사광 제거(물·유리 반사는 편광됨 — 브루스터 각)·3D 안경·LCD 화면·카메라 필터.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  빛은 횡파(진동 방향 존재) · 편광판: 자연광 → I₀/2 · 말루스 법칙 I = I₀·cos²θ ·
+  교차 편광판(90°) → 완전 차단 · 브루스터 각 tanθB = n · 3D 안경·LCD 원리
+</footer>
+
+<script src="polar.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>물리 실험 전 시뮬레이션·안전교육 프로그램 (프로토타입)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <h1>🧪 물리 실험 · 실험 전 시뮬레이션 · 안전교육 프로그램</h1>
+  <p>2022 개정 교육과정 기준 실험 DB 144개 · 자체 시뮬레이션 3종 · PhET 연계 · 위험유형별 5분 안전지도·체크리스트·퀴즈 통과형 안전 모듈 (프로토타입)</p>
+</header>
+
+<main>
+  <section id="list-view">
+    <div class="filters">
+      <select id="f-level" title="학년"></select>
+      <select id="f-sub" title="과목"></select>
+      <select id="f-area" title="영역"></select>
+      <select id="f-risk" title="위험요인"></select>
+      <input id="f-q" type="text" placeholder="실험·단원·성취기준 검색 (예: 기체, 전기, 12물실)">
+    </div>
+    <div id="stats"></div>
+    <div id="count"></div>
+    <div id="exp-list"></div>
+  </section>
+
+  <section id="ext-view">
+    <h2 style="margin:18px 0 10px">🔬 확장 실험실 — 교육과정 심화·연계 시뮬레이션 <span style="font-size:.7em;color:#64748b">(교육과정 항목에 직접 대응하지 않는 자체 개발 확장 앱)</span></h2>
+    <div id="ext-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:24px"></div>
+  </section>
+
+  <section id="detail-view" class="hidden">
+    <div id="detail-head"></div>
+    <div id="steps"></div>
+    <div id="step-body"></div>
+  </section>
+</main>
+
+<footer class="app">
+  실험 DB: 2022 개정 교육과정(교육부 고시 제2022-33호) · 안전 근거: 교육부·한국과학창의재단 「과학실험 안전 매뉴얼」(2024.3),
+  교육부 고시 제2023-33호(안전교육 기준), 도교육청 과학실 안전관리 계획 · PhET 시뮬레이션(phet.colorado.edu) 연계 · 프로토타입 v0.1
+</footer>
+
+<script src="data.js"></script>
+<script src="safety.js"></script>
+<script src="sims.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

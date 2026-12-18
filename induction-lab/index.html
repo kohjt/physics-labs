@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>전자기 유도 실험실 — 자석 낙하와 코일 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🌀 전자기 유도 실험실 — 아크릴 통로 속 자석 낙하</h1>
+    <p>물리학 실험 [12물실03-07] 코일 유도 기전력 · 통합과학2 [10통과2-02-04] · 네오디뮴 자석 낙하 + 오실로스코프</p>
+  </div>
+  <nav id="step-chips"></nav>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="520"></canvas>
+      <div id="tip" class="canvas-tip hidden"></div>
+      <div id="stale-banner" class="warn-banner hidden">파라미터가 바뀌었습니다 — ▶ 낙하 버튼으로 다시 측정하세요</div>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>🧲 자석 (네오디뮴)</h3>
+      <div class="sup-row"><span>자석 세기</span><input type="range" id="m-str" min="0.5" max="3" step="0.1" value="1.6"><b id="m-out">1.6 A·m²</b></div>
+      <div class="sup-row"><span>낙하 위치</span><input type="range" id="rel-z" min="0.55" max="0.98" step="0.01" value="0.95"><b id="rel-out">0.95 m</b></div>
+      <div class="ctl-row">
+        <button class="btn big" id="drop-btn">▶ 낙하 (측정)</button>
+        <button class="btn ghost" id="reset-btn">초기화</button>
+      </div>
+
+      <h3>🌀 코일 1 · 코일 2</h3>
+      <div class="sup-row"><span>코일1 감은수</span><input type="range" id="n1" min="10" max="200" step="10" value="120"><b id="n1-out">120 턴</b></div>
+      <div class="sup-row"><span>코일1 위치</span><input type="range" id="z1" min="0.1" max="0.9" step="0.01" value="0.62"><b id="z1-out">0.62 m</b></div>
+      <div class="sup-row"><span>코일2 감은수</span><input type="range" id="n2" min="10" max="200" step="10" value="120"><b id="n2-out">120 턴</b></div>
+      <div class="sup-row"><span>코일2 위치</span><input type="range" id="z2" min="0.1" max="0.9" step="0.01" value="0.32"><b id="z2-out">0.32 m</b></div>
+      <p class="hint">코일은 실험대에서 <b>직접 드래그</b>로도 옮길 수 있어요. 감은 수가 많을수록 코일 띠가 굵어집니다.</p>
+
+      <h3>📺 오실로스코프</h3>
+      <p class="hint">화면 오른쪽의 <b> knob 버튼(CH1·CH2·T·TRIG)</b>을 클릭해 눈금을 바꾸고, 아래 RUN/STOP·SINGLE로 파형을 잡습니다.</p>
+      <div class="sup-row"><span>트리거 레벨</span><input type="range" id="trig" min="0" max="2" step="0.02" value="0.1"><b id="trig-out">0.10 V</b></div>
+      <div class="meter" id="measure-out">측정: 아직 없음 — ▶ 낙하를 누르세요</div>
+
+      <h3>나침반 대신 확인</h3>
+      <div class="meter" id="coil-out">코일 정보가 여기 표시됩니다.</div>
+    </aside>
+  </div>
+
+  <div class="canvas-wrap" style="margin-top:14px">
+    <canvas id="scope" width="960" height="340"></canvas>
+  </div>
+
+  <section class="step-area">
+    <div id="step-content"></div>
+  </section>
+</main>
+
+<footer class="app">
+  물리 모델: 패러데이 법칙 emf = −N·dΦ/dt, 축상 자기 쌍극자 자속 Φ = μ0·m·R²/(2(R²+z²)^1.5) ·
+  오실로스코프 부하 1 MΩ (개별 코일 낙하에서는 제동이 작음 — 구리관 실험과 비교 학습용) · 프로토타입 v0.1
+</footer>
+
+<script src="physics.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>열량계 실험실 — 융해열과 열의 일당량 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🧊 열량계 실험실 — 융해열 측정과 열의 일당량</h1>
+    <p>물리학 실험 [12물실02-09] 열량계로 얼음 융해열 측정 · [12물실02-10] 줄의 장치로 열의 일당량 측정 · Q = m·c·ΔT</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>실험 모드</h3>
+      <div class="ctl-row" id="mode-btns">
+        <button class="btn small" id="mode-ice">🧊 융해열 측정</button>
+        <button class="btn small ghost" id="mode-joule">⚙️ 열의 일당량</button>
+      </div>
+      <div id="mode-props"></div>
+      <div class="ctl-row">
+        <button class="btn small" id="run-btn">▶ 실험 실행</button>
+        <button class="btn small ghost" id="reset-btn">↺ 초기화</button>
+      </div>
+
+      <h3>측정 결과</h3>
+      <div class="meter" id="live-out"></div>
+
+      <h3>열량 설명</h3>
+      <div class="meter" id="explain">
+        <b>열량계 원리</b>: 보온이 잘 된 열량계 안에서 <b>열의 출입이 없으므로 Q 방출 = Q 흡수</b> — 온도 변화로 잃은 열 = 얻은 열을 써서 잠열·비열·열의 일당량을 구한다.<br><br>
+        <b>① 융해열 측정</b>: 따뜻한 물에 0°C 얼음을 넣으면 — 물이 내놓은 열 = 얼음이 <b>녹는 데 쓴 열(융해열 L<sub>f</sub>)</b> + 녹은 물을 0°C→평형온도까지 데운 열. 물 질량·초기·평형 온도를 재면 <b>L<sub>f</sub> = 334 kJ/kg</b>을 구할 수 있다.<br><br>
+        <b>② 열의 일당량</b>: 무거운 추가 내려가며 실을 비틀어 열량계 속 물을 마찰 가열 — <b>일 W = m·g·h·반복수</b>가 열 Q로 바뀌어 물 온도가 오른다. 열의 일당량 <b>J = W/Q = 4.186 J/cal</b> — 일과 열이 같은 에너지(역학적 에너지 ↔ 열에너지)라는 증거.<br><br>
+        <b>오차 요인</b>: 열량계 벽·온도계가 흡수하는 열, 외부 열 출입 — 열용량 보정과 빠른 측정이 필요.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  열량계: Q 방출 = Q 흡수 · 융해열 L<sub>f</sub> = 334 kJ/kg (0°C 얼음) · 비열 c = 4186 J/(kg·K) ·
+  열의 일당량: 1 cal = 4.186 J — 일과 열은 같은 에너지 — W = m·g·h·n → Q = M·c·ΔT
+</footer>
+
+<script src="calorimeter.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

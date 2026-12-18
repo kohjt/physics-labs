@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>도선 힘 실험실 — 자기장 속 도선이 받는 힘 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🧲 도선 힘 실험실 — 자기장 속 도선이 받는 힘</h1>
+    <p>물리학 실험 [12물실03-06] 자기장 속 도선이 받는 힘 · F = B·I·L·sinθ — 방향은 왼손 법칙, 크기는 균형 척으로 측정</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>실험 설정</h3>
+      <div class="sup-row"><span>자기장 B</span><input type="range" id="b-slider" min="0" max="1" step="0.05" value="0.5"><b id="b-out">0.50 T</b></div>
+      <div class="sup-row"><span>전류 I</span><input type="range" id="i-slider" min="0" max="10" step="0.5" value="3"><b id="i-out">3.0 A</b></div>
+      <div class="sup-row"><span>도선 길이 L</span><input type="range" id="l-slider" min="2" max="10" step="0.5" value="5"><b id="l-out">5.0 cm</b></div>
+      <div class="sup-row"><span>도선 질량 m</span><input type="range" id="m-slider" min="0.5" max="5" step="0.1" value="2"><b id="m-out">2.0 g</b></div>
+      <div class="sup-row"><span>전류 방향</span><button class="btn small ghost" id="dir-btn">전류 방향 바꾸기</button></div>
+
+      <h3>측정</h3>
+      <div class="meter" id="live-out"></div>
+
+      <h3>F = B·I·L 설명</h3>
+      <div class="meter" id="explain">
+        <b>크기</b>: F = B·I·L·sinθ — 자기장 세기·전류·도선 길이에 <b>모두 정비례</b>, B와 I가 수직일 때(sinθ = 1) 최대. θ = 0°(평행)이면 힘 = 0.<br><br>
+        <b>방향 — 왼손(플레밍) 법칙</b>: 왼손으로 자기장이 손끝으로 들어오고, 네 손가락이 전류 방향 → 엄지가 힘의 방향. 전류를 반대로 흐르게 하면 힘도 반대로.<br><br>
+        <b>측정 방법 (균형 척)</b>: 도선이 U자형 마그네트 속에 매달려 있고, 그 힘이 반대편 추로 균형을 맞춘다 — 힘 F = 추 무게로 정밀 측정: F = m·g.<br><br>
+        <b>모터의 원리</b>: 전류를 흐르게 하면 도선(코일)이 돌아가려는 힘을 받는다 — 전기 에너지 → 운동 에너지.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  F = B·I·L·sinθ (최대: 수직) · 방향: 왼손 법칙 (전류 반전 → 힘 반전) · 측정: F = m·g (균형 척) ·
+  모터 원리: 전류 → 힘 → 회전
+</footer>
+
+<script src="wireforce.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

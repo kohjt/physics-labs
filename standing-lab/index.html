@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>정상파 실험실 — 공명과 하모닉 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>〰️ 정상파 실험실 — 공명과 하모닉</h1>
+    <p>물리학 실험 [12물실04-01] 정상파와 공명 조건 · λ = 2L/n, f = v/λ, v = √(T/µ) — 마디·배·하모닉 정수배</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>준 설정</h3>
+      <div class="sup-row"><span>길이 L</span><input type="range" id="l-slider" min="0.4" max="1.5" step="0.05" value="0.8"><b id="l-out">0.80 m</b></div>
+      <div class="sup-row"><span>장력 T</span><input type="range" id="t-slider" min="5" max="50" step="1" value="10"><b id="t-out">10 N</b></div>
+      <div class="sup-row"><span>하모닉 n</span><input type="range" id="n-slider" min="1" max="6" step="1" value="2"><b id="n-out">n=2</b></div>
+      <div class="sup-row"><span>재생 진동수 f<sub>재생</sub></span><input type="range" id="fd-slider" min="0" max="200" step="1" value="25"><b id="fd-out">25 Hz</b></div>
+      <div class="ctl-row">
+        <button class="btn small" id="match-btn">🎯 f재생 = f₀ 공명 맞추기</button>
+      </div>
+
+      <h3>측정</h3>
+      <div class="meter" id="live-out"></div>
+
+      <h3>정상파 설명</h3>
+      <div class="meter" id="explain">
+        <b>정상파</b>: 양단 고정 줄에서 갈라 나간 두 파동이 겹쳐 <b>제자리에서 진동</b>하는 파동 — 이동하지 않는 <b>마디</b>(진폭 0)와 크게 진동하는 <b>배</b>가 생긴다.<br><br>
+        <b>공명 조건</b>: 양단이 반드시 마디 → <b>λ = 2L/n</b> (n = 1, 2, 3…) — 진동수를 조금씩 바꾸면 특정 진동수에서만 크게 울린다(공명).<br><br>
+        <b>하모닉 정수배</b>: n = 1 기본음, n = 2·3…은 배음 — 진동수가 정확히 <b>정수배</b> (33 Hz, 66 Hz, 100 Hz…).<br><br>
+        <b>파속 v = √(T/µ)</b>: 장력 T를 늘리면 파속이 빨라져 같은 파장에서 진동수가 높아진다 — 기타 줄을 조이면(장력↑) 음이 높아지는 이유.<br><br>
+        <b>관악</b>: 한쪽 개방 파이프는 λ = 4L/(2n−1) — 홀수 하모닉만.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  λ = 2L/n (양단 고정) · f = v/λ · v = √(T/µ) · 하모닉 정수배 · 마디 n+1개·배 n개 ·
+  공명: 재생 진동수 = 고유 진동수 · 한쪽 개방: λ = 4L/(2n−1)
+</footer>
+
+<script src="standing.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

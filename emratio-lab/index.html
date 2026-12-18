@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>음극선 실험실 — 음극선관과 전자의 비전하 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🧪 음극선 실험실 — 음극선관과 전자의 비전하 e/m</h1>
+    <p>물리학 실험 [12물실05-02·03] 음극선 실험 · 균일 자기장 속 전자 원운동으로 전자의 비전하 측정 · r = mv/eB</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>설정</h3>
+      <div class="sup-row"><span>가속 전압 V</span><input type="range" id="v-slider" min="50" max="500" step="10" value="200"><b id="v-out">200 V</b></div>
+      <div class="sup-row"><span>자기장 B</span><input type="range" id="b-slider" min="0.2" max="3" step="0.05" value="1"><b id="b-out">1.00 mT</b></div>
+      <div class="sup-row"><span>전기장 E (속도 선택기)</span><input type="range" id="e-slider" min="0" max="20" step="0.5" value="6"><b id="e-out">6.0 kV/m</b></div>
+      <div class="sup-row"><span>전자 회전 애니메이션</span><button class="btn small ghost" id="anim-btn">▶ 정지/재생</button></div>
+
+      <h3>측정 — 전자의 비전하</h3>
+      <div class="meter" id="live-out"></div>
+
+      <h3>음극선·비전하 설명</h3>
+      <div class="meter" id="explain">
+        <b>음극선</b>: 음극(−)에서 방출되는 전자의 흐름 — 양극으로 가속되어 형광판에 부딪히면 녹색 빛 점을 만든다. J.J. 톰슨(1897)이 이 흐름이 <b>전자</b>임을 밝혔다.<br><br>
+        <b>가속 전압</b>: 전자가 얻는 운동에너지 eV = ½mv² → <b>v = √(2eV/m)</b>. 전압이 높을수록 빠르다.<br><br>
+        <b>자기장 원운동</b>: 속도에 수직인 자기장 B에서 전자는 <b>원운동</b> — 구심력 evB = mv²/r → <b>반지름 r = mv/(eB)</b>. B가 크거나 v가 작으면 작은 원.<br><br>
+        <b>비전하 e/m</b>: V와 r, B를 측정하면 <b>e/m = 2V/(B²r²)</b> — 참값 1.759×10¹¹ C/kg. 전자의 전하와 질량의 비 — 전자가 실제로 존재하는 입자임을 증명한 측정!<br><br>
+        <b>속도 선택기</b>: 전기장 E와 자기장 B를 수직으로 걸면 v = E/B인 전자만 직진 — 특정 속도의 전자만 골라내는 장치.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  가속: eV = ½mv² → v = √(2eV/m) · 원운동: evB = mv²/r → r = mv/(eB) ·
+  비전하 e/m = 2V/(B²r²) = 1.759×10¹¹ C/kg · 속도 선택기 v = E/B · 톰슨 1897 — 전자의 발견
+</footer>
+
+<script src="emratio.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

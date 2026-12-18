@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>자기장 실험실 — 회로 조립과 전류의 자기장 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🧲 자기장 실험실 — 전류가 흐를 때의 자기장</h1>
+    <p>중2 과학 [9과14-04] · 회로 조립(단자 연결) → 멀티미터(V/A 선택) → 전원장치 조절 → 나침반 관찰</p>
+  </div>
+  <nav id="step-chips"></nav>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="600"></canvas>
+      <div id="heat-banner" class="heat-banner hidden">⚠ 코일이 뜨거워집니다! 전류를 줄이거나 OUTPUT을 여세요 (발열·화상 주의)</div>
+      <div id="short-banner" class="short-banner hidden">⚡ 단락(합선) 위험! 전류계(A) 모드 상태로 전원 +·− 단자를 병렬 연결했습니다. 즉시 분리하세요.</div>
+      <div id="tip" class="canvas-tip hidden"></div>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>도선 형태</h3>
+      <div id="mode-btns"></div>
+
+      <h3>전원장치 (DC) — 전압·전류 동시 조절</h3>
+      <div class="sup-row"><span>전압(굵게)</span><input type="range" id="v-coarse" min="0" max="12" step="1" value="4"><b id="vc-out">4 V</b></div>
+      <div class="sup-row"><span>전압(미세)</span><input type="range" id="v-fine" min="-0.5" max="0.5" step="0.01" value="0"><b id="vf-out">+0.00 V</b></div>
+      <div class="sup-row"><span>전류(굵게)</span><input type="range" id="a-coarse" min="0" max="3" step="0.1" value="1"><b id="ac-out">1.0 A</b></div>
+      <div class="sup-row"><span>전류(미세)</span><input type="range" id="a-fine" min="-0.15" max="0.15" step="0.01" value="0"><b id="af-out">+0.00 A</b></div>
+      <div class="ctl-row">
+        <button class="btn big" id="out-btn">OUTPUT OFF</button>
+        <button class="btn ghost" id="rev-btn">방향 반전 ⇄</button>
+      </div>
+      <div class="meter" id="ps-display">전원장치 화면은 실험대 왼쪽 아래에 있습니다.</div>
+      <p class="hint">전류(굵게)는 <b>전류 제한(CC)</b> 값입니다. 전압을 올려도 이 값을 넘지 않아요.</p>
+
+      <h3>멀티미터</h3>
+      <p class="hint">실험대 아래 <b>멀티미터 다이얼</b>을 클릭해 OFF → V(전압) → A(전류)로 돌립니다.<br>
+      · <b>A 모드</b>: 회로에 <b>직렬</b> 연결 (전류 측정)<br>· <b>V 모드</b>: 대상 양단에 <b>병렬</b> 연결 (전압 측정)<br>· 단자: 검정 = <b>COM</b>, 빨강 = <b>VΩmA</b></p>
+
+      <h3>나침반 · 지구 자기장</h3>
+      <p class="hint">나침반을 <b>드래그</b>로 옮기고, <b>가리키면</b> 전선까지 거리·방향과 자기장 값을 봅니다.</p>
+      <div class="sup-row"><span>위치</span>
+        <select id="loc-sel"></select>
+      </div>
+      <div id="loc-custom" class="hidden sup-row">
+        <span>위도/경도</span>
+        <input type="number" id="lat-in" step="0.01" value="37.57" style="width:78px">
+        <input type="number" id="lon-in" step="0.01" value="126.98" style="width:78px">
+        <button class="btn tiny" id="loc-apply">적용</button>
+      </div>
+      <button class="btn small ghost" id="geo-btn">📡 내 위치 사용 (GPS)</button>
+      <div class="meter" id="earth-info"></div>
+      <button class="btn small ghost" id="arrange-btn">나침반 다시 배치</button>
+
+      <h3>보기 도구</h3>
+      <label class="toggle"><input type="checkbox" id="v-filings"> 철분 모드 (실험대 위 철분 배열)</label>
+      <label class="toggle"><input type="checkbox" id="v-lines"> 자기장 선 (모든 형태)</label>
+      <label class="toggle"><input type="checkbox" id="v-vectors" checked> B 벡터 화살표</label>
+      <label class="toggle"><input type="checkbox" id="v-poles" checked> 코일 N/S 극 표시</label>
+      <label class="toggle"><input type="checkbox" id="v-hand" checked> 오른손 법칙 그림 (배경 투명)</label>
+    </aside>
+  </div>
+
+  <section class="step-area">
+    <div id="step-content"></div>
+  </section>
+</main>
+
+<footer class="app">
+  물리 모델: 비오–사바르 법칙(유한 세그먼트) · 지구 자기장: 도시 실측 근사 프리셋 + 자기 쌍극자 근사(임의 좌표) ·
+  회로: 전원장치 CV/CC 모델(도선+리드 저항 가정) · 근거: [9과14-04], 과학실험 안전 매뉴얼 · 프로토타입 v0.2
+</footer>
+
+<script src="field.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

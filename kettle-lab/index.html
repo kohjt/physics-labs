@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>주전자 실험실 — 끓는 물과 열역학 제1법칙 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🫖 주전자 실험실 — 끓는 물과 열역학 제1법칙</h1>
+    <p>가열 → 분자 운동 가속(내부에너지 ↑) → 100°C 기화(액체→기체) → 증기가 뚜껑을 들썩이며 일(W) · ΔU = Q − W</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>실험 설정</h3>
+      <div class="sup-row"><span>히터 전력 P</span><input type="range" id="p-slider" min="0" max="1500" step="50" value="800"><b id="p-out">800 W</b></div>
+      <div class="sup-row"><span>물 질량 m</span><input type="range" id="m-slider" min="0.5" max="2" step="0.1" value="1"><b id="m-out">1.0 kg</b></div>
+      <div class="sup-row"><span>시간 가속</span><input type="range" id="ts-slider" min="1" max="200" step="1" value="60"><b id="ts-out">×60</b></div>
+      <div class="ctl-row">
+        <button class="btn small" id="heat-btn">🔥 가열 시작</button>
+        <button class="btn small ghost" id="reset-btn">↺ 리셋</button>
+      </div>
+
+      <h3>제1법칙 계기판 — ΔU = Q − W</h3>
+      <div class="meter" id="law-out"></div>
+
+      <h3>열역학 제1법칙이란?</h3>
+      <div class="meter" id="explain">
+        <b>ΔU = Q − W</b> — 계(주전자 속 물)의 내부에너지 변화 = 계에 들어온 열 − 계가 밖에 한 일.<br><br>
+        <b>① 가열 구간 (20 → 100°C)</b>: 히터가 공급한 열 Q는 물 분자의 <b>운동을 빨라지게</b> 합니다(온도 상승 = 분자 평균 운동에너지 증가). 이것이 내부에너지 ΔU 증가이며, 이 구간에서는 뚜껑을 밀어낼 증기가 없어 W ≈ 0 → <b>ΔU = Q</b>.<br><br>
+        <b>② 끓는 구간 (100°C 고정)</b>: 공급되는 열 Q는 온도를 올리지 않고 <b>액체→기체 상변화(기화잠열 L = 2.26 MJ/kg)</b>에 쓰입니다. 물 분자는 액체 결합을 깨는 <b>잠재에너지</b>(내부에너지 증가 u<sub>fg</sub> = 2.09 MJ/kg)를 얻고, 동시에 부피가 약 1,700배 커지며 <b>증기가 뚜껑을 들썩이고 대기를 밀어내는 일 W = pΔv ≈ 0.17 MJ/kg</b>을 합니다 → <b>ΔU = Q − W</b>.<br><br>
+        <b>온도가 100°C에 머무는 이유</b>: 들어오는 열이 분자 운동(온도)이 아니라 상변화에 쓰이기 때문입니다.<br><br>
+        <b>에너지 보존</b>: L = u<sub>fg</sub> + pΔv — 잠열의 대부분은 내부에너지(잠재), 일부는 일로 나뉩니다. 계기판에서 ΔU − (Q − W)가 항상 0인지 확인해 보세요.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  열역학 제1법칙: ΔU = Q − W · 물 비열 c = 4186 J/(kg·K) · 기화잠열 L = 2.26 MJ/kg = u<sub>fg</sub>(2.09) + pΔv(0.17) ·
+  끓는점 100°C에서 온도 고정 — 열은 상변화에 사용 · 온도 ↑ = 분자 운동에너지 ↑ = 내부에너지 ↑
+</footer>
+
+<script src="thermo.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

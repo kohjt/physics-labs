@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>측정 실험실 — 오차·유효숫자·최소제곱법 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>📏 측정 실험실 — 오차·유효숫자·최소제곱법</h1>
+    <p>물리학 실험 [12물실01-01·02·04] 측정 계기의 정확도·정밀도, 오차의 종류·전파, 유효 숫자 · 최소제곱법 추세선·신뢰구간 그래프 · 센서 자료 처리</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>실험 — 용수철 늘어남 (F–x) 측정 시뮬레이션</h3>
+      <div class="ctl-row">
+        <button class="btn small" id="add-btn">📥 측정 1회 (센서·노이즈 포함)</button>
+        <button class="btn small ghost" id="auto-btn">▶ 자동 측정 ×10</button>
+        <button class="btn small ghost" id="reset-btn">↺ 기록 지우기</button>
+      </div>
+      <div class="sup-row"><span>측정 오차 σ</span><input type="range" id="sig-slider" min="0" max="0.5" step="0.05" value="0.15"><b id="sig-out">±0.15 cm</b></div>
+      <p class="hint">힘 F를 0.5 N씩 바꿔 가며 늘어난 길이 x를 측정합니다 — 측정값에는 <b>우발 오차(노이즈)</b>가 섞입니다.</p>
+
+      <h3>데이터 분석 — 평균·오차·추세선</h3>
+      <div class="meter" id="stat-out">측정을 시작하세요.</div>
+
+      <h3>오차·유효숫자 설명</h3>
+      <div class="meter" id="explain">
+        <b>정확도 vs 정밀도</b>: 정확도 = 참값에 가까운 정도(계통 오차), 정밀도 = 반복 측정이 모이는 정도(우발 오차 — 표준편차 σ).<br><br>
+        <b>오차의 종류</b>: ① 계통 오차 — 눈금자 영점 등 항상 같은 방향 (평균내도 안 없어짐, 보정 필요) ② 우발 오차 — 매번 다른 방향 (반복 측정·평균으로 줄어듦: σ<sub>평균</sub> = σ/√n).<br><br>
+        <b>유효 숫자</b>: 측정값은 계기 최소 눈금 아래 한 자리까지 읽는다 — 오차 σ가 소수 첫째 자리면 결과도 첫째 자리까지 (예: 24.6 ± 0.3). 유효숫자를 결과의 신뢰도보다 많이 쓰면 거짓 정밀도.<br><br>
+        <b>최소제곱법</b>: 점들에서 수직 거리의 제곱 합이 최소가 되는 직선 y = a·x + b — 기울기 a가 물리량(예: 용수철 상수 k). R²이 1에 가까울수록 선형 관계.<br><br>
+        <b>신뢰구간</b>: 기울기 ± 2×표준오차 범위에 참 기울기가 있을 확률 약 95% — 그래프의 음영 띠.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  우발 오차는 반복·평균으로 ↓ (σ<sub>평균</sub> = σ/√n) · 계통 오차는 보정 · 유효 숫자 = 오차 자리까지 ·
+  최소제곱법: Σ(yᵢ − a·xᵢ − b)² 최소 · 신뢰구간 95% ≈ ±2·표준오차
+</footer>
+
+<script src="stats.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

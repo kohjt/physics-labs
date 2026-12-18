@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>단열 실험실 — 열전도·R값 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🧊 단열 실험실 — 푸리에 열전도·R값</h1>
+    <p>Q/t = k·A·ΔT/L · R값 = L/k (클수록 보온 우수) · 냉각 곡선 T(t) = T_env + ΔT·e^(−t/τ)</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>⚙️ 단열재 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-title">재료 선택</div>
+        <div class="quick-btns">
+          <button class="qbtn" data-m="vacuum">진공</button>
+          <button class="qbtn" data-m="air">공기</button>
+          <button class="qbtn on" data-m="wool">양털</button>
+          <button class="qbtn" data-m="foam">스티로폼</button>
+          <button class="qbtn" data-m="glass">유리</button>
+          <button class="qbtn" data-m="copper">구리</button>
+        </div>
+        <div class="ctrl-row"><label>두께 L</label><input type="range" id="l-slider" class="nicer" min="1" max="20" step="1" value="5"><span class="val" id="l-out">5 cm</span></div>
+        <div class="ctrl-row"><label>물 온도</label><input type="range" id="ti-slider" class="nicer" min="40" max="90" step="5" value="80"><span class="val" id="ti-out">80°C</span></div>
+        <div class="ctl-row"><button class="btn small" id="reset-btn">↺ 온도 리셋</button></div>
+      </div>
+
+      <h3>📊 측정 결과</h3>
+      <div class="meter" id="ins-out"></div>
+
+      <h3>열전도·단열 설명</h3>
+      <div class="meter">
+        <b>푸리에 열전도 법칙</b>: Q/t = k·A·ΔT/L — 전도율 k가 크고, 면적 넓고, 온도차 크면 열이 많이 흐르고, 두께 L가 두꺼우면 적게 흐른다.<br><br>
+        <b>열전도율 k (W/m·K)</b>: 구리 400 &gt; 철 50 &gt; 유리 1 &gt; 양털 0.04 &gt; 스티로폼 0.033 &gt; 공기 0.026 &gt; 진공 0.004.<br>
+        금속은 전자·격자 진동으로 잘 전도(냄비 손잡이), 공기·진공은 전도가 거의 없음(보온의 핵심).<br><br>
+        <b>R값 (열저항)</b>: R = L/k — 클수록 열이 잘 못 지나감. 건축 단열재 성능 표기 기준!<br>
+        · 두께 두 배 → R 두 배 (더 좋음)<br>
+        · 같은 두께면 k 작은 재료가 R 큼<br><br>
+        <b>단열재의 비밀</b>: 공기는 k가 아주 작지만 <b>대류</b>하면 열을 옮김. 단열재는 <b>공기층을 미세하게 가두어 대류를 막는</b> 구조 — 양털·거위털·스티로폼·에어로젤!<br><br>
+        <b>냉각 곡선</b>: T(t) = T_env + ΔT·e^(−t/τ) — 지수 감소. τ = mc/(hA) — 물이 많고(열용량 큼) 열손실 작으면 오래 따뜻함.<br><br>
+        <b>관찰</b>: 구리 선택 → 물이 금방 식음(우리 집 김치냉장고 아님!), 진공 선택 → 거의 안 식음(보온병 원리).
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  푸리에: Q/t = k·A·ΔT/L · R값 = L/k · 단열재 = 공기 가두기 · 냉각: T = T_env + ΔT·e^(−t/τ)
+</footer>
+
+<script src="insulation.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

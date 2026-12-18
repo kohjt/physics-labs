@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>윷놀이 확률 실험실 — 시행 누적과 이론 확률 비교 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🎲 윷놀이 확률 실험실 — 실험적 확률 vs 이론적 확률</h1>
+    <p>윷가락 4개 · 뒷면 확률 2/3(앞면 1/3) · N번 시행해 누적 횟수를 이항분포 B(4, 2/3)와 비교 — 뒷면 개수 1·2·3·4 → 도·개·걸·윷, 모두 앞면이면 모</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>시행</h3>
+      <div class="ctl-row">
+        <button class="btn small" id="run-1">1회</button>
+        <button class="btn small" id="run-10">10회</button>
+        <button class="btn small" id="run-100">100회</button>
+        <button class="btn small" id="run-1000">1,000회</button>
+      </div>
+      <div class="ctl-row">
+        <button class="btn small ghost" id="auto-btn">▶ 자동 시행</button>
+        <button class="btn small ghost" id="reset-btn">↺ 리셋</button>
+      </div>
+      <p class="hint">이론값과 비교하려면 <b>시행 횟수를 충분히 늘리세요</b> — 실험적 확률이 이론적 확률(큰 수의 법칙)에 가까워집니다.</p>
+
+      <h3>결과 누적 — 이론 확률 비교</h3>
+      <div class="meter" id="table-out"></div>
+
+      <h3>요약</h3>
+      <div class="meter" id="sum-out"></div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  이론 확률 (이항분포 B(4, 1/3)): 모 1/81 · 도 8/81 · 개 24/81 · 걸 32/81 · 윷 16/81 —
+  각 윷가락 뒷면(원면) 2/3, 앞면(평면) 1/3 · 실험적 확률 = 누적 횟수 / 전체 시행 수
+</footer>
+
+<script src="yut.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

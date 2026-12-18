@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>키르히호프 실험실 — 전류 법칙·전압 법칙 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🔀 키르히호프 실험실 — KCL·KVL로 복잡한 회로 풀기</h1>
+    <p>전류 법칙 (KCL): ΣI_in = ΣI_out — 노드에서 전류 보존 · 전압 법칙 (KVL): ΣV = ΣIR — 루프에서 에너지 보존</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>⚙️ 회로 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-title">전원·저항</div>
+        <div class="ctrl-row"><label>전지 E₁</label><input type="range" id="e1-slider" class="nicer" min="3" max="24" step="1" value="12"><span class="val" id="e1-out">12 V</span></div>
+        <div class="ctrl-row"><label>전지 E₂</label><input type="range" id="e2-slider" class="nicer" min="3" max="24" step="1" value="6"><span class="val" id="e2-out">6 V</span></div>
+        <div class="ctrl-row"><label>저항 R₁</label><input type="range" id="r1-slider" class="nicer" min="1" max="20" step="1" value="6"><span class="val" id="r1-out">6 Ω</span></div>
+        <div class="ctrl-row"><label>저항 R₂</label><input type="range" id="r2-slider" class="nicer" min="1" max="20" step="1" value="4"><span class="val" id="r2-out">4 Ω</span></div>
+        <div class="ctrl-row"><label>저항 R₃</label><input type="range" id="r3-slider" class="nicer" min="1" max="20" step="1" value="8"><span class="val" id="r3-out">8 Ω</span></div>
+      </div>
+
+      <h3>📊 키르히호프 해석 결과</h3>
+      <div class="meter" id="kcl-out"></div>
+
+      <h3>키르히호프 법칙 설명</h3>
+      <div class="meter" id="explain">
+        <b>① 전류 법칙 (KCL, 전하 보존)</b>: 어떤 접점에서도 <b>들어온 전류의 합 = 나가는 전류의 합</b>. 전하가 접점에서 사라지거나 생성되지 않기 때문.<br>
+        Σ I_in = Σ I_out — 예: 3 A가 들어오고 1 A가 나가면 나머지 2 A는 다른 길로 나가야 함.<br><br>
+        <b>② 전압 법칙 (KVL, 에너지 보존)</b>: 어떤 닫힌 루프를 돌아도 전압 상승 합 = 전압 하강 합. 전하가 한 바퀴 돌아 원래 자리로 돌아오면 전위 변화 합 = 0.<br>
+        Σ V(기전력) = Σ I·R(전압 하강) — 각 저항에 걸리는 전압의 합이 전지 전압과 같다.<br><br>
+        <b>복잡한 회로 풀기</b>: 이 두 법칙만 있으면 어떤 회로든 연립방정식으로 풀 수 있다! 각 분기 전류를 미지수로 놓고 KCL(노드별)·KVL(루프별) 방정식을 세워 해결.<br><br>
+        <b>2루프 회로</b>: 왼쪽 루프와 오른쪽 루프 각각 KVL, 공유 노드에서 KCL → 3개 방정식으로 3개 미지수(I₁, I₂, I₃)를 구한다.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  KCL (전류 법칙): Σ I_in = Σ I_out (전하 보존) · KVL (전압 법칙): ΣV = ΣIR (에너지 보존) ·
+  복잡한 회로 = 연립방정식 · 키르히호프 (1845)
+</footer>
+
+<script src="kirchhoff.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

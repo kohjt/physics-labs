@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>비누막 간섭 실험실 — 박막 간섭 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🫧 비누막 간섭 실험실 — 박막 간섭</h1>
+    <p>광학 경로차 Δ = 2nd + λ/2 · 밝은 무늬 2nd = (m+½)λ · 두께별 무지개 색 · 배수하면 얇아짐</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>⚙️ 막 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-row"><label>위 두께</label><input type="range" id="dt-slider" class="nicer" min="50" max="400" step="10" value="100"><span class="val" id="dt-out">100 nm</span></div>
+        <div class="ctrl-row"><label>아래 두께</label><input type="range" id="db-slider" class="nicer" min="100" max="1200" step="20" value="600"><span class="val" id="db-out">600 nm</span></div>
+        <div class="ctrl-row"><label>굴절률 n</label><input type="range" id="n-slider" class="nicer" min="1.2" max="1.6" step="0.01" value="1.33"><span class="val" id="n-out">1.33</span></div>
+        <div class="ctl-row"><button class="btn small" id="drain-btn">⬇️ 배수 (두께 감소)</button></div>
+      </div>
+
+      <h3>📊 간섭 결과</h3>
+      <div class="meter" id="tf-out"></div>
+
+      <h3>박막 간섭 설명</h3>
+      <div class="meter">
+        <b>박막 간섭</b>: 얇은 투명 막(비누막·기름층)에서 빛이 <b>막 표면에서 반사된 것</b>과 <b>막 안을 지나 바닥에서 반사된 것</b>이 겹쳐 간섭.<br><br>
+        <b>광학적 경로차</b>: 막 안을 지나는 빛은 왕복하므로 Δ = 2·n·d (n: 굴절률, d: 두께).<br>
+        · 상면(공기→막) 반사는 밀도가 높은 매질에서 반사 → <b>π 위상 반전(λ/2)</b> 추가!<br>
+        · 하면(막→공기) 반사는 반전 없음.<br><br>
+        <b>간섭 조건</b> (상면 반사 반전 포함):<br>
+        · 밝은 무늬: 2nd = (m + ½)·λ — 경로차가 λ/2의 홀수배 → 두 반사광이 동위상<br>
+        · 어두운 무늬: 2nd = m·λ — 서로 반대 위상 → 상쇄<br><br>
+        <b>무지개 색 이유</b>: 백색광은 여러 파장이 섞여 있는데, 두께 d가 어디마다 다르면 각 파장마다 밝은 곳이 다름 → <b>두께에 따라 다른 색</b>이 보임.<br><br>
+        <b>배수 효과</b>: 비누막에서 물이 빠져나가면 위가 얇아짐 → 위쪽부터 색이 사라지고 마지막에 검은 반점(모든 파장 상쇄)이 생기면 곧 터짐.<br><br>
+        <b>실생활</b>: 주차장 물웅덩이 기름 무지개, 딸기 케이크 랩, 카메라 렌즈 반사 방지 코팅.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  박막 간섭: Δ = 2nd + λ/2 · 밝은 무늬 2nd = (m+½)λ · 두께별 색 → 무지개 · 배수 → 검은 반점 → 터짐
+</footer>
+
+<script src="thinfilm.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
