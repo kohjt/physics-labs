@@ -416,6 +416,7 @@ const EXT_APPS = [
   { app: "kirchhoff-lab", icon: "🔀", name: "키르히호프 실험실", desc: "2루프 회로 KCL·KVL 연립방정식 — 밀만 정리, 가우스 소거, 전력 균형 검증" },
   { app: "deltawye-lab", icon: "🔺", name: "델타-와이 실험실", desc: "Δ↔Y 등가 변환 — 두 단자 저항 동일 확인, 왕복 변환 검증, 대칭 Δ(R)↔Y(R/3)" },
   { app: "neuron-lab", icon: "🧠", name: "신경 회로 실험실", desc: "호지킨-헉슬리 모델 — 막을 회로로(KCL), 활동전위·역치·불응기, 이온 채널 게이트 m·h·n" },
+  { app: "quantum-lab", icon: "⚛️", name: "양자 클라우드 플랫폼", desc: "QUAFU-K — 양자 회로 편집·상태벡터 시뮬레이터, D-Wave(어닐링)·IonQ·Rigetti 멀티 백엔드 연동과 SDK 코드 생성" },
 ];
 
 function renderExt() {

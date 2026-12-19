@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QUAFU-K | 멀티-백엔드 양자 클라우드 플랫폼</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Pretendard & JetBrains Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            space: {
+              950: '#040712',
+              900: '#080e21',
+              850: '#0d1530',
+              800: '#131f42',
+            },
+            quantum: {
+              cyan: '#00f0ff',
+              blue: '#3b82f6',
+              purple: '#a855f7',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+              rose: '#f43f5e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #040712;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.06) 0%, transparent 50%);
+      background-attachment: fixed;
+      font-family: 'Noto Sans KR', sans-serif;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    /* Subtle grid background overlay */
+    .bg-grid {
+      background-size: 40px 40px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: rgba(13, 21, 48, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+    .glass-card-hover {
+      transition: all 0.25s ease;
+    }
+    .glass-card-hover:hover {
+      border-color: rgba(0, 240, 255, 0.35);
+      box-shadow: 0 12px 36px rgba(0, 240, 255, 0.08);
+      transform: translateY(-2px);
+    }
+
+    /* Neon Accents */
+    .neon-text-cyan {
+      text-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
+    }
+    .neon-border-cyan {
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.25);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #080e21;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e2d5a;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00f0ff88;
+    }
+
+    /* Circuit Grid Wire */
+    .qubit-wire {
+      position: relative;
+    }
+    .qubit-wire::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(0,240,255,0.45), rgba(59,130,246,0.35));
+      transform: translateY(-50%);
+      z-index: 0;
+    }
+    .gate-slot {
+      position: relative;
+      z-index: 1;
+      transition: all 0.15s ease;
+    }
+    .gate-slot:hover {
+      background: rgba(0, 240, 255, 0.12);
+      border-color: rgba(0, 240, 255, 0.5);
+    }
+
+    /* Gate colors */
+    .gate-H { background: linear-gradient(135deg, #0284c7, #06b6d4); border-color: #67e8f9; }
+    .gate-X { background: linear-gradient(135deg, #db2777, #f43f5e); border-color: #fda4af; }
+    .gate-Y { background: linear-gradient(135deg, #7c3aed, #a855f7); border-color: #d8b4fe; }
+    .gate-Z { background: linear-gradient(135deg, #4f46e5, #6366f1); border-color: #a5b4fc; }
+    .gate-S { background: linear-gradient(135deg, #059669, #10b981); border-color: #6ee7b7; }
+    .gate-T { background: linear-gradient(135deg, #d97706, #f59e0b); border-color: #fcd34d; }
+    .gate-CNOT { background: linear-gradient(135deg, #0f172a, #1e293b); border-color: #38bdf8; }
+    .gate-M { background: linear-gradient(135deg, #334155, #475569); border-color: #cbd5e1; }
+
+    /* Pulse indicator */
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .animate-pulse-dot {
+      animation: pulse-dot 2s infinite ease-in-out;
+    }
+
+    /* Tab transition */
+    .view-section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .view-section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-grid min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 glass-card border-b border-slate-700/50 border-t-0 border-x-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+          <i class="fa-solid fa-atom text-white text-lg"></i>
+        </div>
+        <div class="leading-tight">
+          <div class="font-bold text-lg tracking-wide text-white flex items-center gap-1.5">
+            QUAFU<span class="text-cyan-400 font-mono text-sm px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30">Cloud</span>
+          </div>
+          <div class="text-[10px] text-slate-400 tracking-wider uppercase">Multi-Backend Quantum Platform</div>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-space-900/70 p-1 rounded-xl border border-slate-700/40">
+        <button data-tab="home" class="nav-btn active px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+          <i class="fa-solid fa-house text-xs"></i> 홈 / 개요
+        </button>
+        <button data-tab="composer" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+          <i class="fa-solid fa-diagram-project text-xs"></i> 양자 회로 에디터
+        </button>
+        <button data-tab="hardware" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+          <i class="fa-solid fa-plug-circle-bolt text-xs"></i> 플랫폼 연동 관리
+        </button>
+        <button data-tab="jobs" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+          <i class="fa-solid fa-list-check text-xs"></i> 작업 이력
+          <span id="nav-jobs-count" class="text-[10px] font-mono bg-cyan-500/20 text-cyan-300 px-1.5 rounded-full">4</span>
+        </button>
+        <button data-tab="calibration" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+          <i class="fa-solid fa-chart-line text-xs"></i> 보정 & 토폴로지
+        </button>
+      </nav>
+
+      <!-- Right Status Badge -->
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-2 text-xs font-mono px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-dot"></span>
+          <span>3 QPU Online</span>
+        </div>
+        <!-- Mobile Menu Toggle -->
+        <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800/80 border border-slate-700/60">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Dropdown -->
+    <div id="mobile-menu" class="hidden md:hidden px-4 pb-3 pt-1 border-t border-slate-800 bg-space-950/95 space-y-1">
+      <button data-tab="home" class="nav-btn-mobile w-full text-left px-3 py-2 rounded-lg text-sm flex items-center gap-2 text-slate-200 hover:bg-slate-800/70">
+        <i class="fa-solid fa-house w-4"></i> 홈 / 개요
+      </button>
+      <button data-tab="composer" class="nav-btn-mobile w-full text-left px-3 py-2 rounded-lg text-sm flex items-center gap-2 text-slate-200 hover:bg-slate-800/70">
+        <i class="fa-solid fa-diagram-project w-4"></i> 양자 회로 에디터
+      </button>
+      <button data-tab="hardware" class="nav-btn-mobile w-full text-left px-3 py-2 rounded-lg text-sm flex items-center gap-2 text-slate-200 hover:bg-slate-800/70">
+        <i class="fa-solid fa-plug-circle-bolt w-4"></i> 플랫폼 연동 관리
+      </button>
+      <button data-tab="jobs" class="nav-btn-mobile w-full text-left px-3 py-2 rounded-lg text-sm flex items-center gap-2 text-slate-200 hover:bg-slate-800/70">
+        <i class="fa-solid fa-list-check w-4"></i> 작업 이력
+      </button>
+      <button data-tab="calibration" class="nav-btn-mobile w-full text-left px-3 py-2 rounded-lg text-sm flex items-center gap-2 text-slate-200 hover:bg-slate-800/70">
+        <i class="fa-solid fa-chart-line w-4"></i> 보정 & 토폴로지
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== 1. HOME / OVERVIEW ==================== -->
+    <section id="view-home" class="view-section active space-y-8">
+      <!-- Hero Banner -->
+      <div class="glass-card rounded-2xl p-6 sm:p-10 relative overflow-hidden border border-cyan-500/20">
+        <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-16 -bottom-16 w-72 h-72 rounded-full bg-purple-600/10 blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-mono mb-4">
+            <i class="fa-solid fa-sparkles"></i> QUAFU-Inspired Unified Quantum Cloud
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-bold text-white leading-tight mb-4">
+            멀티-백엔드 <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 neon-text-cyan">양자 클라우드 플랫폼</span>
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-7">
+            단일 인터페이스에서 양자 회로를 설계하고 내장 시뮬레이터로 즉시 검증하세요.
+            <strong class="text-white">D-Wave (Quantum Annealing)</strong>,
+            <strong class="text-white">IonQ (Trapped Ion)</strong>,
+            <strong class="text-white">Rigetti (Superconducting)</strong> 등 실제 상용 양자 하드웨어 연동을 위한 통합 SDK 코드 생성 및 API 관리를 지원합니다.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="switchTab('composer')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold text-sm shadow-lg shadow-cyan-500/25 transition-all flex items-center gap-2">
+              <i class="fa-solid fa-play"></i> 양자 회로 에디터 열기
+            </button>
+            <button onclick="switchTab('hardware')" class="px-5 py-2.5 rounded-xl bg-space-850 hover:bg-space-800 border border-slate-600/60 hover:border-cyan-400/50 text-slate-200 font-medium text-sm transition-all flex items-center gap-2">
+              <i class="fa-solid fa-key"></i> D-Wave · IonQ · Rigetti 연동 설정
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Metrics Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-card glass-card-hover rounded-xl p-5">
+          <div class="flex items-center justify-between text-slate-400 text-xs mb-2">
+            <span>총 가용 큐비트 (Total Qubits)</span>
+            <i class="fa-solid fa-microchip text-cyan-400"></i>
+          </div>
+          <div class="text-2xl sm:text-3xl font-bold font-mono text-white">5,120+</div>
+          <div class="text-[11px] text-emerald-400 mt-1 flex items-center gap-1">
+            <i class="fa-solid fa-arrow-trend-up"></i> Annealing + Gate-Model
+          </div>
+        </div>
+        <div class="glass-card glass-card-hover rounded-xl p-5">
+          <div class="flex items-center justify-between text-slate-400 text-xs mb-2">
+            <span>활성 작업 (Active Jobs)</span>
+            <i class="fa-solid fa-bolt text-amber-400"></i>
+          </div>
+          <div id="kpi-active-jobs" class="text-2xl sm:text-3xl font-bold font-mono text-white">12</div>
+          <div class="text-[11px] text-slate-400 mt-1">평균 대기시간 ~42초</div>
+        </div>
+        <div class="glass-card glass-card-hover rounded-xl p-5">
+          <div class="flex items-center justify-between text-slate-400 text-xs mb-2">
+            <span>연결된 백엔드 (QPUs)</span>
+            <i class="fa-solid fa-server text-purple-400"></i>
+          </div>
+          <div class="text-2xl sm:text-3xl font-bold font-mono text-white">4 <span class="text-sm font-normal text-slate-400">/ 4</span></div>
+          <div class="text-[11px] text-cyan-300 mt-1">D-Wave · IonQ · Rigetti · Sim</div>
+        </div>
+        <div class="glass-card glass-card-hover rounded-xl p-5">
+          <div class="flex items-center justify-between text-slate-400 text-xs mb-2">
+            <span>평균 게이트 충실도 (Fidelity)</span>
+            <i class="fa-solid fa-wave-square text-emerald-400"></i>
+          </div>
+          <div class="text-2xl sm:text-3xl font-bold font-mono text-white">99.4<span class="text-lg">%</span></div>
+          <div class="text-[11px] text-slate-400 mt-1">1-Qubit Gate 기준</div>
+        </div>
+      </div>
+
+      <!-- Backend Status Summary Cards -->
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-network-wired text-cyan-400"></i> 실시간 양자 프로세서 현황
+          </h2>
+          <button onclick="switchTab('hardware')" class="text-xs text-cyan-400 hover:text-cyan-300 flex items-center gap-1">
+            API 관리 전체보기 <i class="fa-solid fa-chevron-right text-[10px]"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- D-Wave Card -->
+          <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between border-t-2 border-t-purple-500">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-purple-500/15 text-purple-300 border border-purple-500/30">Quantum Annealing</span>
+                <span class="flex items-center gap-1.5 text-xs text-emerald-400 font-mono">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-dot"></span> Online
+                </span>
+              </div>
+              <h3 class="text-xl font-bold text-white">D-Wave Advantage</h3>
+              <p class="text-xs text-slate-400 mt-1 mb-4">Pegasus 토폴로지 기반 조합 최적화 및 QUBO/Ising 모델 전용 어닐러</p>
+              <div class="grid grid-cols-2 gap-2 text-xs font-mono mb-4">
+                <div class="bg-space-900/70 rounded-lg p-2.5">
+                  <div class="text-slate-400 text-[10px]">QUBITS</div>
+                  <div class="text-white font-semibold mt-0.5">5,000+ Q</div>
+                </div>
+                <div class="bg-space-900/70 rounded-lg p-2.5">
+                  <div class="text-slate-400 text-[10px]">QUEUE</div>
+                  <div class="text-white font-semibold mt-0.5">3 Jobs</div>
+                </div>
+              </div>
+            </div>
+            <button onclick="selectBackendAndCompose('dwave')" class="w-full py-2 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-200 text-xs font-medium transition-colors">
+              이 백엔드로 회로 작성하기
+            </button>
+          </div>
+
+          <!-- IonQ Card -->
+          <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between border-t-2 border-t-cyan-400">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Trapped Ion</span>
+                <span class="flex items-center gap-1.5 text-xs text-emerald-400 font-mono">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-dot"></span> Online
+                </span>
+              </div>
+              <h3 class="text-xl font-bold text-white">IonQ Aria / Harmony</h3>
+              <p class="text-xs text-slate-400 mt-1 mb-4">All-to-All 완전 연결성과 초고충실도 게이트 연산을 제공하는 이온 트랩 QPU</p>
+              <div class="grid grid-cols-2 gap-2 text-xs font-mono mb-4">
+                <div class="bg-space-900/70 rounded-lg p-2.5">
+                  <div class="text-slate-400 text-[10px]">QUBITS</div>
+                  <div class="text-white font-semibold mt-0.5">25Q (#AQ 25)</div>
+                </div>
+                <div class="bg-space-900/70 rounded-lg p-2.5">
+                  <div class="text-slate-400 text-[10px]">2Q FIDELITY</div>
+                  <div class="text-white font-semibold mt-0.5">99.6%</div>
+                </div>
+              </div>
+            </div>
+            <button onclick="selectBackendAndCompose('ionq')" class="w-full py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-200 text-xs font-medium transition-colors">
+              이 백엔드로 회로 작성하기
+            </button>
+          </div>
+
+          <!-- Rigetti Card -->
+          <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between border-t-2 border-t-blue-500">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-blue-500/15 text-blue-300 border border-blue-500/30">Superconducting</span>
+                <span class="flex items-center gap-1.5 text-xs text-amber-400 font-mono">
+                  <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse-dot"></span> Busy
+                </span>
+              </div>
+              <h3 class="text-xl font-bold text-white">Rigetti Ankaa-2</h3>
+              <p class="text-xs text-slate-400 mt-1 mb-4">초고속 게이트 실행과 튜너블 커플러 격자 구조를 갖춘 초전도 프로세서</p>
+              <div class="grid grid-cols-2 gap-2 text-xs font-mono mb-4">
+                <div class="bg-space-900/70 rounded-lg p-2.5">
+                  <div class="text-slate-400 text-[10px]">QUBITS</div>
+                  <div class="text-white font-semibold mt-0.5">84 Q</div>
+                </div>
+                <div class="bg-space-900/70 rounded-lg p-2.5">
+                  <div class="text-slate-400 text-[10px]">QUEUE</div>
+                  <div class="text-white font-semibold mt-0.5">9 Jobs</div>
+                </div>
+              </div>
+            </div>
+            <button onclick="selectBackendAndCompose('rigetti')" class="w-full py-2 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 text-blue-200 text-xs font-medium transition-colors">
+              이 백엔드로 회로 작성하기
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. QUANTUM COMPOSER & SIMULATOR ==================== -->
+    <section id="view-composer" class="view-section space-y-6">
+      <!-- Top Control Toolbar -->
+      <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <div>
+            <label class="block text-[10px] font-mono text-slate-400 uppercase mb-1">Qubit 수</label>
+            <select id="qubit-count-select" class="bg-space-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white font-mono focus:outline-none focus:border-cyan-400">
+              <option value="2">2 Qubits</option>
+              <option value="3" selected>3 Qubits</option>
+              <option value="4">4 Qubits</option>
+              <option value="5">5 Qubits</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-mono text-slate-400 uppercase mb-1">실행 백엔드 (Target QPU)</label>
+            <select id="backend-select" class="bg-space-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white font-mono focus:outline-none focus:border-cyan-400">
+              <option value="simulator">Local JS Simulator (즉시 실행)</option>
+              <option value="ionq">IonQ Aria (25Q Trapped Ion)</option>
+              <option value="rigetti">Rigetti Ankaa-2 (84Q Superconducting)</option>
+              <option value="dwave">D-Wave Advantage (5000+Q Annealing)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-mono text-slate-400 uppercase mb-1">Shots (측정 횟수)</label>
+            <select id="shots-select" class="bg-space-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white font-mono focus:outline-none focus:border-cyan-400">
+              <option value="128">128</option>
+              <option value="512">512</option>
+              <option value="1024" selected>1024</option>
+              <option value="4096">4096</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-preset-bell" class="px-3 py-2 rounded-lg bg-space-850 hover:bg-space-800 border border-slate-700 text-xs text-slate-200 transition-colors" title="Bell State (얽힘) 예제">
+            <i class="fa-solid fa-wand-magic-sparkles text-cyan-400 mr-1"></i>Bell 예제
+          </button>
+          <button id="btn-clear-circuit" class="px-3 py-2 rounded-lg bg-space-850 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/40 text-xs text-slate-300 hover:text-rose-300 transition-colors">
+            <i class="fa-solid fa-trash-can mr-1"></i>초기화
+          </button>
+          <button id="btn-run-circuit" class="px-5 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold text-sm shadow-lg shadow-cyan-500/20 flex items-center gap-2 transition-all">
+            <i class="fa-solid fa-play"></i> 실행 (Run)
+          </button>
+        </div>
+      </div>
+
+      <!-- D-Wave Notice Banner (hidden unless D-Wave selected) -->
+      <div id="dwave-notice" class="hidden rounded-xl p-3.5 bg-purple-500/10 border border-purple-500/35 text-purple-200 text-xs flex items-start gap-3">
+        <i class="fa-solid fa-circle-info text-purple-400 mt-0.5 text-sm"></i>
+        <div>
+          <strong>D-Wave 양자 어닐링 모드 안내:</strong> D-Wave는 게이트 기반이 아닌 <strong>QUBO / Ising 모델</strong> 전용입니다.
+          아래 코드 뷰어에 현재 회로를 QUBO 최적화 문제로 매핑하는 <strong>D-Wave Ocean SDK</strong> 템플릿이 자동 생성되며, 시뮬레이션은 로컬 근사 결과로 표시됩니다.
+        </div>
+      </div>
+
+      <!-- Gate Palette -->
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="text-xs font-semibold text-slate-300 flex items-center gap-2">
+            <i class="fa-solid fa-cubes text-cyan-400"></i> 게이트 팔레트 (선택 후 아래 회로 격자를 클릭하여 배치/제거)
+          </div>
+          <div class="text-[11px] text-slate-400 font-mono">
+            선택됨: <span id="selected-gate-label" class="text-cyan-300 font-bold">H</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2" id="gate-palette">
+          <button data-gate="H" class="palette-btn active w-11 h-11 rounded-lg font-mono font-bold text-sm text-white gate-H border-2 shadow-md ring-2 ring-cyan-300/70" title="Hadamard Gate (중첩 생성)">H</button>
+          <button data-gate="X" class="palette-btn w-11 h-11 rounded-lg font-mono font-bold text-sm text-white gate-X border" title="Pauli-X (NOT Gate)">X</button>
+          <button data-gate="Y" class="palette-btn w-11 h-11 rounded-lg font-mono font-bold text-sm text-white gate-Y border" title="Pauli-Y Gate">Y</button>
+          <button data-gate="Z" class="palette-btn w-11 h-11 rounded-lg font-mono font-bold text-sm text-white gate-Z border" title="Pauli-Z (Phase Flip)">Z</button>
+          <button data-gate="S" class="palette-btn w-11 h-11 rounded-lg font-mono font-bold text-sm text-white gate-S border" title="S Gate (π/2 Phase)">S</button>
+          <button data-gate="T" class="palette-btn w-11 h-11 rounded-lg font-mono font-bold text-sm text-white gate-T border" title="T Gate (π/4 Phase)">T</button>
+          <button data-gate="CNOT" class="palette-btn px-3 h-11 rounded-lg font-mono font-bold text-xs text-cyan-300 gate-CNOT border flex items-center gap-1" title="Controlled-NOT (현재 큐비트 제어 → 다음 큐비트 타겟)">
+            <i class="fa-solid fa-circle-dot text-[10px]"></i> CNOT
+          </button>
+          <button data-gate="M" class="palette-btn w-11 h-11 rounded-lg font-mono font-bold text-sm text-white gate-M border" title="Measurement (측정)">
+            <i class="fa-solid fa-gauge-simple-high text-xs"></i>
+          </button>
+          <button data-gate="ERASE" class="palette-btn px-3 h-11 rounded-lg font-mono font-medium text-xs text-rose-300 bg-rose-950/50 border border-rose-500/40 flex items-center gap-1" title="클릭하여 게이트 지우기">
+            <i class="fa-solid fa-eraser"></i> 지우기
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Circuit Grid -->
+      <div class="glass-card rounded-2xl p-5 overflow-x-auto">
+        <div id="circuit-grid" class="min-w-[660px] space-y-3">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Execution Result & Code Viewer Split -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Probability Distribution Chart -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-chart-column text-cyan-400"></i> 측정 확률 분포 (State Probabilities)
+              </h3>
+              <p id="sim-meta" class="text-[11px] text-slate-400 font-mono mt-0.5">실시간 JS 상태벡터 시뮬레이터 결과</p>
+            </div>
+            <span class="text-xs font-mono px-2 py-1 rounded bg-space-900 border border-slate-700 text-cyan-300" id="sim-shots-badge">1024 Shots</span>
+          </div>
+          <div id="prob-chart" class="space-y-2.5 flex-1 max-h-[300px] overflow-y-auto pr-1">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Auto-generated Python Code Viewer -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i class="fa-brands fa-python text-amber-400"></i> 자동 생성 SDK 코드
+              </h3>
+              <p id="code-provider-label" class="text-[11px] text-slate-400 font-mono mt-0.5">Qiskit / Local Python</p>
+            </div>
+            <button id="btn-copy-code" class="px-3 py-1.5 rounded-lg bg-space-850 hover:bg-cyan-500/20 border border-slate-600 hover:border-cyan-400/50 text-xs text-slate-200 flex items-center gap-1.5 transition-colors">
+              <i class="fa-regular fa-copy"></i> 코드 복사
+            </button>
+          </div>
+          <pre id="generated-code" class="flex-1 bg-space-950/90 border border-slate-800 rounded-xl p-4 text-[12px] font-mono text-cyan-200 overflow-auto max-h-[300px] leading-relaxed"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. HARDWARE & API CONNECTIONS ==================== -->
+    <section id="view-hardware" class="view-section space-y-6">
+      <!-- Security Notice -->
+      <div class="rounded-2xl p-4 bg-amber-500/10 border border-amber-500/30 flex items-start gap-3">
+        <i class="fa-solid fa-shield-halved text-amber-400 text-lg mt-0.5"></i>
+        <div class="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
+          <strong class="text-amber-300">보안 및 프록시 서버 안내:</strong>
+          현재 웹 프로토타입은 입력하신 API Key를 브라우저의 <code class="font-mono bg-black/30 px-1.5 py-0.5 rounded text-amber-200">localStorage</code>에만 로컬 저장하며 외부로 전송하지 않습니다.
+          실제 상용 환경에서 D-Wave / IonQ / Rigetti에 작업을 제출하려면 CORS 우회 및 자격 증명 보호를 위한 <strong>백엔드 프록시 서버(FastAPI / Node.js 등)</strong> 연동이 필요합니다.
+        </div>
+      </div>
+
+      <!-- Provider Cards Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" id="hardware-cards-container">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== 4. JOBS & DASHBOARD ==================== -->
+    <section id="view-jobs" class="view-section space-y-6">
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-cyan-400"></i> 작업 대기열 및 실행 이력 (Jobs)
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">양자 회로 에디터에서 "실행 (Run)"을 누르면 이곳에 실시간으로 새 작업이 추가됩니다.</p>
+          </div>
+          <button onclick="switchTab('composer')" class="px-4 py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-xs font-medium flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i> 새 작업 제출하기
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[680px]">
+            <thead>
+              <tr class="border-b border-slate-700/70 text-[11px] font-mono text-slate-400 uppercase">
+                <th class="py-3 px-4">Job ID</th>
+                <th class="py-3 px-4">백엔드 (Provider)</th>
+                <th class="py-3 px-4">큐비트</th>
+                <th class="py-3 px-4">Shots</th>
+                <th class="py-3 px-4">상태 (Status)</th>
+                <th class="py-3 px-4">제출 시각</th>
+              </tr>
+            </thead>
+            <tbody id="jobs-table-body" class="divide-y divide-slate-800/70 text-sm">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. CALIBRATION & TOPOLOGY ==================== -->
+    <section id="view-calibration" class="view-section space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Rigetti Superconducting Lattice SVG -->
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-base font-bold text-white">Rigetti Ankaa-2 (Lattice Topology)</h3>
+              <p class="text-xs text-slate-400">인접 큐비트 간 튜너블 커플러(Tunable Coupler) 격자 구조</p>
+            </div>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/30">Superconducting</span>
+          </div>
+          <div class="bg-space-950/80 rounded-xl border border-slate-800 p-4 flex items-center justify-center">
+            <svg viewBox="0 0 360 220" class="w-full max-w-[360px] h-auto">
+              <!-- Edges -->
+              <g stroke="#3b82f6" stroke-opacity="0.45" stroke-width="2.5">
+                <line x1="70" y1="50" x2="145" y2="50" /><line x1="145" y1="50" x2="220" y2="50" /><line x1="220" y1="50" x2="295" y2="50" />
+                <line x1="70" y1="115" x2="145" y2="115" /><line x1="145" y1="115" x2="220" y2="115" /><line x1="220" y1="115" x2="295" y2="115" />
+                <line x1="70" y1="180" x2="145" y2="180" /><line x1="145" y1="180" x2="220" y2="180" /><line x1="220" y1="180" x2="295" y2="180" />
+                <line x1="70" y1="50" x2="70" y2="180" /><line x1="145" y1="50" x2="145" y2="180" />
+                <line x1="220" y1="50" x2="220" y2="180" /><line x1="295" y1="50" x2="295" y2="180" />
+              </g>
+              <!-- Nodes -->
+              <g font-family="JetBrains Mono" font-size="10" font-weight="bold" text-anchor="middle">
+                <circle cx="70" cy="50" r="16" fill="#0d1530" stroke="#38bdf8" stroke-width="2"/><text x="70" y="54" fill="#e2e8f0">Q0</text>
+                <circle cx="145" cy="50" r="16" fill="#0d1530" stroke="#38bdf8" stroke-width="2"/><text x="145" y="54" fill="#e2e8f0">Q1</text>
+                <circle cx="220" cy="50" r="16" fill="#0d1530" stroke="#10b981" stroke-width="2"/><text x="220" y="54" fill="#e2e8f0">Q2</text>
+                <circle cx="295" cy="50" r="16" fill="#0d1530" stroke="#38bdf8" stroke-width="2"/><text x="295" y="54" fill="#e2e8f0">Q3</text>
+
+                <circle cx="70" cy="115" r="16" fill="#0d1530" stroke="#10b981" stroke-width="2"/><text x="70" y="119" fill="#e2e8f0">Q4</text>
+                <circle cx="145" cy="115" r="16" fill="#0d1530" stroke="#f59e0b" stroke-width="2"/><text x="145" y="119" fill="#e2e8f0">Q5</text>
+                <circle cx="220" cy="115" r="16" fill="#0d1530" stroke="#38bdf8" stroke-width="2"/><text x="220" y="119" fill="#e2e8f0">Q6</text>
+                <circle cx="295" cy="115" r="16" fill="#0d1530" stroke="#10b981" stroke-width="2"/><text x="295" y="119" fill="#e2e8f0">Q7</text>
+
+                <circle cx="70" cy="180" r="16" fill="#0d1530" stroke="#38bdf8" stroke-width="2"/><text x="70" y="184" fill="#e2e8f0">Q8</text>
+                <circle cx="145" cy="180" r="16" fill="#0d1530" stroke="#10b981" stroke-width="2"/><text x="145" y="184" fill="#e2e8f0">Q9</text>
+                <circle cx="220" cy="180" r="16" fill="#0d1530" stroke="#38bdf8" stroke-width="2"/><text x="220" y="184" fill="#e2e8f0">Q10</text>
+                <circle cx="295" cy="180" r="16" fill="#0d1530" stroke="#38bdf8" stroke-width="2"/><text x="295" y="184" fill="#e2e8f0">Q11</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- IonQ All-to-All Topology SVG -->
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-base font-bold text-white">IonQ Aria (All-to-All Connectivity)</h3>
+              <p class="text-xs text-slate-400">SWAP 게이트 없이 모든 큐비트 쌍이 직접 상호작용 가능</p>
+            </div>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Trapped Ion</span>
+          </div>
+          <div class="bg-space-950/80 rounded-xl border border-slate-800 p-4 flex items-center justify-center">
+            <svg id="ionq-topology-svg" viewBox="0 0 360 220" class="w-full max-w-[360px] h-auto"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calibration Table -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-gauge text-emerald-400"></i> 큐비트 보정 데이터 요약 (T1 / T2 Coherence & Error Rate)
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[580px] text-sm">
+            <thead>
+              <tr class="border-b border-slate-700/70 text-[11px] font-mono text-slate-400 uppercase">
+                <th class="py-3 px-4">Qubit</th>
+                <th class="py-3 px-4">T1 (μs)</th>
+                <th class="py-3 px-4">T2 (μs)</th>
+                <th class="py-3 px-4">1Q Gate Fidelity</th>
+                <th class="py-3 px-4">Readout Error</th>
+                <th class="py-3 px-4">상태</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70 font-mono text-xs">
+              <tr class="hover:bg-slate-800/30"><td class="py-3 px-4 text-white font-semibold">Q0</td><td class="py-3 px-4 text-cyan-300">94.2</td><td class="py-3 px-4 text-cyan-300">121.8</td><td class="py-3 px-4 text-emerald-400">99.68%</td><td class="py-3 px-4 text-slate-300">1.12%</td><td class="py-3 px-4"><span class="text-emerald-400">● Optimal</span></td></tr>
+              <tr class="hover:bg-slate-800/30"><td class="py-3 px-4 text-white font-semibold">Q1</td><td class="py-3 px-4 text-cyan-300">88.5</td><td class="py-3 px-4 text-cyan-300">108.4</td><td class="py-3 px-4 text-emerald-400">99.51%</td><td class="py-3 px-4 text-slate-300">1.45%</td><td class="py-3 px-4"><span class="text-emerald-400">● Optimal</span></td></tr>
+              <tr class="hover:bg-slate-800/30"><td class="py-3 px-4 text-white font-semibold">Q2</td><td class="py-3 px-4 text-cyan-300">102.7</td><td class="py-3 px-4 text-cyan-300">134.1</td><td class="py-3 px-4 text-emerald-400">99.79%</td><td class="py-3 px-4 text-slate-300">0.89%</td><td class="py-3 px-4"><span class="text-emerald-400">● Optimal</span></td></tr>
+              <tr class="hover:bg-slate-800/30"><td class="py-3 px-4 text-white font-semibold">Q3</td><td class="py-3 px-4 text-cyan-300">79.3</td><td class="py-3 px-4 text-cyan-300">96.0</td><td class="py-3 px-4 text-amber-300">99.24%</td><td class="py-3 px-4 text-slate-300">2.04%</td><td class="py-3 px-4"><span class="text-amber-400">● Calibrating</span></td></tr>
+              <tr class="hover:bg-slate-800/30"><td class="py-3 px-4 text-white font-semibold">Q4</td><td class="py-3 px-4 text-cyan-300">91.0</td><td class="py-3 px-4 text-cyan-300">115.6</td><td class="py-3 px-4 text-emerald-400">99.62%</td><td class="py-3 px-4 text-slate-300">1.28%</td><td class="py-3 px-4"><span class="text-emerald-400">● Optimal</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 py-5 mt-8 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>QUAFU-Inspired Multi-Backend Quantum Cloud Prototype</div>
+      <div class="font-mono text-[11px] text-slate-400">Supports D-Wave · IonQ · Rigetti · Local JS Simulator</div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // ---------- Global Application State ----------
+    const NUM_STEPS = 8;
+    let state = {
+      activeTab: 'home',
+      numQubits: 3,
+      selectedGate: 'H',
+      selectedBackend: 'simulator',
+      shots: 1024,
+      // circuit[q][step] = 'H' | 'X' | 'Y' | 'Z' | 'S' | 'T' | 'CNOT' | 'M' | null
+      circuit: [],
+      jobs: [
+        { id: 'QF-98421', backend: 'IonQ Aria (25Q)', qubits: 3, shots: 1024, status: 'Completed', time: '방금 전' },
+        { id: 'QF-98419', backend: 'D-Wave Advantage', qubits: 5000, shots: 500, status: 'Completed', time: '4분 전' },
+        { id: 'QF-98415', backend: 'Rigetti Ankaa-2 (84Q)', qubits: 4, shots: 2048, status: 'Running', time: '9분 전' },
+        { id: 'QF-98408', backend: 'Local JS Simulator', qubits: 2, shots: 1024, status: 'Completed', time: '18분 전' },
+      ],
+      providers: [
+        {
+          id: 'dwave',
+          name: 'D-Wave Leap (Advantage)',
+          arch: 'Quantum Annealing',
+          color: 'purple',
+          qubits: '5,000+ Qubits',
+          connectivity: 'Pegasus (15-way)',
+          fidelity: 'Annealing / QUBO',
+          queue: '3 Jobs (~12s)',
+          tokenKey: 'DWAVE_API_TOKEN',
+          endpoint: 'https://cloud.dwavesys.com/leap/api/v1/',
+          active: true
+        },
+        {
+          id: 'ionq',
+          name: 'IonQ Quantum Cloud',
+          arch: 'Trapped Ion',
+          color: 'cyan',
+          qubits: '11Q / 25Q (Aria)',
+          connectivity: 'All-to-All (100%)',
+          fidelity: '99.6% (2Q Gate)',
+          queue: '2 Jobs (~25s)',
+          tokenKey: 'IONQ_API_KEY',
+          endpoint: 'https://api.ionq.co/v0.3/jobs',
+          active: true
+        },
+        {
+          id: 'rigetti',
+          name: 'Rigetti QCS (Ankaa-2)',
+          arch: 'Superconducting',
+          color: 'blue',
+          qubits: '84 Qubits',
+          connectivity: 'Tunable Square Lattice',
+          fidelity: '99.1% (1Q) / 97.9% (2Q)',
+          queue: '9 Jobs (~1m 10s)',
+          tokenKey: 'RIGETTI_API_KEY',
+          endpoint: 'https://api.qcs.rigetti.com/v1',
+          active: true
+        }
+      ]
+    };
+
+    // ---------- Toast Notification Helper ----------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'border-cyan-500/40 bg-space-900/95 text-cyan-200',
+        success: 'border-emerald-500/40 bg-space-900/95 text-emerald-200',
+        warning: 'border-amber-500/40 bg-space-900/95 text-amber-200'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto glass-card px-4 py-3 rounded-xl border text-xs sm:text-sm shadow-xl flex items-center gap-2 ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-circle-info text-cyan-400'}"></i><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    // ---------- Tab Navigation ----------
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById(`view-${tabId}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = isActive
+          ? 'nav-btn active px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
+          : 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800/60 border border-transparent';
+      });
+
+      // Close mobile menu
+      document.getElementById('mobile-menu').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectBackendAndCompose(backendId) {
+      state.selectedBackend = backendId;
+      document.getElementById('backend-select').value = backendId;
+      updateDwaveNotice();
+      switchTab('composer');
+      updateGeneratedCode();
+    }
+
+    function updateDwaveNotice() {
+      const notice = document.getElementById('dwave-notice');
+      if (state.selectedBackend === 'dwave') {
+        notice.classList.remove('hidden');
+      } else {
+        notice.classList.add('hidden');
+      }
+    }
+
+    // ---------- Circuit Initialization & Presets ----------
+    function initEmptyCircuit(n) {
+      state.numQubits = n;
+      state.circuit = Array.from({ length: n }, () => Array(NUM_STEPS).fill(null));
+    }
+
+    function loadBellPreset() {
+      initEmptyCircuit(state.numQubits);
+      state.circuit[0][0] = 'H';
+      if (state.numQubits >= 2) {
+        state.circuit[0][1] = 'CNOT';
+        state.circuit[0][2] = 'M';
+        state.circuit[1][2] = 'M';
+      } else {
+        state.circuit[0][1] = 'M';
+      }
+      renderCircuit();
+      runSimulation(false);
+    }
+
+    // ---------- Circuit Grid Renderer ----------
+    function renderCircuit() {
+      const grid = document.getElementById('circuit-grid');
+      let html = '';
+
+      for (let q = 0; q < state.numQubits; q++) {
+        html += `<div class="flex items-center gap-3">`;
+        // Qubit Label
+        html += `<div class="w-16 shrink-0 font-mono text-xs font-semibold text-cyan-300 bg-space-900 border border-cyan-500/25 rounded-lg py-2 text-center">q[${q}] |0⟩</div>`;
+        // Wire & Slots
+        html += `<div class="qubit-wire flex-1 grid grid-cols-8 gap-2 py-1">`;
+        for (let s = 0; s < NUM_STEPS; s++) {
+          const gate = state.circuit[q][s];
+          const isTargetBelow = q > 0 && state.circuit[q - 1][s] === 'CNOT';
+          let inner = '';
+          let extraClass = 'bg-space-900/60 border-slate-700/60 text-transparent';
+
+          if (gate === 'CNOT') {
+            extraClass = 'gate-CNOT border text-cyan-300';
+            inner = `<span class="w-3.5 h-3.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#00f0ff]"></span>`;
+          } else if (gate === 'M') {
+            extraClass = 'gate-M border text-white';
+            inner = `<i class="fa-solid fa-gauge-simple-high text-xs"></i>`;
+          } else if (gate) {
+            extraClass = `gate-${gate} border text-white shadow-md`;
+            inner = `<span class="font-mono font-bold text-sm">${gate}</span>`;
+          } else if (isTargetBelow) {
+            extraClass = 'bg-cyan-500/10 border-cyan-400/60 text-cyan-300';
+            inner = `<span class="font-mono font-bold text-lg leading-none">⊕</span>`;
+          }
+
+          html += `
+            <button
+              onclick="handleSlotClick(${q}, ${s})"
+              class="gate-slot h-12 rounded-lg border flex items-center justify-center cursor-pointer ${extraClass}"
+              title="q[${q}], Step ${s + 1}"
+            >${inner}</button>
+          `;
+        }
+        html += `</div></div>`;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    function handleSlotClick(q, s) {
+      if (state.selectedGate === 'ERASE') {
+        state.circuit[q][s] = null;
+      } else if (state.selectedGate === 'CNOT') {
+        if (q >= state.numQubits - 1) {
+          showToast('CNOT 제어 게이트는 마지막 큐비트에 배치할 수 없습니다 (아래 큐비트가 타겟).', 'warning');
+          return;
+        }
+        state.circuit[q][s] = state.circuit[q][s] === 'CNOT' ? null : 'CNOT';
+      } else {
+        state.circuit[q][s] = state.circuit[q][s] === state.selectedGate ? null : state.selectedGate;
+      }
+      renderCircuit();
+      runSimulation(false);
+    }
+
+    // ---------- Real JavaScript Statevector Simulator ----------
+    // Complex number helpers: [re, im]
+    const cAdd = (a, b) => [a[0] + b[0], a[1] + b[1]];
+    const cSub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+    const cMul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+    const cAbs2 = (a) => a[0] * a[0] + a[1] * a[1];
+
+    function applySingleGate(sv, n, target, matrix) {
+      const dim = 1 << n;
+      const bit = 1 << (n - 1 - target);
+      const next = sv.map(v => [v[0], v[1]]);
+      for (let i = 0; i < dim; i++) {
+        if ((i & bit) === 0) {
+          const j = i | bit;
+          const a = sv[i];
+          const b = sv[j];
+          next[i] = cAdd(cMul(matrix[0][0], a), cMul(matrix[0][1], b));
+          next[j] = cAdd(cMul(matrix[1][0], a), cMul(matrix[1][1], b));
+        }
+      }
+      return next;
+    }
+
+    function applyCNOT(sv, n, control, target) {
+      const dim = 1 << n;
+      const cBit = 1 << (n - 1 - control);
+      const tBit = 1 << (n - 1 - target);
+      const next = sv.map(v => [v[0], v[1]]);
+      for (let i = 0; i < dim; i++) {
+        if ((i & cBit) !== 0 && (i & tBit) === 0) {
+          const j = i | tBit;
+          const tmp = next[i];
+          next[i] = next[j];
+          next[j] = tmp;
+        }
+      }
+      return next;
+    }
+
+    const invSqrt2 = 1 / Math.SQRT2;
+    const GATES = {
+      H: [[[invSqrt2, 0], [invSqrt2, 0]], [[invSqrt2, 0], [-invSqrt2, 0]]],
+      X: [[[0, 0], [1, 0]], [[1, 0], [0, 0]]],
+      Y: [[[0, 0], [0, -1]], [[0, 1], [0, 0]]],
+      Z: [[[1, 0], [0, 0]], [[0, 0], [-1, 0]]],
+      S: [[[1, 0], [0, 0]], [[0, 0], [0, 1]]],
+      T: [[[1, 0], [0, 0]], [[0, 0], [invSqrt2, invSqrt2]]]
+    };
+
+    function runSimulation(recordJob = false) {
+      const n = state.numQubits;
+      const dim = 1 << n;
+      let sv = Array.from({ length: dim }, (_, i) => (i === 0 ? [1, 0] : [0, 0]));
+
+      for (let s = 0; s < NUM_STEPS; s++) {
+        for (let q = 0; q < n; q++) {
+          const g = state.circuit[q][s];
+          if (!g || g === 'M') continue;
+          if (g === 'CNOT' && q + 1 < n) {
+            sv = applyCNOT(sv, n, q, q + 1);
+          } else if (GATES[g]) {
+            sv = applySingleGate(sv, n, q, GATES[g]);
+          }
+        }
+      }
+
+      const probs = sv.map((amp, idx) => ({
+        state: idx.toString(2).padStart(n, '0'),
+        prob: cAbs2(amp)
+      }));
+
+      // Render Probability Chart
+      const chart = document.getElementById('prob-chart');
+      const shots = Number(state.shots);
+      document.getElementById('sim-shots-badge').textContent = `${shots} Shots`;
+
+      // Show states with >0.1% probability or first 8 states
+      const visible = probs.filter(p => p.prob > 0.0005);
+      const displayList = visible.length > 0 ? visible : probs.slice(0, 8);
+
+      chart.innerHTML = displayList.map(item => {
+        const pct = (item.prob * 100).toFixed(1);
+        const estCounts = Math.round(item.prob * shots);
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-mono mb-1">
+              <span class="text-white font-semibold">|${item.state}⟩</span>
+              <span class="text-cyan-300">${pct}% <span class="text-slate-400">(${estCounts})</span></span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-space-900 overflow-hidden border border-slate-800">
+              <div class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 transition-all duration-300" style="width: ${Math.max(item.prob * 100, 1)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const backendNames = {
+        simulator: 'Local JS Simulator',
+        ionq: 'IonQ Aria (25Q)',
+        rigetti: 'Rigetti Ankaa-2 (84Q)',
+        dwave: 'D-Wave Advantage (5000+Q)'
+      };
+      document.getElementById('sim-meta').textContent =
+        recordJob ? `실행 완료 • ${backendNames[state.selectedBackend]} (근사/로컬 검증)` : '실시간 JS 상태벡터 시뮬레이터 결과';
+
+      updateGeneratedCode();
+
+      if (recordJob) {
+        const jobId = `QF-${Math.floor(10000 + Math.random() * 89999)}`;
+        state.jobs.unshift({
+          id: jobId,
+          backend: backendNames[state.selectedBackend],
+          qubits: state.numQubits,
+          shots: shots,
+          status: state.selectedBackend === 'simulator' ? 'Completed' : 'Queued',
+          time: '방금 전'
+        });
+        renderJobsTable();
+        showToast(`[${jobId}] ${backendNames[state.selectedBackend]} 작업이 대기열에 등록되었습니다!`, 'success');
+      }
+    }
+
+    // ---------- Dynamic Python Code Generator ----------
+    function updateGeneratedCode() {
+      const n = state.numQubits;
+      const shots = state.shots;
+      const backend = state.selectedBackend;
+      const label = document.getElementById('code-provider-label');
+      let code = '';
+
+      const ops = [];
+      for (let s = 0; s < NUM_STEPS; s++) {
+        for (let q = 0; q < n; q++) {
+          const g = state.circuit[q][s];
+          if (!g || g === 'M') continue;
+          if (g === 'CNOT' && q + 1 < n) ops.push({ g: 'cnot', q, t: q + 1 });
+          else ops.push({ g: g.toLowerCase(), q });
+        }
+      }
+
+      if (backend === 'dwave') {
+        label.textContent = 'D-Wave Ocean SDK (QUBO / Annealing Template)';
+        code = `# D-Wave Advantage (Quantum Annealing) QUBO Template
+from dwave.system import DWaveSampler, EmbeddingComposite
+import dimod
+
+# 주의: D-Wave는 게이트 기반이 아닌 QUBO/Ising 최적화 문제를 실행합니다.
+bqm = dimod.BinaryQuadraticModel('BINARY')
+${Array.from({ length: n }, (_, i) => `bqm.add_variable('q${i}', -1.0)`).join('\n')}
+${n >= 2 ? "bqm.add_interaction('q0', 'q1', 2.0)" : ''}
+
+sampler = EmbeddingComposite(DWaveSampler(
+    token="YOUR_DWAVE_API_TOKEN"
+))
+sampleset = sampler.sample(bqm, num_reads=${shots})
+print(sampleset.first)`;
+      } else if (backend === 'ionq') {
+        label.textContent = 'Amazon Braket / IonQ Aria (Trapped Ion)';
+        const lines = ops.map(o => o.g === 'cnot' ? `circ.cnot(${o.q}, ${o.t})` : `circ.${o.g}(${o.q})`).join('\n');
+        code = `# IonQ Aria (25Q Trapped Ion) Execution Snippet
+from braket.circuits import Circuit
+from braket.aws import AwsDevice
+
+device = AwsDevice("arn:aws:braket:us-east-1::device/qpu/ionq/Aria-1")
+circ = Circuit()
+${lines || '# 회로를 배치하면 코드가 자동 생성됩니다.'}
+
+task = device.run(circ, shots=${shots})
+result = task.result()
+print(result.measurement_counts)`;
+      } else if (backend === 'rigetti') {
+        label.textContent = 'Amazon Braket / Rigetti Ankaa-2 (Superconducting)';
+        const lines = ops.map(o => o.g === 'cnot' ? `circ.cnot(${o.q}, ${o.t})` : `circ.${o.g}(${o.q})`).join('\n');
+        code = `# Rigetti Ankaa-2 (84Q Superconducting) Snippet
+from braket.circuits import Circuit
+from braket.aws import AwsDevice
+
+device = AwsDevice("arn:aws:braket:us-west-1::device/qpu/rigetti/Ankaa-2")
+circ = Circuit()
+${lines || '# 회로를 배치하면 코드가 자동 생성됩니다.'}
+
+task = device.run(circ, shots=${shots})
+print(task.result().measurement_counts)`;
+      } else {
+        label.textContent = 'Qiskit / Aer Local Simulator';
+        const lines = ops.map(o => o.g === 'cnot' ? `qc.cx(${o.q}, ${o.t})` : `qc.${o.g}(${o.q})`).join('\n');
+        code = `# Qiskit Local Simulator
+from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+
+qc = QuantumCircuit(${n}, ${n})
+${lines || '# 회로를 배치하면 코드가 자동 생성됩니다.'}
+qc.measure(range(${n}), range(${n}))
+
+sim = AerSimulator()
+counts = sim.run(qc, shots=${shots}).result().get_counts()
+print(counts)`;
+      }
+
+      document.getElementById('generated-code').textContent = code;
+    }
+
+    // ---------- Hardware API Management Renderer ----------
+    function renderHardwareCards() {
+      const container = document.getElementById('hardware-cards-container');
+      container.innerHTML = state.providers.map(p => {
+        const savedKey = localStorage.getItem(p.tokenKey) || '';
+        const borderAccent = p.color === 'purple' ? 'border-t-purple-500' : p.color === 'cyan' ? 'border-t-cyan-400' : 'border-t-blue-500';
+        const badgeStyle = p.color === 'purple'
+          ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+          : p.color === 'cyan'
+          ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+          : 'bg-blue-500/15 text-blue-300 border-blue-500/30';
+
+        return `
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between border-t-2 ${borderAccent}">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono border ${badgeStyle}">${p.arch}</span>
+                <span class="text-xs font-mono ${p.active ? 'text-emerald-400' : 'text-slate-500'}">
+                  ${p.active ? '● Active' : '○ Disabled'}
+                </span>
+              </div>
+              <h3 class="text-lg font-bold text-white mb-3">${p.name}</h3>
+              <div class="space-y-1.5 text-xs mb-4 bg-space-900/60 rounded-xl p-3 border border-slate-800">
+                <div class="flex justify-between"><span class="text-slate-400">Qubit 수</span><span class="font-mono text-slate-200">${p.qubits}</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">연결성</span><span class="font-mono text-slate-200">${p.connectivity}</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">충실도/특성</span><span class="font-mono text-cyan-300">${p.fidelity}</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">현재 대기열</span><span class="font-mono text-amber-300">${p.queue}</span></div>
+              </div>
+
+              <div class="space-y-2 mb-4">
+                <label class="block text-[10px] font-mono text-slate-400 uppercase">${p.tokenKey}</label>
+                <input
+                  id="key-${p.id}"
+                  type="password"
+                  value="${savedKey}"
+                  placeholder="API Key 또는 Token 입력"
+                  class="w-full bg-space-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-cyan-400"
+                />
+                <div class="text-[10px] font-mono text-slate-500 truncate">Endpoint: ${p.endpoint}</div>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button onclick="saveApiKey('${p.id}', '${p.tokenKey}', '${p.name}')" class="flex-1 py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/35 text-cyan-200 text-xs font-semibold transition-colors">
+                저장 및 연결 테스트
+              </button>
+              <button onclick="toggleProvider('${p.id}')" class="px-3 py-2 rounded-lg bg-space-850 hover:bg-space-800 border border-slate-700 text-slate-300 text-xs transition-colors" title="활성/비활성 전환">
+                <i class="fa-solid fa-power-off"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function saveApiKey(id, tokenKey, name) {
+      const val = document.getElementById(`key-${id}`).value.trim();
+      localStorage.setItem(tokenKey, val);
+      showToast(`${name} 연결 설정이 저장되었습니다. (시뮬레이션 핸드셰이크 성공)`, 'success');
+    }
+
+    function toggleProvider(id) {
+      const p = state.providers.find(x => x.id === id);
+      if (p) {
+        p.active = !p.active;
+        renderHardwareCards();
+        showToast(`${p.name} 상태가 ${p.active ? '활성(Active)' : '비활성(Disabled)'}으로 변경되었습니다.`);
+      }
+    }
+
+    // ---------- Jobs Table Renderer ----------
+    function renderJobsTable() {
+      const tbody = document.getElementById('jobs-table-body');
+      document.getElementById('nav-jobs-count').textContent = state.jobs.length;
+      document.getElementById('kpi-active-jobs').textContent = state.jobs.length + 8;
+
+      tbody.innerHTML = state.jobs.map(j => {
+        const statusBadge =
+          j.status === 'Completed'
+            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+            : j.status === 'Running'
+            ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+            : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+
+        return `
+          <tr class="hover:bg-slate-800/30 transition-colors">
+            <td class="py-3.5 px-4 font-mono text-xs text-cyan-300 font-semibold">${j.id}</td>
+            <td class="py-3.5 px-4 text-white text-xs sm:text-sm font-medium">${j.backend}</td>
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-300">${j.qubits}Q</td>
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-300">${j.shots}</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono border ${statusBadge}">${j.status}</span>
+            </td>
+            <td class="py-3.5 px-4 text-xs text-slate-400">${j.time}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ---------- IonQ All-to-All SVG Generator ----------
+    function renderIonQTopology() {
+      const svg = document.getElementById('ionq-topology-svg');
+      const cx = 180, cy = 110, r = 78;
+      const count = 8;
+      const pts = Array.from({ length: count }, (_, i) => {
+        const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+        return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
+      });
+
+      let edges = '';
+      for (let i = 0; i < count; i++) {
+        for (let j = i + 1; j < count; j++) {
+          edges += `<line x1="${pts[i].x}" y1="${pts[i].y}" x2="${pts[j].x}" y2="${pts[j].y}" stroke="#00f0ff" stroke-opacity="0.22" stroke-width="1.2" />`;
+        }
+      }
+      const nodes = pts.map((p, i) => `
+        <circle cx="${p.x}" cy="${p.y}" r="14" fill="#0d1530" stroke="#00f0ff" stroke-width="2" />
+        <text x="${p.x}" y="${p.y + 4}" font-family="JetBrains Mono" font-size="9" font-weight="bold" text-anchor="middle" fill="#e2e8f0">Q${i}</text>
+      `).join('');
+
+      svg.innerHTML = edges + nodes;
+    }
+
+    // ---------- Event Listeners Setup ----------
+    document.addEventListener('DOMContentLoaded', () => {
+      // Desktop & Mobile nav buttons
+      document.querySelectorAll('.nav-btn, .nav-btn-mobile').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+        document.getElementById('mobile-menu').classList.toggle('hidden');
+      });
+
+      // Palette gate selection
+      document.querySelectorAll('.palette-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedGate = btn.dataset.gate;
+          document.getElementById('selected-gate-label').textContent = state.selectedGate === 'ERASE' ? '지우기' : state.selectedGate;
+          document.querySelectorAll('.palette-btn').forEach(b => b.classList.remove('ring-2', 'ring-cyan-300/70'));
+          btn.classList.add('ring-2', 'ring-cyan-300/70');
+        });
+      });
+
+      // Composer controls
+      document.getElementById('qubit-count-select').addEventListener('change', (e) => {
+        initEmptyCircuit(Number(e.target.value));
+        loadBellPreset();
+      });
+      document.getElementById('backend-select').addEventListener('change', (e) => {
+        state.selectedBackend = e.target.value;
+        updateDwaveNotice();
+        updateGeneratedCode();
+      });
+      document.getElementById('shots-select').addEventListener('change', (e) => {
+        state.shots = Number(e.target.value);
+        runSimulation(false);
+      });
+      document.getElementById('btn-preset-bell').addEventListener('click', () => {
+        loadBellPreset();
+        showToast('Bell State(양자 얽힘) 예제 회로가 로드되었습니다.');
+      });
+      document.getElementById('btn-clear-circuit').addEventListener('click', () => {
+        initEmptyCircuit(state.numQubits);
+        renderCircuit();
+        runSimulation(false);
+        showToast('회로가 초기화되었습니다.');
+      });
+      document.getElementById('btn-run-circuit').addEventListener('click', () => runSimulation(true));
+      document.getElementById('btn-copy-code').addEventListener('click', () => {
+        const text = document.getElementById('generated-code').textContent;
+        navigator.clipboard?.writeText(text).then(() => {
+          showToast('Python SDK 코드가 클립보드에 복사되었습니다!', 'success');
+        }).catch(() => {
+          showToast('복사에 실패했습니다. 직접 선택하여 복사해주세요.', 'warning');
+        });
+      });
+
+      // Initial renders
+      switchTab('home');
+      loadBellPreset();
+      renderHardwareCards();
+      renderJobsTable();
+      renderIonQTopology();
+    });
+  </script>
+</body>
+</html>
