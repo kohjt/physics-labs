@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>일반물리실험 가이드 — 실험 목록 · 데이터 처리 · 오차 처리</title>
+<meta name="description" content="대학 일반물리실험 45개 항목과 데이터 처리 절차, 오차·불확도 전파, 보고서 작성법을 정리한 교육용 가이드">
+<style>
+  :root {
+    --bg: #f5f2ea;
+    --paper: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2e0d8;
+    --blue: #1d4ed8;
+    --brown: #7c2d12;
+    --soft: #eef2ff;
+    --green: #047857;
+    --amber: #b45309;
+    --red: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Malgun Gothic', '맑은 고딕', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.62;
+    font-size: 15px;
+  }
+  a { color: var(--blue); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 18px; }
+
+  .hero { background: linear-gradient(135deg, #1d4ed8, #7c2d12); color: #fff; padding: 40px 0 32px; }
+  .hero h1 { font-size: clamp(23px, 3.4vw, 32px); margin: 0 0 10px; letter-spacing: -0.02em; }
+  .hero p.lead { margin: 0 0 18px; font-size: 14px; opacity: 0.94; max-width: 800px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
+  .chip {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700;
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-actions a, .hero-actions button {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #fff; color: var(--blue);
+    border: 0; border-radius: 999px;
+    padding: 10px 18px; font-size: 13px; font-weight: 800;
+    text-decoration: none; cursor: pointer; font-family: inherit;
+  }
+  .hero-actions a.ghost { background: rgba(255, 255, 255, 0.12); color: #fff; border: 1px solid rgba(255, 255, 255, 0.45); }
+  .hero-actions a:hover, .hero-actions button:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); }
+
+  .toc {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(255, 255, 255, 0.97);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(8px);
+  }
+  .toc .wrap { display: flex; gap: 4px; overflow-x: auto; padding: 0 18px; }
+  .toc a {
+    display: inline-block; white-space: nowrap; padding: 11px 12px 9px;
+    color: var(--muted); text-decoration: none; font-size: 12.5px; font-weight: 700;
+    border-bottom: 2px solid transparent;
+  }
+  .toc a:hover { color: var(--blue); border-bottom-color: #bfdbfe; }
+
+  main { padding: 10px 0 44px; }
+  section { scroll-margin-top: 58px; padding-top: 10px; }
+  h2 { font-size: 20px; color: var(--brown); border-left: 5px solid #b0a684; padding-left: 10px; margin: 34px 0 8px; letter-spacing: -0.02em; }
+  h2 small { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 6px; }
+  h3 { font-size: 15.5px; margin: 20px 0 8px; color: #0f172a; }
+  h4 { font-size: 13.5px; margin: 14px 0 6px; color: #334155; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0; padding-left: 22px; }
+  li { margin: 4px 0; }
+
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 15px 17px; margin: 12px 0; box-shadow: 0 3px 12px rgba(30, 41, 59, 0.04); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  .grid.two { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .card h3 { margin-top: 0; }
+  .card .tag { display: inline-block; font-size: 10.5px; font-weight: 800; background: var(--soft); color: var(--blue); border: 1px solid #c7d2fe; border-radius: 999px; padding: 2px 8px; margin-bottom: 6px; }
+  .card ol { margin-bottom: 0; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--paper); font-size: 13px; margin: 10px 0 14px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 9px; text-align: left; vertical-align: top; }
+  th { background: #eef2ff; color: #1e3a8a; font-size: 12px; font-weight: 800; }
+  tbody tr:hover { background: #faf9f4; }
+  .table-wrap { overflow-x: auto; }
+
+  .formula {
+    background: #0f172a; color: #e2e8f0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px; padding: 10px 14px; border-radius: 8px;
+    margin: 8px 0; overflow-x: auto; line-height: 1.7;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #f1f5f9; color: #0f172a; padding: 1px 5px; border-radius: 4px; font-size: 0.92em; }
+  .formula code { background: transparent; color: inherit; padding: 0; }
+
+  .note, .warn, .ok { border-radius: 8px; padding: 10px 13px; margin: 10px 0; font-size: 13.2px; }
+  .note { background: #fffbeb; border-left: 4px solid #f59e0b; }
+  .warn { background: #fef2f2; border-left: 4px solid #ef4444; }
+  .ok { background: #ecfdf5; border-left: 4px solid #10b981; }
+  .note b, .warn b, .ok b { display: block; margin-bottom: 2px; }
+
+  .steps { display: grid; gap: 10px; margin: 12px 0; }
+  .step { display: grid; grid-template-columns: 34px 1fr; gap: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .step .n { width: 30px; height: 30px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+  .step h4 { margin: 0 0 4px; font-size: 13.5px; }
+  .step p { margin: 4px 0; font-size: 13px; }
+
+  .small { font-size: 12px; color: var(--muted); }
+  .muted { color: var(--muted); }
+  .bad { color: var(--red); font-weight: 700; }
+  .good { color: var(--green); font-weight: 700; }
+  .nowrap { white-space: nowrap; }
+  .callout-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+  .mini { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; }
+  .mini b { display: block; margin-bottom: 3px; }
+
+  footer { border-top: 1px solid var(--line); background: #fff; padding: 18px 0 26px; font-size: 12px; color: var(--muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; }
+
+  @media (max-width: 680px) {
+    body { font-size: 14px; }
+    .hero { padding: 30px 0 26px; }
+    h2 { font-size: 18px; }
+    .card { padding: 13px 14px; }
+    table { font-size: 12px; }
+    th, td { padding: 7px 6px; }
+  }
+  @media print {
+    .hero { background: #1d4ed8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 18px 0; }
+    .hero-actions, .toc { display: none !important; }
+    body { background: #fff; font-size: 11.5pt; }
+    .card, table, .step { break-inside: avoid; box-shadow: none; }
+    h2 { break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+    footer { border-top: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>📘 일반물리실험 가이드</h1>
+    <p class="lead">
+      대학 일반물리실험에서 다루는 실험 목록과 핵심 식, 측정값 처리 절차, 오차·불확도 계산,
+      보고서 작성법을 한 페이지에 정리했습니다. 실험 전 예습과 보고서 작성에 그대로 활용할 수 있습니다.
+    </p>
+    <div class="chips">
+      <span class="chip">5개 분야 · 45개 실험</span>
+      <span class="chip">5단계 데이터 처리</span>
+      <span class="chip">A형·B형 불확도</span>
+      <span class="chip">k = 2 확장불확도</span>
+    </div>
+    <div class="hero-actions">
+      <a href="#experiments">🧪 실험 목록</a>
+      <a href="#data" class="ghost">📊 데이터 처리</a>
+      <a href="#error" class="ghost">🎯 오차 처리</a>
+      <button type="button" onclick="window.print()">🖨 인쇄 · PDF 저장</button>
+    </div>
+  </div>
+</div>
+
+<nav class="toc" aria-label="페이지 목차">
+  <div class="wrap">
+    <a href="#experiments">실험 목록</a>
+    <a href="#data">데이터 처리</a>
+    <a href="#error">오차 처리</a>
+    <a href="#report">보고서 작성</a>
+    <a href="#reference">상수·공식</a>
+    <a href="../index.html">← 실험실 홈</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="experiments">
+    <h2>1. 일반물리실험 목록 <small>분야별 45개 항목</small></h2>
+    <p>
+      실험마다 <b>핵심 식</b>과 <b>직접 측정하는 값</b>을 함께 적었습니다. 보고서의 “이론” 항목은 이 식을
+      자기 실험 조건에 맞게 유도해 쓰고, “데이터 처리”는 오른쪽 열의 측정값을 어떻게 그래프로 바꿀지 정하면 됩니다.
+    </p>
+
+    <h3>1.1 역학 · 계측 (12)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:23%">실험</th><th style="width:42%">핵심 원리 · 식</th><th>측정값 · 처리 포인트</th></tr></thead>
+        <tbody>
+          <tr><td>길이 · 곡률반경 측정</td><td>버니어 캘리퍼·마이크로미터의 최소눈금, 구면계 <code>R = a²/(6h) + h/2</code></td><td>길이, 지름, h, a · 영점오차 보정, 유효숫자 일치</td></tr>
+          <tr><td>자유낙하</td><td><code>h = ½gt²</code> → <code>g = 2h/t²</code></td><td>낙하거리 h, 시간 t · <b>h–t²</b> 그래프 기울기 = g/2</td></tr>
+          <tr><td>포사체 운동</td><td><code>R = v₀²sin2θ/g</code>, <code>H = v₀²sin²θ/(2g)</code></td><td>도달거리 R, 발사각 θ · <b>R–sin2θ</b> 기울기 = v₀²/g</td></tr>
+          <tr><td>힘과 가속도</td><td><code>F = ma</code></td><td>힘 F, 가속도 a · <b>F–a</b> 기울기 = 질량 m</td></tr>
+          <tr><td>마찰력</td><td><code>f = μN</code>, 경사면 <code>μ = tanθ</code></td><td>최대정지마찰력, 임계각 · <b>f–N</b> 기울기 = μ</td></tr>
+          <tr><td>단진자</td><td><code>T = 2π√(L/g)</code></td><td>추 길이 L, 주기 T · <b>T²–L</b> 기울기 = 4π²/g</td></tr>
+          <tr><td>용수철 진동</td><td><code>T = 2π√(m/k)</code>, <code>F = −kx</code></td><td>질량 m, 주기 T · <b>T²–m</b> 기울기 = 4π²/k</td></tr>
+          <tr><td>구심력</td><td><code>F = mv²/r = mω²r</code></td><td>회전반경 r, 속도 v, 힘 F · <b>F–v²</b> 기울기 = m/r</td></tr>
+          <tr><td>회전관성</td><td><code>τ = Iα</code></td><td>토크 τ, 각가속도 α · <b>τ–α</b> 기울기 = I</td></tr>
+          <tr><td>각운동량 보존</td><td><code>I₁ω₁ = I₂ω₂</code></td><td>회전 전후 각속도 · I 변화에 따른 ω 비교</td></tr>
+          <tr><td>충돌 · 운동량</td><td><code>m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′</code>, <code>e = −(v₁′−v₂′)/(v₁−v₂)</code></td><td>충돌 전후 속도 · 운동량·운동에너지 비교, e 계산</td></tr>
+          <tr><td>영률</td><td><code>Y = (F/A)/(ΔL/L)</code></td><td>힘 F, 늘어난 길이 ΔL · <b>F–ΔL</b> 기울기에서 Y</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>1.2 열 · 유체 (6)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:23%">실험</th><th style="width:42%">핵심 원리 · 식</th><th>측정값 · 처리 포인트</th></tr></thead>
+        <tbody>
+          <tr><td>열팽창</td><td><code>ΔL = αL₀ΔT</code></td><td>온도 변화 ΔT, 길이 변화 ΔL · <b>ΔL–ΔT</b> 기울기에서 α</td></tr>
+          <tr><td>비열</td><td><code>Q = mcΔT</code>, 열평형 <code>Q₁ + Q₂ = 0</code></td><td>질량, 온도 변화 · 열량계 열용량 보정 포함</td></tr>
+          <tr><td>열전도</td><td><code>Q/t = kAΔT/L</code></td><td>온도 기울기, 전달 열량 · <b>Q/t–ΔT</b> 기울기에서 k</td></tr>
+          <tr><td>기체 법칙</td><td><code>PV = nRT</code></td><td>압력 P, 부피 V, 온도 T · <b>P–1/V</b> 또는 <b>V–T</b> 그래프</td></tr>
+          <tr><td>부력</td><td><code>F_b = ρVg</code></td><td>겉보기 무게 차, 잠긴 부피 · <b>F_b–V</b> 기울기 = ρg</td></tr>
+          <tr><td>베르누이 · 토리첼리</td><td><code>P + ½ρv² + ρgy = const</code>, <code>v = √(2gh)</code></td><td>수위 h, 분출 속도·거리 · 이상유체 가정 명시</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>1.3 전기 · 자기 (15)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:23%">실험</th><th style="width:42%">핵심 원리 · 식</th><th>측정값 · 처리 포인트</th></tr></thead>
+        <tbody>
+          <tr><td>옴의 법칙</td><td><code>V = IR</code></td><td>전압 V, 전류 I · <b>V–I</b> 기울기 = 저항 R</td></tr>
+          <tr><td>저항 연결</td><td><code>R_s = ΣR</code>, <code>1/R_p = Σ1/R</code></td><td>각 저항, 합성저항 · 이론값과 오차율 비교</td></tr>
+          <tr><td>키르히호프 법칙</td><td><code>ΣI = 0</code>, <code>ΣV = 0</code></td><td>분기 전류, 루프 전압 · 연립방정식으로 해석</td></tr>
+          <tr><td>휘트스톤 브리지</td><td><code>R_x = R₂R₃/R₁</code> (평형 시)</td><td>평형점, 저항비 · 검류계 영점 판정</td></tr>
+          <tr><td>전위차계</td><td>전압 분배 <code>V_x = V₀·l_x/l₀</code></td><td>평형 길이 · 기전력 비교</td></tr>
+          <tr><td>RC 회로</td><td><code>τ = RC</code>, <code>V = V₀e^(−t/τ)</code></td><td>시간 t, 전압 V · <b>ln(V₀/V)–t</b> 기울기 = 1/τ</td></tr>
+          <tr><td>RL 회로</td><td><code>τ = L/R</code>, <code>I = I₀(1−e^(−t/τ))</code></td><td>전류 상승 곡선 · 시상수 τ 추출</td></tr>
+          <tr><td>축전기</td><td><code>C = Q/V</code>, 평행판 <code>C = ε₀A/d</code></td><td>전압, 전하, 극판 간격 · <b>C–1/d</b> 기울기에서 ε₀</td></tr>
+          <tr><td>전류 저울</td><td><code>F = BIL sinθ</code></td><td>도선 길이, 전류, 힘 · <b>F–I</b> 기울기에서 B</td></tr>
+          <tr><td>솔레노이드 자기장</td><td><code>B = μ₀nI</code></td><td>권선 밀도 n, 전류 I · <b>B–I</b> 기울기 = μ₀n</td></tr>
+          <tr><td>전자기 유도</td><td><code>ε = −dΦ/dt</code></td><td>자속 변화, 유도 기전력 · 렌츠 법칙 방향 확인</td></tr>
+          <tr><td>변압기</td><td><code>V₂/V₁ = N₂/N₁</code></td><td>1·2차 전압, 권선수 · 이상 변압기 가정과 손실 논의</td></tr>
+          <tr><td>오실로스코프</td><td><code>V_pp</code>, <code>T</code>, <code>f = 1/T</code></td><td>V/div, time/div · 파형 주기·진폭 읽기</td></tr>
+          <tr><td>홀 효과</td><td><code>V_H = IB/(net)</code></td><td>홀 전압, 자기장, 전류 · <b>V_H–B</b> 기울기에서 n</td></tr>
+          <tr><td>전자 비전하 e/m</td><td><code>e/m = 2V/(B²r²)</code></td><td>가속전압, 자기장, 궤도반경 · r 측정 불확도 주의</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>1.4 파동 · 광학 (9)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:23%">실험</th><th style="width:42%">핵심 원리 · 식</th><th>측정값 · 처리 포인트</th></tr></thead>
+        <tbody>
+          <tr><td>줄의 정상파</td><td><code>f_n = (n/2L)√(T/μ)</code></td><td>줄 길이 L, 장력 T, 고유진동수 · <b>f_n–n</b> 기울기</td></tr>
+          <tr><td>공명관</td><td><code>v = fλ</code>, 끝보정 <code>e ≈ 0.6r</code></td><td>공명 길이, 진동수 · <b>L–λ/4</b> 처리와 끝보정</td></tr>
+          <tr><td>빛의 반사 · 굴절</td><td><code>n₁sinθ₁ = n₂sinθ₂</code></td><td>입사각, 굴절각 · <b>sinθ₁–sinθ₂</b> 기울기 = n₂/n₁</td></tr>
+          <tr><td>렌즈 초점거리</td><td><code>1/f = 1/s + 1/s′</code></td><td>물체거리 s, 상거리 s′ · <b>1/s′–1/s</b> 절편 = 1/f</td></tr>
+          <tr><td>편광</td><td><code>I = I₀cos²θ</code></td><td>편광판 각도, 광량 · <b>I–cos²θ</b> 선형성 확인</td></tr>
+          <tr><td>이중슬릿 간섭</td><td><code>Δy = λL/d</code></td><td>무늬 간격 Δy, 슬릿–스크린 거리 L · <b>Δy–L</b> 기울기 = λ/d</td></tr>
+          <tr><td>회절격자</td><td><code>d sinθ = mλ</code></td><td>회절각 θ, 차수 m · <b>sinθ–m</b> 기울기 = λ/d</td></tr>
+          <tr><td>단일슬릿 회절</td><td><code>a sinθ = mλ</code> (최소)</td><td>최소 위치, 슬릿 폭 · 중앙 극대 폭으로 a 추정</td></tr>
+          <tr><td>수소 스펙트럼</td><td><code>1/λ = R(1/n₁² − 1/n₂²)</code></td><td>분광계 각도·파장 · 발머 계열 배정</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>1.5 현대물리 (3)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:23%">실험</th><th style="width:42%">핵심 원리 · 식</th><th>측정값 · 처리 포인트</th></tr></thead>
+        <tbody>
+          <tr><td>광전효과</td><td><code>eV_s = hf − φ</code>, <code>K_max = hf − φ</code></td><td>저지전압 V_s, 진동수 f · <b>V_s–f</b> 기울기 = h/e</td></tr>
+          <tr><td>프랑크-헤르츠</td><td>전자 충돌의 양자화된 에너지 전이</td><td>가속전압–전류 곡선 · 피크 간격에서 여기 에너지</td></tr>
+          <tr><td>밀리컨 기름방울</td><td>평형 시 <code>q = mgd/V</code></td><td>방울 속도, 전압 · 전하량의 양자화 확인</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>실험 선택 팁</b>
+      같은 물리량을 여러 방법으로 측정하는 실험(예: g를 자유낙하·단진자로 측정)은 결과를 서로 비교해
+      계통오차를 찾기 좋습니다. 보고서에는 두 방법의 불확도까지 함께 비교하세요.
+    </div>
+  </section>
+
+  <section id="data">
+    <h2>2. 데이터 처리 방법 <small>측정 → 표 → 그래프 → 결과</small></h2>
+    <p>
+      데이터 처리는 “계산”이 아니라 <b>측정값을 믿을 수 있는 물리량으로 바꾸는 절차</b>입니다.
+      아래 5단계를 순서대로 거치면 보고서의 데이터·분석 항목이 자연스럽게 완성됩니다.
+    </p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <div>
+          <h4>측정값을 표로 정리</h4>
+          <p>독립변수·종속변수·반복 측정값을 한 표에 넣고, <b>단위와 계측기 최소눈금</b>을 표 위에 적습니다. 반복 측정은 최소 3회, 가능하면 5회 이상 합니다.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <div>
+          <h4>유효숫자 정리</h4>
+          <p>계측기 정밀도보다 많은 자리를 쓰지 않습니다. 계산 중에는 1자리 더 유지하고, 최종 결과에서 반올림합니다.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <div>
+          <h4>평균·표준편차 계산</h4>
+          <p>반복 측정의 대표값은 평균, 흩어짐은 표본표준편차로 나타냅니다. 평균의 불확도는 표준오차 <code>s/√n</code>입니다.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">4</div>
+        <div>
+          <h4>그래프·회귀분석</h4>
+          <p>독립변수를 x, 종속변수를 y로 놓고 산점도와 최적 직선을 그립니다. 기울기와 절편, <code>R²</code>, 잔차를 함께 기록합니다.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">5</div>
+        <div>
+          <h4>물리량 도출·비교</h4>
+          <p>기울기·절편에 단위를 붙여 물리량을 구하고, 문헌값과 불확도 범위에서 비교합니다. 차이가 크면 계통오차를 논의합니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>2.1 유효숫자와 반올림</h3>
+    <div class="callout-grid">
+      <div class="mini"><b>0이 아닌 숫자</b>모두 유효: <code>12.34</code> → 4자리</div>
+      <div class="mini"><b>사이의 0</b>유효: <code>10.05</code> → 4자리</div>
+      <div class="mini"><b>앞쪽 0</b>유효 아님: <code>0.00450</code> → 3자리</div>
+      <div class="mini"><b>끝의 0</b>소수점이 있으면 유효: <code>2.500</code> → 4자리</div>
+    </div>
+    <ul>
+      <li>곱셈·나눗셈: 유효숫자가 <b>가장 적은</b> 측정값의 자리수에 맞춥니다.</li>
+      <li>덧셈·뺄셈: <b>소수점 아래 자리수</b>가 가장 적은 값에 맞춥니다.</li>
+      <li>결과의 불확도는 보통 1~2자리 유효숫자로 쓰고, 측정값의 마지막 자리를 불확도와 같은 자리로 맞춥니다.</li>
+      <li>아주 크거나 작은 수는 <code>1.23 × 10⁻⁴</code>처럼 과학적 표기법을 씁니다.</li>
+    </ul>
+    <div class="warn">
+      <b>흔한 실수</b>
+      계산기 출력을 그대로 옮겨 <code>9.806649999</code>처럼 쓰는 것, 단위를 바꾸면서 유효숫자를 늘리는 것,
+      <code>2.5</code>와 <code>2.50</code>을 같은 값으로 취급하는 것입니다.
+    </div>
+
+    <h3>2.2 평균 · 표준편차 · 표준오차</h3>
+    <p>같은 조건에서 n번 측정한 값 <code>x₁ … xₙ</code>에 대해:</p>
+    <div class="formula">
+      평균 x̄ = (1/n) Σ xᵢ<br>
+      표본표준편차 s = √[ Σ(xᵢ − x̄)² / (n − 1) ]<br>
+      평균의 표준오차 u_A = s / √n
+    </div>
+    <p class="small">n − 1로 나누는 이유는 표본에서 평균을 먼저 추정해 자유도가 하나 줄기 때문입니다. n이 충분히 크면 n으로 나눈 값과 거의 같아집니다.</p>
+
+    <h4>계산 예 — 단진자 주기</h4>
+    <p>측정값: 2.006, 2.010, 2.004, 2.008, 2.007 s (n = 5)</p>
+    <div class="formula">
+      x̄ = 2.0070 s<br>
+      s = 0.0022 s<br>
+      u_A = 0.0022 / √5 ≈ 0.0010 s
+    </div>
+    <p>보고서에는 <code>T = (2.007 ± 0.001) s</code>처럼 쓰되, 불확도가 1자리면 측정값도 같은 자리까지 씁니다.</p>
+
+    <h3>2.3 그래프 작성 규칙</h3>
+    <ul>
+      <li>x축에 독립변수, y축에 종속변수를 놓고 <b>축 이름과 단위</b>를 반드시 씁니다.</li>
+      <li>측정점은 점으로, 이론·회귀선은 선으로 구분합니다. 필요하면 <b>오차막대</b>를 표시합니다.</li>
+      <li>축 범위는 데이터가 잘 보이도록 잡되, 0을 반드시 포함할 필요는 없습니다. 다만 절편을 해석할 때는 주의합니다.</li>
+      <li>기울기와 절편은 눈대중이 아니라 <b>최소제곱법</b>으로 구합니다.</li>
+      <li>추세에서 크게 벗어난 점은 지우지 말고, 원인을 확인한 뒤 별도로 표시하거나 이상치 판정을 합니다.</li>
+      <li>그래프 아래에 <b>기울기, 절편, R², 사용한 식</b>을 적습니다.</li>
+    </ul>
+
+    <h3>2.4 선형 최소제곱법</h3>
+    <p>직선 <code>y = ax + b</code>를 데이터에 가장 잘 맞추는 계수는 다음과 같습니다.</p>
+    <div class="formula">
+      S_xx = Σ(xᵢ − x̄)²,  S_xy = Σ(xᵢ − x̄)(yᵢ − ȳ)<br>
+      a = S_xy / S_xx,  b = ȳ − a x̄<br>
+      R² = 1 − Σ(yᵢ − axᵢ − b)² / Σ(yᵢ − ȳ)²
+    </div>
+    <p>기울기와 절편의 표준불확도는 잔차의 표준편차 <code>s_y</code>로부터 구합니다.</p>
+    <div class="formula">
+      s_y = √[ Σ(yᵢ − axᵢ − b)² / (n − 2) ]<br>
+      u(a) = s_y / √S_xx<br>
+      u(b) = s_y √(1/n + x̄²/S_xx)
+    </div>
+    <p class="small">n − 2는 직선의 두 계수를 이미 데이터에서 추정했기 때문입니다. 엑셀에서는 <code>LINEST</code>, 파이썬에서는 <code>scipy.stats.linregress</code>가 같은 값을 줍니다.</p>
+
+    <h3>2.5 비선형 관계의 선형화</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>이론식</th><th>선형화</th><th>x축</th><th>y축</th><th>기울기의 의미</th></tr></thead>
+        <tbody>
+          <tr><td><code>T = 2π√(L/g)</code></td><td><code>T² = (4π²/g)L</code></td><td>L</td><td>T²</td><td>4π²/g</td></tr>
+          <tr><td><code>T = 2π√(m/k)</code></td><td><code>T² = (4π²/k)m</code></td><td>m</td><td>T²</td><td>4π²/k</td></tr>
+          <tr><td><code>h = ½gt²</code></td><td><code>h = (g/2)t²</code></td><td>t²</td><td>h</td><td>g/2</td></tr>
+          <tr><td><code>R = v₀²sin2θ/g</code></td><td><code>R = (v₀²/g)sin2θ</code></td><td>sin2θ</td><td>R</td><td>v₀²/g</td></tr>
+          <tr><td><code>F = ma</code></td><td><code>F = ma</code></td><td>a</td><td>F</td><td>m</td></tr>
+          <tr><td><code>V = IR</code></td><td><code>V = RI</code></td><td>I</td><td>V</td><td>R</td></tr>
+          <tr><td><code>1/f = 1/s + 1/s′</code></td><td><code>1/s′ = −(1/s) + 1/f</code></td><td>1/s</td><td>1/s′</td><td>−1, 절편 1/f</td></tr>
+          <tr><td><code>n₁sinθ₁ = n₂sinθ₂</code></td><td><code>sinθ₂ = (n₁/n₂)sinθ₁</code></td><td>sinθ₁</td><td>sinθ₂</td><td>n₁/n₂</td></tr>
+          <tr><td><code>Δy = λL/d</code></td><td>—</td><td>L</td><td>Δy</td><td>λ/d</td></tr>
+          <tr><td><code>d sinθ = mλ</code></td><td><code>sinθ = (λ/d)m</code></td><td>m</td><td>sinθ</td><td>λ/d</td></tr>
+          <tr><td><code>V = V₀e^(−t/RC)</code></td><td><code>ln(V₀/V) = t/(RC)</code></td><td>t</td><td>ln(V₀/V)</td><td>1/(RC)</td></tr>
+          <tr><td><code>eV_s = hf − φ</code></td><td><code>V_s = (h/e)f − φ/e</code></td><td>f</td><td>V_s</td><td>h/e, 절편 −φ/e</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2.6 결과 도출과 비교</h3>
+    <div class="card">
+      <h4>단진자로 g 구하기 — 전체 계산 예</h4>
+      <p><b>측정:</b> L = 1.000 m (눈금 1 mm), T = (2.007 ± 0.0010) s</p>
+      <div class="formula">
+        g = 4π²L / T² = 4π²(1.000) / (2.007)² ≈ 9.80 m/s²<br>
+        u_g/g = √[ (u_L/L)² + (2u_T/T)² ]<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;= √[ (0.001/1.000)² + (2×0.0010/2.007)² ] ≈ 0.0014<br>
+        u_g ≈ 0.014 m/s²  →  U = 2u_g ≈ 0.03 m/s²
+      </div>
+      <p><b>결과:</b> <code>g = (9.80 ± 0.03) m/s² (k = 2)</code></p>
+      <p><b>비교:</b> 문헌값 9.80665 m/s²는 불확도 범위 안에 들어옵니다. 상대차 <code>|9.80 − 9.807|/9.807 × 100 ≈ 0.07%</code>.</p>
+    </div>
+
+    <h4>회귀분석으로 구한 경우</h4>
+    <p><code>T²–L</code> 그래프의 기울기가 <code>a = (4.03 ± 0.02) s²/m</code>이면:</p>
+    <div class="formula">
+      g = 4π²/a ≈ 9.79 m/s²<br>
+      u_g/g = u_a/a = 0.02/4.03 ≈ 0.005<br>
+      u_g ≈ 0.05 m/s²  →  g = (9.79 ± 0.10) m/s² (k = 2)
+    </div>
+    <p class="small">기울기에서 구한 값은 절편(계통오차)의 영향을 받을 수 있으므로, 절편이 이론값 0에서 얼마나 떨어지는지도 함께 확인합니다.</p>
+  </section>
+
+  <section id="error">
+    <h2>3. 오차 처리 방법 <small>정확도 · 불확도 · 전파</small></h2>
+    <p>
+      “오차”는 참값과 측정값의 차이이고, “불확도”는 그 차이가 얼마나 클지 <b>추정한 범위</b>입니다.
+      참값을 모르는 경우가 대부분이므로 보고서에서는 오차율과 불확도를 함께 씁니다.
+    </p>
+
+    <h3>3.1 정확도와 정밀도</h3>
+    <div class="grid two">
+      <div class="card">
+        <span class="tag">정확도 Accuracy</span>
+        <p>측정값이 참값에 얼마나 가까운가. <b>계통오차</b>가 크면 정확도가 낮아집니다.</p>
+        <p class="small">예: 영점이 틀어진 저울로 잰 질량은 반복해도 참값에서 벗어납니다.</p>
+      </div>
+      <div class="card">
+        <span class="tag">정밀도 Precision</span>
+        <p>반복 측정값끼리 얼마나 일치하는가. <b>우연오차</b>가 크면 정밀도가 낮아집니다.</p>
+        <p class="small">예: 같은 저울로 여러 번 재도 값이 들쭉날쭉하면 정밀도가 낮습니다.</p>
+      </div>
+    </div>
+    <div class="ok">
+      <b>좋은 측정</b>
+      정확도와 정밀도가 모두 높아야 합니다. 정밀도가 높아도 계통오차가 있으면 평균이 참값에서 벗어나므로,
+      영점 보정·교정(calibration)이 필요합니다.
+    </div>
+
+    <h3>3.2 오차의 종류</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:16%">종류</th><th style="width:30%">특징</th><th style="width:28%">예</th><th>줄이는 방법</th></tr></thead>
+        <tbody>
+          <tr><td><b>계통오차</b><br>(systematic)</td><td>항상 같은 방향으로 치우침. 반복해도 평균이 참값에 수렴하지 않음</td><td>영점오차, 기기 교정 오차, 눈금 오차, 시차(parallax), 이론 근사</td><td>영점 조정, 표준기로 교정, 측정 방법 교체, 보정값 적용</td></tr>
+          <tr><td><b>우연오차</b><br>(random)</td><td>방향과 크기가 무작위. 반복 측정 평균으로 줄어듦</td><td>손떨림, 반응시간, 온도·습도 변동, 전기 잡음</td><td>반복 측정, 평균, 측정 시간·조건 통제, 더 정밀한 기기</td></tr>
+          <tr><td><b>과실오차</b><br>(gross)</td><td>기록·단위·계산 실수. 통계로 걸러지지 않음</td><td>10배 단위 착각, 숫자 전사 오류, 연결 잘못</td><td>즉시 재측정, 표와 원자료 대조, 단위 검산</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>3.3 오차의 표현</h3>
+    <div class="formula">
+      절대오차 = 측정값 − 참값<br>
+      상대오차 = |측정값 − 참값| / |참값|<br>
+      오차율(%) = 상대오차 × 100<br>
+      편차 = 측정값 − 평균
+    </div>
+    <p>보고서에서 “오차율 2%”라고 쓸 때는 <b>무엇을 참값으로 삼았는지</b>(문헌값, 이론값, 더 정밀한 방법의 결과)를 밝혀야 합니다.</p>
+
+    <h3>3.4 불확도 예산: A형 · B형 · 합성 · 확장</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:18%">구분</th><th style="width:40%">계산</th><th>설명</th></tr></thead>
+        <tbody>
+          <tr><td><b>A형</b></td><td><code>u_A = s/√n</code></td><td>반복 측정의 통계적 흩어짐에서 구함</td></tr>
+          <tr><td><b>B형</b></td><td><code>u_B = Δ/√3</code></td><td>계측기 최소눈금 Δ, 교정성적서의 <code>U/k</code> 등 통계 외 정보</td></tr>
+          <tr><td><b>합성</b></td><td><code>u_c = √(u_A² + u_B² + …)</code></td><td>서로 독립인 불확도 성분을 제곱합</td></tr>
+          <tr><td><b>확장</b></td><td><code>U = k·u_c</code> (보통 k = 2)</td><td>약 95% 신뢰수준. 최종 결과에 붙임</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>B형 불확도 예</b>
+      최소눈금 1 mm 자로 잰 길이의 B형 불확도는 <code>1 mm/√3 ≈ 0.58 mm</code>입니다.
+      디지털 계측기의 표시 분해능도 같은 방식으로 처리할 수 있습니다.
+    </div>
+
+    <h4>불확도 예산표 예시 — 단진자 g</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>성분</th><th>값</th><th>u</th><th>기여</th></tr></thead>
+        <tbody>
+          <tr><td>길이 L</td><td>1.000 m</td><td>0.0010 m</td><td>0.10%</td></tr>
+          <tr><td>주기 T (A형)</td><td>2.007 s</td><td>0.0010 s</td><td>0.10% (2배 반영)</td></tr>
+          <tr><td>주기 T (B형, 반응시간)</td><td>—</td><td>0.005 s</td><td>0.24% (2배 반영)</td></tr>
+          <tr><td><b>합성</b></td><td>—</td><td><b>u_c/g ≈ 0.4%</b></td><td><b>u_c ≈ 0.04 m/s²</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">표의 “기여”는 전체 불확도에 얼마나 영향을 주는지 보여 줍니다. 기여가 큰 항목을 개선하면 결과가 가장 빠르게 좋아집니다.</p>
+
+    <h3>3.5 오차 전파</h3>
+    <p>측정값 x, y의 불확도가 <code>u_x</code>, <code>u_y</code>이고 서로 독립일 때:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:26%">관계식</th><th>합성표준불확도</th><th>비고</th></tr></thead>
+        <tbody>
+          <tr><td><code>z = x ± y</code></td><td><code>u_z = √(u_x² + u_y²)</code></td><td>절대 불확도를 제곱합</td></tr>
+          <tr><td><code>z = xy</code> 또는 <code>x/y</code></td><td><code>u_z/|z| = √[(u_x/x)² + (u_y/y)²]</code></td><td>상대 불확도를 제곱합</td></tr>
+          <tr><td><code>z = xⁿ</code></td><td><code>u_z/|z| = |n|·u_x/|x|</code></td><td>거듭제곱은 지수배</td></tr>
+          <tr><td><code>z = kx</code></td><td><code>u_z = |k|·u_x</code></td><td>상수배</td></tr>
+          <tr><td><code>z = ln x</code></td><td><code>u_z = u_x/|x|</code></td><td>—</td></tr>
+          <tr><td><code>z = eˣ</code></td><td><code>u_z = |z|·u_x</code></td><td>—</td></tr>
+          <tr><td><code>z = f(x, y, …)</code></td><td><code>u_z² = Σ(∂f/∂xᵢ)²u_i²</code></td><td>일반 전파 법칙</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="warn">
+      <b>상관된 오차는 제곱합하면 안 됩니다</b>
+      같은 자·같은 저울의 계통오차처럼 서로 correlated인 성분은 독립이 아니므로 단순 제곱합이 과소평가가 될 수 있습니다.
+      이런 경우 성분을 <b>선형으로 더하거나</b> 하나의 공통 성분으로 묶어 처리합니다.
+    </div>
+
+    <h3>3.6 계산 예 — 밀도와 불확도</h3>
+    <p>질량 <code>m = (50.00 ± 0.05) g</code>, 부피 <code>V = (20.0 ± 0.2) cm³</code></p>
+    <div class="formula">
+      ρ = m/V = 50.00/20.0 = 2.50 g/cm³<br>
+      u_ρ/ρ = √[(u_m/m)² + (u_V/V)²]<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= √[(0.05/50.00)² + (0.2/20.0)²] ≈ 0.01005<br>
+      u_ρ ≈ 0.025 g/cm³  →  U = 2u_ρ ≈ 0.05 g/cm³
+    </div>
+    <p><b>결과:</b> <code>ρ = (2.50 ± 0.05) g/cm³ (k = 2)</code>.</p>
+    <p class="small">부피의 상대불확도(1%)가 질량(0.1%)보다 10배 크므로, 부피 측정을 개선하는 것이 전체 정밀도를 높이는 길입니다.</p>
+
+    <h3>3.7 이상치 판정</h3>
+    <ul>
+      <li><b>3σ 규칙:</b> 평균에서 표준편차의 3배 이상 떨어진 값은 이상치 후보로 봅니다.</li>
+      <li><b>Grubbs 검정:</b> <code>G = |x_out − x̄| / s</code>를 계산해 임계값과 비교합니다.</li>
+      <li>원인(과실, 접촉 불량, 단위 오류)이 확인되면 제외하고, <b>제외 이유를 보고서에 적습니다.</b></li>
+      <li>원인을 모르면 함부로 지우지 말고, 포함한 결과와 제외한 결과를 함께 제시합니다.</li>
+    </ul>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>측정 횟수 n</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead>
+        <tbody>
+          <tr><td>Grubbs 임계값 (95%)</td><td>1.715</td><td>1.887</td><td>2.020</td><td>2.126</td><td>2.215</td><td>2.290</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>3.8 계통오차 점검표</h3>
+    <div class="callout-grid">
+      <div class="mini"><b>영점</b>사용 전 영점 조정, 빈 용기·도선만의 값을 보정</div>
+      <div class="mini"><b>교정</b>표준 저항·추·자로 기기 교정, 교정성적서 확인</div>
+      <div class="mini"><b>시차</b>눈금과 바늘을 정면에서 읽기, 디지털 표시 활용</div>
+      <div class="mini"><b>접촉·배선</b>접촉저항, 리드선 저항, 열기전력 보정</div>
+      <div class="mini"><b>시간</b>반응시간 지연, 스톱워치 누름 시점 통일</div>
+      <div class="mini"><b>환경</b>온도·습도·기압 변화 기록, 실험실 조건 명시</div>
+      <div class="mini"><b>모델</b>마찰·공기저항·이상기체 등 근사 가정의 한계 논의</div>
+      <div class="mini"><b>단위</b>mm↔m, g↔kg 변환 실수 검산</div>
+    </div>
+
+    <h3>3.9 결과 표기 규칙</h3>
+    <ol>
+      <li>측정값과 불확도의 <b>마지막 자리를 맞춥니다</b>. 예: <code>9.80 ± 0.03</code></li>
+      <li>불확도는 1~2자리 유효숫자로 씁니다. <code>±0.032</code>보다 <code>±0.03</code>이 읽기 쉽습니다.</li>
+      <li>단위를 반드시 붙이고, 필요하면 <code>(9.80 ± 0.03) m/s²</code>처럼 괄호로 묶습니다.</li>
+      <li>신뢰수준을 밝힙니다. <code>k = 2</code>는 약 95%입니다.</li>
+      <li>문헌값과 비교할 때는 차이와 불확도를 함께 씁니다.</li>
+    </ol>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>나쁜 표기</th><th>이유</th><th>좋은 표기</th></tr></thead>
+        <tbody>
+          <tr><td class="bad">g = 9.806649999</td><td>계측기 정밀도보다 많은 자리</td><td class="good">g = 9.80 m/s²</td></tr>
+          <tr><td class="bad">2.50 ± 0.1</td><td>소수 자리 불일치</td><td class="good">2.5 ± 0.1</td></tr>
+          <tr><td class="bad">0.0001234</td><td>자리수 읽기 어려움</td><td class="good">1.234 × 10⁻⁴</td></tr>
+          <tr><td class="bad">오차 없음</td><td>불확도 미제시</td><td class="good">(9.80 ± 0.03) m/s², k = 2</td></tr>
+          <tr><td class="bad">오차율 0.1%</td><td>참값 기준 불명</td><td class="good">문헌값 9.80665 대비 0.07%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="report">
+    <h2>4. 실험 보고서 작성 <small>구성 · 오차 논의 · 체크리스트</small></h2>
+    <p>보고서는 “무엇을 측정했고, 어떻게 처리했으며, 그 결과를 얼마나 믿을 수 있는가”를 순서대로 보여 주는 문서입니다.</p>
+
+    <div class="grid two">
+      <div class="card">
+        <span class="tag">기본 구성</span>
+        <ol>
+          <li><b>제목·학번·이름·조</b> — 실험명과 날짜</li>
+          <li><b>목적</b> — 측정할 물리량과 검증할 관계를 한두 문장으로</li>
+          <li><b>이론</b> — 사용할 식과 기호 정의, 유도 과정</li>
+          <li><b>기구·장치</b> — 모델명, 최소눈금, 정밀도</li>
+          <li><b>실험 방법</b> — 변인 통제와 측정 순서</li>
+          <li><b>데이터</b> — 표, 단위, 반복 측정값</li>
+          <li><b>분석</b> — 그래프, 기울기, 불확도 계산</li>
+          <li><b>오차 논의·결론</b> — 원인, 크기, 개선점</li>
+        </ol>
+      </div>
+      <div class="card">
+        <span class="tag">오차 논의 4단계</span>
+        <ol>
+          <li><b>무엇이</b> — 계통/우연 중 어떤 오차인지</li>
+          <li><b>얼마나</b> — 불확도 예산에서 기여가 큰 성분</li>
+          <li><b>왜</b> — 기기·방법·이론 근사 중 원인</li>
+          <li><b>어떻게</b> — 다음 실험에서의 개선 방법</li>
+        </ol>
+        <p class="small">“오차가 났다”로 끝내지 말고, <b>숫자와 원인</b>을 함께 씁니다.</p>
+      </div>
+    </div>
+
+    <h3>4.1 항목별 작성 요령</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:18%">항목</th><th>반드시 들어갈 내용</th></tr></thead>
+        <tbody>
+          <tr><td>목적</td><td>“○○을 측정해 △△ 식을 검증하고, 문헌값과 비교한다”처럼 측정 대상·검증 관계·비교 대상을 명시</td></tr>
+          <tr><td>이론</td><td>기호 정의, 단위, 가정(마찰 무시, 이상기체 등), 최종 식의 유도</td></tr>
+          <tr><td>방법</td><td>독립·종속·통제 변수, 반복 횟수, 측정 순서, 영점 보정 여부</td></tr>
+          <tr><td>데이터</td><td>원자료 표, 평균·표준편차, 계측기 최소눈금, 이상치 처리 이유</td></tr>
+          <tr><td>분석</td><td>그래프 축·단위, 회귀식, 기울기·절편과 불확도, R²</td></tr>
+          <tr><td>오차 논의</td><td>불확도 예산, 계통오차 후보, 문헌값과의 차이, 개선 방법</td></tr>
+          <tr><td>결론</td><td>“측정값 ± 확장불확도”와 목적 달성 여부를 한 문단으로</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.2 오차 논의 문장 예시</h3>
+    <div class="ok">
+      “단진자로 구한 g는 (9.80 ± 0.03) m/s²로 문헌값 9.80665 m/s²와 불확도 범위에서 일치했다.
+      불확도 예산에서 주기 측정의 반응시간(B형, 0.005 s)이 0.24%로 가장 큰 기여를 했다.
+      다음 실험에서는 포토게이트로 주기를 자동 측정해 반응시간 오차를 줄일 수 있다.”
+    </div>
+    <div class="warn">
+      <b>피해야 할 서술</b>
+      “오차는 실험자의 부주의 때문에 발생했다.”처럼 원인·크기·개선이 없는 문장은 감점 대상입니다.
+    </div>
+
+    <h3>4.3 제출 전 체크리스트</h3>
+    <div class="callout-grid">
+      <div class="mini"><b>단위</b>모든 표·축·결과에 단위가 있는가</div>
+      <div class="mini"><b>유효숫자</b>측정값과 불확도의 자리가 맞는가</div>
+      <div class="mini"><b>불확도</b>A형·B형·합성·확장을 구분했는가</div>
+      <div class="mini"><b>그래프</b>축 이름·단위·회귀식·R²가 있는가</div>
+      <div class="mini"><b>비교</b>문헌값과 차이·불확도를 함께 썼는가</div>
+      <div class="mini"><b>이상치</b>제외 이유를 적었는가</div>
+      <div class="mini"><b>재현성</b>다른 사람이 같은 방법으로 재측정할 수 있는가</div>
+      <div class="mini"><b>출처</b>이론·상수의 출처를 밝혔는가</div>
+    </div>
+  </section>
+
+  <section id="reference">
+    <h2>5. 상수 · 단위 · 공식 <small>빠른 참조</small></h2>
+
+    <h3>5.1 기본 상수</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>상수</th><th>기호</th><th>값</th></tr></thead>
+        <tbody>
+          <tr><td>중력가속도</td><td><code>g</code></td><td>9.80665 m/s²</td></tr>
+          <tr><td>광속</td><td><code>c</code></td><td>2.99792458 × 10⁸ m/s</td></tr>
+          <tr><td>기본전하</td><td><code>e</code></td><td>1.602176634 × 10⁻¹⁹ C</td></tr>
+          <tr><td>플랑크 상수</td><td><code>h</code></td><td>6.62607015 × 10⁻³⁴ J·s</td></tr>
+          <tr><td>아보가드로 수</td><td><code>N_A</code></td><td>6.02214076 × 10²³ mol⁻¹</td></tr>
+          <tr><td>볼츠만 상수</td><td><code>k_B</code></td><td>1.380649 × 10⁻²³ J/K</td></tr>
+          <tr><td>진공 유전율</td><td><code>ε₀</code></td><td>8.8541878128 × 10⁻¹² F/m</td></tr>
+          <tr><td>진공 투자율</td><td><code>μ₀</code></td><td>1.25663706212 × 10⁻⁶ N/A²</td></tr>
+          <tr><td>전자 질량</td><td><code>m_e</code></td><td>9.1093837015 × 10⁻³¹ kg</td></tr>
+          <tr><td>리드버그 상수</td><td><code>R</code></td><td>1.0973731568160 × 10⁷ m⁻¹</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>5.2 SI 접두어</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>접두어</th><th>기호</th><th>배수</th><th>접두어</th><th>기호</th><th>배수</th></tr></thead>
+        <tbody>
+          <tr><td>tera</td><td>T</td><td>10¹²</td><td>milli</td><td>m</td><td>10⁻³</td></tr>
+          <tr><td>giga</td><td>G</td><td>10⁹</td><td>micro</td><td>µ</td><td>10⁻⁶</td></tr>
+          <tr><td>mega</td><td>M</td><td>10⁶</td><td>nano</td><td>n</td><td>10⁻⁹</td></tr>
+          <tr><td>kilo</td><td>k</td><td>10³</td><td>pico</td><td>p</td><td>10⁻¹²</td></tr>
+          <tr><td>centi</td><td>c</td><td>10⁻²</td><td>femto</td><td>f</td><td>10⁻¹⁵</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>5.3 자주 쓰는 공식</h3>
+    <div class="formula">
+      평균 x̄ = (1/n)Σxᵢ · 표준편차 s = √[Σ(xᵢ−x̄)²/(n−1)] · 표준오차 u_A = s/√n<br>
+      합성불확도 u_c = √(Σu_i²) · 확장불확도 U = k·u_c (k=2)<br>
+      오차율(%) = |측정−참값|/|참값| × 100<br>
+      회귀 y = ax + b: a = S_xy/S_xx, b = ȳ − a x̄<br>
+      전파(합·차) u_z = √(u_x²+u_y²) · 전파(곱·나눗셈) u_z/|z| = √[(u_x/x)²+(u_y/y)²]<br>
+      거듭제곱 u_z/|z| = |n|·u_x/|x|
+    </div>
+
+    <h3>5.4 단위 읽기</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>물리량</th><th>SI 단위</th><th>자주 쓰는 단위</th></tr></thead>
+        <tbody>
+          <tr><td>길이</td><td>m</td><td>mm, cm, µm, nm</td></tr>
+          <tr><td>질량</td><td>kg</td><td>g, mg</td></tr>
+          <tr><td>시간</td><td>s</td><td>ms, µs, min</td></tr>
+          <tr><td>힘</td><td>N = kg·m/s²</td><td>dyne, kgf</td></tr>
+          <tr><td>에너지</td><td>J = N·m</td><td>eV, cal, kWh</td></tr>
+          <tr><td>전압·전류</td><td>V, A</td><td>mV, µA, mA</td></tr>
+          <tr><td>저항</td><td>Ω</td><td>kΩ, MΩ</td></tr>
+          <tr><td>압력</td><td>Pa = N/m²</td><td>atm, mmHg, bar</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>이 페이지의 용도</b>
+      수업·예습·보고서 작성을 돕기 위한 정리입니다. 실제 실험의 측정 절차·안전 지침은
+      담당 교수와 실험 매뉴얼을 우선하세요. 상수 값은 CODATA 2018 기준입니다.
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>일반물리실험 가이드 · 실험 45종 · 데이터/오차 처리 · 교육용 정리</span>
+    <span>
+      <a href="../index.html">실험실 홈</a> ·
+      <a href="../physics-lab/index.html">실험 DB 포털</a> ·
+      <a href="#" onclick="window.print();return false;">인쇄</a>
+    </span>
+  </div>
+</footer>
+</body>
+</html>
