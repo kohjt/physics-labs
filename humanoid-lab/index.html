@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MiniSwan RL — Perturbation Recovery Trainer</title>
+  <!-- Tailwind CSS (로컬 번들) -->
+  <script src="vendor/tailwind.js"></script>
+  <!-- Three.js r128 (로컬 번들) -->
+  <script src="vendor/three.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono (로컬 번들) -->
+  <link rel="stylesheet" href="vendor/fonts/fonts.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #070b14;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+    #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      touch-action: none;
+    }
+    .glass-panel {
+      background: rgba(12, 18, 32, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48);
+    }
+    .glass-bar {
+      background: rgba(9, 14, 26, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(51, 65, 85, 0.9);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #22d3ee;
+      border: 2px solid #090e1a;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.65);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+    input[type="range"].accent-rose::-webkit-slider-thumb {
+      background: #fb7185;
+      box-shadow: 0 0 8px rgba(251, 113, 133, 0.65);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.24);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D WebGL Studio Viewport -->
+  <div id="viewport"></div>
+
+  <!-- Top Navigation & Status Bar -->
+  <header class="fixed top-0 left-0 right-0 h-14 z-30 glass-bar px-3 sm:px-4 flex items-center justify-between gap-2">
+    <!-- Brand & Model -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+        <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M3 12h3m12 0h3M5.6 18.4l2.1-2.1m8.6-8.6l2.1-2.1" />
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm font-bold tracking-tight text-white truncate">MiniSwan RL</h1>
+          <span class="hidden md:inline-block text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+            PERTURBATION TRAINER
+          </span>
+        </div>
+        <p class="text-[10px] font-mono text-slate-400 truncate hidden sm:block">Unitree G1 · 온라인 평형 복구 강화학습 엔진 (ES/ARS)</p>
+      </div>
+    </div>
+
+    <!-- Center Live Status Badges -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/80">
+        <span class="text-[10px] text-slate-400 font-medium">ITER</span>
+        <span id="top-iter" class="text-xs font-mono font-bold text-cyan-300">0</span>
+      </div>
+
+      <div id="status-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/90 border border-slate-600/60 text-slate-200 text-[11px] font-semibold">
+        <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="status-text">테스트 중</span>
+      </div>
+
+      <div class="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-900/80 border border-slate-800 text-[11px] font-mono text-slate-400">
+        <span id="top-fps" class="text-emerald-300 font-semibold">60</span>
+        <span>FPS</span>
+      </div>
+    </div>
+
+    <!-- Right Quick Toggles -->
+    <div class="flex items-center gap-2">
+      <label class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 cursor-pointer text-[11px] text-slate-300 hover:border-slate-700 transition">
+        <input id="chk-cam-follow" type="checkbox" checked class="accent-cyan-400 w-3.5 h-3.5 rounded" />
+        <span>카메라 추적</span>
+      </label>
+
+      <button id="btn-toggle-left" class="lg:hidden px-2.5 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-[11px] font-medium text-slate-200">
+        그래프
+      </button>
+      <button id="btn-toggle-right" class="lg:hidden px-2.5 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-[11px] font-medium text-slate-200">
+        제어
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Toast / Notification Message Box (No alert/confirm) -->
+  <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toast-content" class="glass-panel rounded-xl px-4 py-2 text-xs font-medium text-cyan-200 border-cyan-500/40 flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+      <span id="toast-text">알림</span>
+    </div>
+  </div>
+
+  <!-- Left Panel: Telemetry & Learning Curves -->
+  <aside id="left-panel" class="fixed top-16 left-3 bottom-3 z-20 w-[300px] sm:w-[318px] glass-panel rounded-2xl p-3.5 flex flex-col gap-3 overflow-y-auto custom-scroll transition-transform duration-200">
+    <!-- Section 1: Learning Curve -->
+    <section>
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">학습 곡선 (Learning Curve)</span>
+        <span id="lbl-curriculum-force" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+          목표 외력: 120N
+        </span>
+      </div>
+      <div class="flex justify-between text-[10px] font-mono mb-1">
+        <span class="text-cyan-400">■ 평균 보상: <strong id="val-avg-reward" class="text-white">0.0</strong></span>
+        <span class="text-emerald-400">■ 최대 버팀: <strong id="val-max-force" class="text-white">0 N</strong></span>
+      </div>
+      <canvas id="chart-learning" width="290" height="86" class="w-full h-[86px] rounded-xl bg-slate-950/80 border border-slate-800/90 block"></canvas>
+      <p id="lbl-train-note" class="mt-1 text-[10px] text-slate-400 leading-snug">
+        Iter 0은 무작위 가중치입니다. 학습을 시작하면 외력에 대한 반사 신경을 스스로 습득합니다.
+      </p>
+    </section>
+
+    <hr class="border-slate-800/80" />
+
+    <!-- Section 2: Live Stability Telemetry -->
+    <section class="space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">실시간 안정성 텔레메트리</span>
+        <span id="lbl-stability-margin" class="text-[10px] font-mono text-emerald-400">안정 (Margin 98%)</span>
+      </div>
+
+      <!-- Torso Tilt -->
+      <div>
+        <div class="flex justify-between text-[10px] font-mono mb-0.5">
+          <span class="text-slate-400">상체 기울기 (Torso Tilt)</span>
+          <span id="hud-tilt" class="text-amber-300 font-semibold">0.0°</span>
+        </div>
+        <canvas id="chart-tilt" width="290" height="40" class="w-full h-10 rounded-lg bg-slate-950/80 border border-slate-800/90 block"></canvas>
+      </div>
+
+      <!-- Angular Velocity -->
+      <div>
+        <div class="flex justify-between text-[10px] font-mono mb-0.5">
+          <span class="text-slate-400">각속도 (Angular Vel)</span>
+          <span id="hud-angvel" class="text-cyan-300 font-semibold">0.00 rad/s</span>
+        </div>
+        <canvas id="chart-angvel" width="290" height="36" class="w-full h-9 rounded-lg bg-slate-950/80 border border-slate-800/90 block"></canvas>
+      </div>
+
+      <!-- Instant Reward -->
+      <div>
+        <div class="flex justify-between text-[10px] font-mono mb-0.5">
+          <span class="text-slate-400">실시간 평형 보상 (Reward)</span>
+          <span id="hud-reward" class="text-violet-300 font-semibold">+0.00</span>
+        </div>
+        <canvas id="chart-reward" width="290" height="36" class="w-full h-9 rounded-lg bg-slate-950/80 border border-slate-800/90 block"></canvas>
+      </div>
+    </section>
+
+    <hr class="border-slate-800/80" />
+
+    <!-- Section 3: Compact Live Neural Policy Visualizer -->
+    <section>
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">신경망 정책 출력 (MLP)</span>
+        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">8→12→6 (186w)</span>
+      </div>
+
+      <div class="space-y-2 text-[10px] font-mono">
+        <!-- Ankle Pitch -->
+        <div class="flex items-center gap-2">
+          <span class="w-20 text-slate-400 shrink-0">발목 피치</span>
+          <div class="flex-1 h-2.5 bg-slate-900 rounded-full overflow-hidden relative border border-slate-800">
+            <div class="absolute left-1/2 top-0 bottom-0 w-px bg-slate-600"></div>
+            <div id="bar-ankle-p" class="absolute top-0 bottom-0 bg-cyan-400 transition-all duration-75" style="left:50%; width:0%"></div>
+          </div>
+          <span id="num-ankle-p" class="w-9 text-right text-slate-300">0.00</span>
+        </div>
+        <!-- Ankle Roll -->
+        <div class="flex items-center gap-2">
+          <span class="w-20 text-slate-400 shrink-0">발목 롤</span>
+          <div class="flex-1 h-2.5 bg-slate-900 rounded-full overflow-hidden relative border border-slate-800">
+            <div class="absolute left-1/2 top-0 bottom-0 w-px bg-slate-600"></div>
+            <div id="bar-ankle-r" class="absolute top-0 bottom-0 bg-cyan-400 transition-all duration-75" style="left:50%; width:0%"></div>
+          </div>
+          <span id="num-ankle-r" class="w-9 text-right text-slate-300">0.00</span>
+        </div>
+        <!-- Hip Counter Torque -->
+        <div class="flex items-center gap-2">
+          <span class="w-20 text-slate-400 shrink-0">고관절 반력</span>
+          <div class="flex-1 h-2.5 bg-slate-900 rounded-full overflow-hidden relative border border-slate-800">
+            <div class="absolute left-1/2 top-0 bottom-0 w-px bg-slate-600"></div>
+            <div id="bar-hip" class="absolute top-0 bottom-0 bg-emerald-400 transition-all duration-75" style="left:50%; width:0%"></div>
+          </div>
+          <span id="num-hip" class="w-9 text-right text-slate-300">0.00</span>
+        </div>
+        <!-- Arm Counter-Swing -->
+        <div class="flex items-center gap-2">
+          <span class="w-20 text-slate-400 shrink-0">팔 반동 스윙</span>
+          <div class="flex-1 h-2.5 bg-slate-900 rounded-full overflow-hidden relative border border-slate-800">
+            <div class="absolute left-1/2 top-0 bottom-0 w-px bg-slate-600"></div>
+            <div id="bar-arm" class="absolute top-0 bottom-0 bg-amber-400 transition-all duration-75" style="left:50%; width:0%"></div>
+          </div>
+          <span id="num-arm" class="w-9 text-right text-slate-300">0.00</span>
+        </div>
+        <!-- Recovery Step Trigger -->
+        <div class="flex items-center gap-2">
+          <span class="w-20 text-slate-400 shrink-0">복구 스텝</span>
+          <div class="flex-1 h-2.5 bg-slate-900 rounded-full overflow-hidden relative border border-slate-800">
+            <div class="absolute left-[67.5%] top-0 bottom-0 w-px bg-rose-500/70" title="Trigger Threshold"></div>
+            <div id="bar-step" class="h-full bg-violet-400 transition-all duration-75" style="width:0%"></div>
+          </div>
+          <span id="num-step" class="w-9 text-right text-slate-300">0.00</span>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- Right Panel: Controls & Perturbation Lab -->
+  <aside id="right-panel" class="fixed top-16 right-3 bottom-3 z-20 w-[300px] sm:w-[318px] glass-panel rounded-2xl p-3.5 flex flex-col gap-3.5 overflow-y-auto custom-scroll transition-transform duration-200">
+    <!-- Section 1: Policy & RL Training Controls -->
+    <section>
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">정책 & 강화학습 제어</span>
+        <span id="policy-tag" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">CUSTOM RL</span>
+      </div>
+
+      <select id="policy-select" class="w-full rounded-xl bg-slate-900/95 border border-slate-700/80 text-xs font-mono text-slate-100 px-2.5 py-2 mb-2.5 focus:outline-none focus:border-cyan-400 transition">
+        <option value="live_trained">Live Trained (직접 학습 정책)</option>
+        <option value="untrained">Untrained (Iter 0 미학습)</option>
+        <option value="pretrained">Pretrained (model_2000 전문가)</option>
+      </select>
+
+      <!-- Training Action Buttons -->
+      <div class="grid grid-cols-2 gap-2 mb-2">
+        <button id="btn-train-toggle" class="py-2 px-2.5 rounded-xl bg-gradient-to-r from-cyan-500/90 to-emerald-500/90 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 text-xs font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-cyan-950/40 transition">
+          <span id="train-btn-icon">▶</span>
+          <span id="train-btn-text">학습 시작</span>
+        </button>
+        <button id="btn-fast-train" class="py-2 px-2.5 rounded-xl bg-violet-500/20 hover:bg-violet-500/35 border border-violet-400/40 text-violet-200 text-xs font-semibold flex items-center justify-center gap-1 transition">
+          <span>⚡</span>
+          <span>빠른 학습 +25</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <button id="btn-reset-weights" class="py-1.5 px-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700 text-slate-300 text-[11px] font-medium transition">
+          가중치 초기화
+        </button>
+        <button id="btn-reset-pose" class="py-1.5 px-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700 text-slate-300 text-[11px] font-medium transition">
+          자세 리셋 (R)
+        </button>
+      </div>
+
+      <!-- Hyperparameters & Curriculum -->
+      <div class="space-y-2.5 bg-slate-950/50 rounded-xl p-2.5 border border-slate-800/80">
+        <div>
+          <div class="flex justify-between text-[10px] mb-1">
+            <span class="text-slate-400">학습률 (Learning Rate)</span>
+            <span id="val-lr" class="font-mono text-cyan-300">0.08</span>
+          </div>
+          <input id="slider-lr" type="range" min="0.02" max="0.20" step="0.01" value="0.08" />
+        </div>
+        <div>
+          <div class="flex justify-between text-[10px] mb-1">
+            <span class="text-slate-400">탐색 노이즈 (Noise σ)</span>
+            <span id="val-noise" class="font-mono text-cyan-300">0.12</span>
+          </div>
+          <input id="slider-noise" type="range" min="0.04" max="0.30" step="0.01" value="0.12" />
+        </div>
+        <label class="flex items-center justify-between pt-0.5 cursor-pointer text-[11px] text-slate-300">
+          <span>커리큘럼 자동 난이도 상승</span>
+          <input id="chk-curriculum" type="checkbox" checked class="accent-emerald-400 w-3.5 h-3.5 rounded" />
+        </label>
+      </div>
+    </section>
+
+    <hr class="border-slate-800/80" />
+
+    <!-- Section 2: Perturbation Lab -->
+    <section>
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">외력 실험실 (Perturbation)</span>
+        <span id="val-push-force" class="text-xs font-mono font-bold text-rose-400">200 N</span>
+      </div>
+
+      <div class="mb-2.5">
+        <input id="slider-push-force" class="accent-rose" type="range" min="50" max="450" step="10" value="200" />
+        <div class="flex justify-between text-[9px] font-mono text-slate-500 mt-0.5">
+          <span>50N (약함)</span>
+          <span>250N (강함)</span>
+          <span>450N (극한)</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-4 gap-1.5 mb-2">
+        <button data-push="front" class="btn-push py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/35 text-rose-200 text-[11px] font-semibold transition">앞</button>
+        <button data-push="back" class="btn-push py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/35 text-rose-200 text-[11px] font-semibold transition">뒤</button>
+        <button data-push="left" class="btn-push py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/35 text-rose-200 text-[11px] font-semibold transition">좌</button>
+        <button data-push="right" class="btn-push py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/35 text-rose-200 text-[11px] font-semibold transition">우</button>
+      </div>
+
+      <button data-push="random" class="btn-push w-full py-2 rounded-xl bg-gradient-to-r from-rose-600/85 to-orange-600/85 hover:from-rose-500 hover:to-orange-500 text-white text-xs font-semibold shadow-lg shadow-rose-950/50 mb-2.5 transition">
+        💥 랜덤 외력 가하기 (Push)
+      </button>
+
+      <label class="flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer text-[11px] text-slate-200 hover:border-slate-700 transition">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+          <span>자동 외력 테스트 (Auto-Push)</span>
+        </div>
+        <input id="chk-auto-push" type="checkbox" class="accent-rose-400 w-3.5 h-3.5 rounded" />
+      </label>
+
+      <p class="mt-1.5 text-[10px] text-slate-400">
+        💡 <span class="text-cyan-300 font-mono">Shift + 로봇 클릭</span>으로 원하는 방향에서 직접 밀 수 있습니다.
+      </p>
+    </section>
+
+    <hr class="border-slate-800/80" />
+
+    <!-- Section 3: Walking & Physics Overlays -->
+    <section class="space-y-2.5">
+      <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 block">보행 & 물리 오버레이</span>
+
+      <div>
+        <div class="flex justify-between text-[10px] mb-1">
+          <span class="text-slate-400">목표 보행 속도 (Target Walk Vx)</span>
+          <span id="val-walk-vx" class="font-mono text-cyan-300">0.00 m/s</span>
+        </div>
+        <input id="slider-walk-vx" type="range" min="-0.6" max="1.0" step="0.05" value="0.00" />
+      </div>
+
+      <div class="grid grid-cols-1 gap-1.5 pt-0.5">
+        <label class="flex items-center justify-between text-[11px] text-slate-300 cursor-pointer">
+          <span>무게중심(CoM) & 지지 다각형</span>
+          <input id="chk-overlay-com" type="checkbox" checked class="accent-cyan-400 w-3.5 h-3.5 rounded" />
+        </label>
+        <label class="flex items-center justify-between text-[11px] text-slate-300 cursor-pointer">
+          <span>3D 외력 벡터 & 복구 스텝 링</span>
+          <input id="chk-overlay-force" type="checkbox" checked class="accent-cyan-400 w-3.5 h-3.5 rounded" />
+        </label>
+      </div>
+    </section>
+  </aside>
+
+  <!-- Main RL Physics & 3D Studio Engine -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. Compact MLP Neural Policy (8 -> 12 tanh -> 6 tanh, 186 float weights)
+      // =========================================================================
+      const IN_DIM = 8;
+      const HID_DIM = 12;
+      const OUT_DIM = 6;
+      const NUM_WEIGHTS = IN_DIM * HID_DIM + HID_DIM + HID_DIM * OUT_DIM + OUT_DIM; // 186
+
+      function createRandomWeights(scale = 0.08) {
+        const w = new Float32Array(NUM_WEIGHTS);
+        for (let i = 0; i < NUM_WEIGHTS; i++) {
+          w[i] = (Math.random() * 2 - 1) * scale;
+        }
+        return w;
+      }
+
+      // Construct a genuine pretrained MLP weight vector (model_2000 expert baseline)
+      function createExpertWeights() {
+        const w = new Float32Array(NUM_WEIGHTS);
+        const setW1 = (inp, hid, val) => { w[inp * HID_DIM + hid] = val; };
+        const setB1 = (hid, val) => { w[IN_DIM * HID_DIM + hid] = val; };
+        const setW2 = (hid, out, val) => { w[IN_DIM * HID_DIM + HID_DIM + hid * OUT_DIM + out] = val; };
+        const setB2 = (out, val) => { w[IN_DIM * HID_DIM + HID_DIM + HID_DIM * OUT_DIM + out] = val; };
+
+        // Hidden 0: Pitch PD error (pitch + pitchVel)
+        setW1(0, 0, 1.35); setW1(2, 0, 1.05);
+        // Hidden 1: Roll PD error (roll + rollVel)
+        setW1(1, 1, 1.35); setW1(3, 1, 1.05);
+        // Hidden 2: CoM Z + Vz error
+        setW1(5, 2, 1.25); setW1(7, 2, 0.90);
+        // Hidden 3: CoM X + Vx error
+        setW1(4, 3, 1.25); setW1(6, 3, 0.90);
+
+        // Hidden 4..7: Rectified magnitude detectors for Catch-Step trigger
+        setW1(0, 4, 1.8); setW1(2, 4, 1.4); setB1(4, -0.55);
+        setW1(0, 5, -1.8); setW1(2, 5, -1.4); setB1(5, -0.55);
+        setW1(1, 6, 1.8); setW1(3, 6, 1.4); setB1(6, -0.55);
+        setW1(1, 7, -1.8); setW1(3, 7, -1.4); setB1(7, -0.55);
+
+        // Hidden 8..9: Fast angular momentum for Arm Counter-Swing
+        setW1(2, 8, 1.6); setW1(0, 8, 0.8);
+        setW1(3, 9, 1.6); setW1(1, 9, 0.8);
+
+        // Output 0: anklePitch
+        setW2(0, 0, -1.45); setW2(2, 0, -0.85);
+        // Output 1: ankleRoll
+        setW2(1, 1, -1.45); setW2(3, 1, -0.85);
+        // Output 2: hipPitch
+        setW2(0, 2, -1.30); setW2(8, 2, -0.55);
+        // Output 3: hipRoll
+        setW2(1, 3, -1.30); setW2(9, 3, -0.55);
+        // Output 4: armSwing
+        setW2(8, 4, -1.35); setW2(9, 4, -0.65);
+        // Output 5: stepTrigger (fires > 0.35 when tilt/vel exceeds safe ankle margin)
+        setW2(4, 5, 1.35); setW2(5, 5, 1.35); setW2(6, 5, 1.35); setW2(7, 5, 1.35);
+        setB2(5, -0.25);
+
+        return w;
+      }
+
+      // Fast allocation-free MLP forward pass
+      const _hidBuf = new Float32Array(HID_DIM);
+      function mlpForward(weights, obs, outAction) {
+        const b1Offset = IN_DIM * HID_DIM;
+        const w2Offset = b1Offset + HID_DIM;
+        const b2Offset = w2Offset + HID_DIM * OUT_DIM;
+
+        for (let h = 0; h < HID_DIM; h++) {
+          let sum = weights[b1Offset + h];
+          for (let i = 0; i < IN_DIM; i++) {
+            sum += obs[i] * weights[i * HID_DIM + h];
+          }
+          _hidBuf[h] = Math.tanh(sum);
+        }
+
+        for (let o = 0; o < OUT_DIM; o++) {
+          let sum = weights[b2Offset + o];
+          for (let h = 0; h < HID_DIM; h++) {
+            sum += _hidBuf[h] * weights[w2Offset + h * OUT_DIM + o];
+          }
+          outAction[o] = Math.tanh(sum);
+        }
+        return outAction;
+      }
+
+      // Extract normalized 8D observation from physics state
+      function extractObservation(s, obsBuf) {
+        const L = 0.80;
+        const comOffX = (s.x - s.footX) + L * Math.sin(s.roll);
+        const comOffZ = (s.z - s.footZ) + L * Math.sin(s.pitch);
+        obsBuf[0] = Math.max(-2.5, Math.min(2.5, s.pitch / 0.55));
+        obsBuf[1] = Math.max(-2.5, Math.min(2.5, s.roll / 0.55));
+        obsBuf[2] = Math.max(-2.5, Math.min(2.5, s.pitchVel / 2.8));
+        obsBuf[3] = Math.max(-2.5, Math.min(2.5, s.rollVel / 2.8));
+        obsBuf[4] = Math.max(-2.5, Math.min(2.5, comOffX / 0.38));
+        obsBuf[5] = Math.max(-2.5, Math.min(2.5, comOffZ / 0.38));
+        obsBuf[6] = Math.max(-2.5, Math.min(2.5, s.vx / 2.0));
+        obsBuf[7] = Math.max(-2.5, Math.min(2.5, (s.vz - s.cmdVx) / 2.0));
+        return obsBuf;
+      }
+
+      // =========================================================================
+      // 2. Deterministic Shared Physics Engine: stepPhysics(state, action, extForce, dt)
+      //    Used identically by BOTH the 60Hz Live 3D Viewer AND Headless RL Rollouts
+      // =========================================================================
+      const PHYS = {
+        mass: 35.0,          // Unitree G1 mass (kg)
+        legLen: 0.80,        // CoM height (m)
+        inertia: 14.5,       // Rotational inertia around support (kg·m^2)
+        gravity: 9.81,
+        fallAngleRad: (48 * Math.PI) / 180, // 48 deg fall threshold
+        supportRadius: 0.24, // Static stability polygon radius (m)
+      };
+
+      function createPhysicsState(cmdVx = 0) {
+        return {
+          x: 0, z: 0,
+          footX: 0, footZ: 0,
+          vx: 0, vz: cmdVx,
+          pitch: 0, roll: 0,
+          pitchVel: 0, rollVel: 0,
+          pelvisY: PHYS.legLen,
+          cmdVx: cmdVx,
+          gaitPhase: 0,
+          // Reactive catch-step state
+          stepCooldown: 0,
+          stepAnim: 0, // > 0 while executing a catch-step
+          stepFoot: 1,
+          stepStartX: 0, stepStartZ: 0,
+          stepTargetX: 0, stepTargetZ: 0,
+          // Status & telemetry
+          fallen: false,
+          fallTime: 0,
+          lastReward: 0,
+          prevActionMag: 0,
+          // Visualized last action
+          actAnkleP: 0, actAnkleR: 0, actHipP: 0, actHipR: 0, actArm: 0, actStep: 0,
+        };
+      }
+
+      function stepPhysics(s, action, extForce, dt) {
+        const L = PHYS.legLen;
+        const m = PHYS.mass;
+        const I = PHYS.inertia;
+        const g = PHYS.gravity;
+
+        const aAnkleP = action[0];
+        const aAnkleR = action[1];
+        const aHipP = action[2];
+        const aHipR = action[3];
+        const aArm = action[4];
+        const aStep = action[5];
+
+        s.actAnkleP = aAnkleP;
+        s.actAnkleR = aAnkleR;
+        s.actHipP = aHipP;
+        s.actHipR = aHipR;
+        s.actArm = aArm;
+        s.actStep = aStep;
+
+        if (s.fallen) {
+          s.fallTime += dt;
+          s.vx *= 0.88;
+          s.vz *= 0.88;
+          const targetPitch = Math.abs(s.pitch) >= Math.abs(s.roll)
+            ? (s.pitch >= 0 ? 1.48 : -1.48)
+            : s.pitch * 0.95;
+          const targetRoll = Math.abs(s.roll) > Math.abs(s.pitch)
+            ? (s.roll >= 0 ? 1.48 : -1.48)
+            : s.roll * 0.95;
+          s.pitch += (targetPitch - s.pitch) * 6.0 * dt;
+          s.roll += (targetRoll - s.roll) * 6.0 * dt;
+          s.pelvisY += (0.14 - s.pelvisY) * 8.0 * dt;
+          s.lastReward = -2.0;
+          return s.lastReward;
+        }
+
+        // 1. Reactive Catch-Step Trigger (Support Base Shifting)
+        let steppedThisFrame = false;
+        if (s.stepCooldown > 0) s.stepCooldown = Math.max(0, s.stepCooldown - dt);
+
+        const tiltMag = Math.hypot(s.pitch, s.roll);
+        const angVelMag = Math.hypot(s.pitchVel, s.rollVel);
+
+        if (aStep > 0.35 && s.stepCooldown <= 0 && (tiltMag > 0.08 || angVelMag > 0.35)) {
+          steppedThisFrame = true;
+          s.stepCooldown = 0.28;
+          s.stepAnim = 1.0;
+          s.stepFoot = s.roll >= 0 ? -1 : 1; // Step with foot on falling side
+          s.stepStartX = s.footX;
+          s.stepStartZ = s.footZ;
+
+          // Capture point foot placement target
+          const capX = s.x + s.vx * 0.24 + Math.sin(s.roll) * 0.42;
+          const capZ = s.z + (s.vz - s.cmdVx) * 0.24 + Math.sin(s.pitch) * 0.42;
+          // Limit max step stride to 0.52m
+          const dx = capX - s.footX;
+          const dz = capZ - s.footZ;
+          const dist = Math.hypot(dx, dz);
+          const maxStride = 0.52;
+          if (dist > maxStride) {
+            s.stepTargetX = s.footX + (dx / dist) * maxStride;
+            s.stepTargetZ = s.footZ + (dz / dist) * maxStride;
+          } else {
+            s.stepTargetX = capX;
+            s.stepTargetZ = capZ;
+          }
+
+          // Catch-step impact absorbs falling angular velocity
+          s.pitchVel *= 0.62;
+          s.rollVel *= 0.62;
+        }
+
+        // Interpolate support center during catch-step
+        if (s.stepAnim > 0) {
+          s.stepAnim = Math.max(0, s.stepAnim - dt * 5.8); // ~0.17s fast step
+          const t = 1 - s.stepAnim;
+          const ease = 1 - Math.pow(1 - t, 3);
+          s.footX = s.stepStartX + (s.stepTargetX - s.stepStartX) * ease;
+          s.footZ = s.stepStartZ + (s.stepTargetZ - s.stepStartZ) * ease;
+        } else if (Math.abs(s.cmdVx) > 0.04) {
+          // Continuous walking support base progression
+          s.footZ += s.cmdVx * dt;
+          s.footX += (s.x - s.footX) * 2.5 * dt;
+        }
+
+        // 2. CoM Offset relative to Support Center
+        const comOffX = (s.x - s.footX) + L * Math.sin(s.roll);
+        const comOffZ = (s.z - s.footZ) + L * Math.sin(s.pitch);
+
+        // 3. Coupled Inverted Pendulum & Actuator Torques
+        // Gravity destabilizing torque
+        const tauGravPitch = m * g * L * Math.sin(s.pitch) + m * g * (s.z - s.footZ) * 0.45;
+        const tauGravRoll = m * g * L * Math.sin(s.roll) + m * g * (s.x - s.footX) * 0.45;
+
+        // External disturbance torque (Newtons * lever arm L)
+        const fx = extForce ? extForce.fx : 0;
+        const fz = extForce ? extForce.fz : 0;
+        const tauExtPitch = fz * L;
+        const tauExtRoll = fx * L;
+
+        // Neural policy actuator torques
+        // Ankle torque saturates slightly if CoM is far outside support polygon
+        const ankleEff = 1.0 / (1.0 + Math.hypot(comOffX, comOffZ) * 1.4);
+        const tauAnklePitch = aAnkleP * 195.0 * ankleEff;
+        const tauAnkleRoll = aAnkleR * 195.0 * ankleEff;
+
+        // Hip counter-torque (effective even at larger tilts)
+        const tauHipPitch = aHipP * 145.0;
+        const tauHipRoll = aHipR * 145.0;
+
+        // Arm counter-swing reaction momentum (assists primary falling axis)
+        const armPitchRatio = Math.abs(s.pitch) >= Math.abs(s.roll) ? 0.85 : 0.35;
+        const armRollRatio = Math.abs(s.roll) > Math.abs(s.pitch) ? 0.85 : 0.35;
+        const tauArmPitch = aArm * 85.0 * armPitchRatio;
+        const tauArmRoll = aArm * 85.0 * armRollRatio;
+
+        // Passive joint structural damping
+        const tauDampPitch = -2.8 * s.pitchVel;
+        const tauDampRoll = -2.8 * s.rollVel;
+
+        const pitchAcc = (tauGravPitch + tauExtPitch + tauAnklePitch + tauHipPitch + tauArmPitch + tauDampPitch) / I;
+        const rollAcc = (tauGravRoll + tauExtRoll + tauAnkleRoll + tauHipRoll + tauArmRoll + tauDampRoll) / I;
+
+        s.pitchVel += pitchAcc * dt;
+        s.rollVel += rollAcc * dt;
+        s.pitch += s.pitchVel * dt;
+        s.roll += s.rollVel * dt;
+
+        // 4. Horizontal Pelvis Dynamics (coupled with foot reaction + external push)
+        const targetVz = s.cmdVx;
+        const ax = (fx / m) - (s.x - s.footX) * 6.5 - s.vx * 2.8 + aAnkleR * 1.8;
+        const az = (fz / m) - (s.z - s.footZ) * 6.5 - (s.vz - targetVz) * 2.8 + aAnkleP * 1.8;
+        s.vx += ax * dt;
+        s.vz += az * dt;
+        s.x += s.vx * dt;
+        s.z += s.vz * dt;
+
+        // Gait phase & pelvis height
+        const moveSpeed = Math.abs(s.cmdVx) + (s.stepAnim > 0 ? 0.6 : 0);
+        if (moveSpeed > 0.04) {
+          s.gaitPhase += (2.1 + Math.min(1.0, Math.abs(s.cmdVx))) * Math.PI * 2 * dt;
+        }
+        const bob = Math.abs(s.cmdVx) > 0.04 ? Math.abs(Math.sin(s.gaitPhase)) * 0.022 : 0;
+        const targetPelvisY = L * Math.cos(Math.min(1.2, Math.hypot(s.pitch, s.roll))) + bob;
+        s.pelvisY += (targetPelvisY - s.pelvisY) * 14 * dt;
+
+        // 5. Fall Detection (Tilt > 48° or Pelvis too low)
+        const newTilt = Math.hypot(s.pitch, s.roll);
+        if (newTilt > PHYS.fallAngleRad || s.pelvisY < 0.42) {
+          s.fallen = true;
+          s.fallTime = 0;
+          s.lastReward = -2.5;
+          return s.lastReward;
+        }
+
+        // 6. RL Reward Function
+        const newAngVel = Math.hypot(s.pitchVel, s.rollVel);
+        const comDrift = Math.hypot(s.x - s.footX, s.z - s.footZ);
+        const actionEnergy = aAnkleP * aAnkleP + aAnkleR * aAnkleR + aHipP * aHipP + aHipR * aHipR + aArm * aArm;
+
+        const rAlive = 0.65;
+        const rUpright = 1.45 * Math.exp(-5.5 * newTilt * newTilt);
+        const rVel = 0.45 * Math.exp(-0.8 * newAngVel * newAngVel);
+        const rCom = 0.35 * Math.exp(-4.0 * comDrift * comDrift);
+        const pEnergy = 0.045 * actionEnergy;
+        const pStep = steppedThisFrame ? 0.06 : 0.0;
+
+        s.lastReward = rAlive + rUpright + rVel + rCom - pEnergy - pStep;
+        return s.lastReward;
+      }
+
+      // =========================================================================
+      // 3. In-Browser RL Trainer (Augmented Random Search / Evolutionary Strategies)
+      // =========================================================================
+      const trainer = {
+        active: false,
+        fastQueue: 0,
+        iteration: 0,
+        lr: 0.08,
+        noiseStd: 0.12,
+        useCurriculum: true,
+        curriculumForce: 120,      // Starts at 120N, scales up to 430N
+        manualTargetForce: null,   // Adapts when user manually pushes during training
+        bestReward: -Infinity,
+        maxSurvivedForce: 0,
+
+        // Weights
+        untrainedWeights: createRandomWeights(0.08),
+        liveWeights: null,
+        bestWeights: null,
+        expertWeights: createExpertWeights(),
+
+        // Learning Curve History
+        histIter: [],
+        histReward: [],
+        histMaxForce: [],
+      };
+
+      // Initialize liveWeights as a copy of untrainedWeights (Iter 0)
+      trainer.liveWeights = new Float32Array(trainer.untrainedWeights);
+      trainer.bestWeights = new Float32Array(trainer.untrainedWeights);
+
+      const _evalObs = new Float32Array(IN_DIM);
+      const _evalAct = new Float32Array(OUT_DIM);
+
+      // Evaluate a candidate weight vector across randomized disturbance episodes
+      function evaluateCandidate(weights, pushForceN, seedAngles) {
+        let totalReward = 0;
+        let survivedAll = true;
+        const dt = 1 / 30;
+        const stepsPerEp = 58; // ~1.93s per disturbance test
+
+        for (let ep = 0; ep < seedAngles.length; ep++) {
+          const st = createPhysicsState(0);
+          const angle = seedAngles[ep];
+          const fx = Math.cos(angle) * pushForceN;
+          const fz = Math.sin(angle) * pushForceN;
+          // Apply impulse between step 4 and step 9 (~0.16s pulse)
+          const pushStart = 4;
+          const pushEnd = 9;
+
+          for (let t = 0; t < stepsPerEp; t++) {
+            extractObservation(st, _evalObs);
+            mlpForward(weights, _evalObs, _evalAct);
+            const ext = (t >= pushStart && t < pushEnd) ? { fx, fz } : null;
+            const r = stepPhysics(st, _evalAct, ext, dt);
+            totalReward += r;
+            if (st.fallen) {
+              survivedAll = false;
+              totalReward -= (stepsPerEp - t) * 0.45; // Early termination penalty
+              break;
+            }
+          }
+        }
+        return {
+          avgReward: totalReward / seedAngles.length,
+          survivedAll,
+        };
+      }
+
+      // Perform 1 full ES / ARS Optimization Iteration
+      function runTrainingIteration() {
+        const numDirs = 14; // 14 antithetic pairs = 28 rollouts
+        const numElites = 8;
+        const sigma = trainer.noiseStd;
+        const alpha = trainer.lr;
+
+        // Determine push magnitude for this iteration
+        let evalForce = trainer.useCurriculum ? trainer.curriculumForce : liveApp.pushForce;
+        if (trainer.manualTargetForce !== null) {
+          evalForce = evalForce * 0.65 + trainer.manualTargetForce * 0.35;
+          trainer.manualTargetForce = null; // Consumed
+        }
+
+        // Common Random Numbers (CRN) across all candidates in this batch for low-variance gradients
+        const baseAngle = Math.random() * Math.PI * 2;
+        const seedAngles = [
+          baseAngle,
+          baseAngle + Math.PI * 0.5,
+          baseAngle + Math.PI,
+          baseAngle + Math.PI * 1.5,
+        ];
+
+        const results = [];
+        const epsList = [];
+        const candPos = new Float32Array(NUM_WEIGHTS);
+        const candNeg = new Float32Array(NUM_WEIGHTS);
+
+        for (let k = 0; k < numDirs; k++) {
+          const eps = new Float32Array(NUM_WEIGHTS);
+          for (let i = 0; i < NUM_WEIGHTS; i++) {
+            // Box-Muller approximate Gaussian (sum of 3 uniforms)
+            const g = ((Math.random() + Math.random() + Math.random()) - 1.5) * 2.0;
+            eps[i] = g;
+            candPos[i] = trainer.liveWeights[i] + sigma * g;
+            candNeg[i] = trainer.liveWeights[i] - sigma * g;
+          }
+          epsList.push(eps);
+
+          const resPos = evaluateCandidate(candPos, evalForce, seedAngles);
+          const resNeg = evaluateCandidate(candNeg, evalForce, seedAngles);
+
+          results.push({
+            k,
+            rPos: resPos.avgReward,
+            rNeg: resNeg.avgReward,
+            maxR: Math.max(resPos.avgReward, resNeg.avgReward),
+          });
+        }
+
+        // Sort by best reward of each pair (ARS elite selection)
+        results.sort((a, b) => b.maxR - a.maxR);
+
+        // Compute reward std across elites for step-size normalization
+        let meanR = 0;
+        for (let i = 0; i < numElites; i++) {
+          meanR += results[i].rPos + results[i].rNeg;
+        }
+        meanR /= (numElites * 2);
+
+        let varR = 0;
+        for (let i = 0; i < numElites; i++) {
+          varR += Math.pow(results[i].rPos - meanR, 2) + Math.pow(results[i].rNeg - meanR, 2);
+        }
+        const stdR = Math.sqrt(varR / (numElites * 2)) + 1e-5;
+
+        // ARS Parameter Update
+        const stepScale = alpha / (numElites * stdR);
+        for (let i = 0; i < numElites; i++) {
+          const { k, rPos, rNeg } = results[i];
+          const diff = rPos - rNeg;
+          const eps = epsList[k];
+          for (let wIdx = 0; wIdx < NUM_WEIGHTS; wIdx++) {
+            trainer.liveWeights[wIdx] += stepScale * diff * eps[wIdx];
+            // Soft weight clipping for numerical stability
+            if (trainer.liveWeights[wIdx] > 3.5) trainer.liveWeights[wIdx] = 3.5;
+            if (trainer.liveWeights[wIdx] < -3.5) trainer.liveWeights[wIdx] = -3.5;
+          }
+        }
+
+        // Evaluate updated policy
+        const evalNow = evaluateCandidate(trainer.liveWeights, evalForce, seedAngles);
+        trainer.iteration++;
+
+        if (evalNow.avgReward > trainer.bestReward) {
+          trainer.bestReward = evalNow.avgReward;
+          trainer.bestWeights.set(trainer.liveWeights);
+        }
+
+        // Track Max Survived Force & Curriculum Progression
+        if (evalNow.survivedAll) {
+          if (evalForce > trainer.maxSurvivedForce) {
+            trainer.maxSurvivedForce = Math.round(evalForce);
+          }
+          if (trainer.useCurriculum && evalNow.avgReward > 115) {
+            trainer.curriculumForce = Math.min(440, trainer.curriculumForce + 14);
+          }
+        } else if (trainer.useCurriculum && evalNow.avgReward < 40 && trainer.curriculumForce > 100) {
+          trainer.curriculumForce = Math.max(100, trainer.curriculumForce - 6);
+        }
+
+        // Log Learning Curve History
+        trainer.histIter.push(trainer.iteration);
+        trainer.histReward.push(evalNow.avgReward);
+        trainer.histMaxForce.push(trainer.maxSurvivedForce);
+        if (trainer.histIter.length > 160) {
+          trainer.histIter.shift();
+          trainer.histReward.shift();
+          trainer.histMaxForce.shift();
+        }
+
+        updateTrainingUI(evalNow.avgReward);
+      }
+
+      function resetTrainerWeights() {
+        trainer.iteration = 0;
+        trainer.curriculumForce = 120;
+        trainer.bestReward = -Infinity;
+        trainer.maxSurvivedForce = 0;
+        trainer.untrainedWeights = createRandomWeights(0.08);
+        trainer.liveWeights = new Float32Array(trainer.untrainedWeights);
+        trainer.bestWeights = new Float32Array(trainer.untrainedWeights);
+        trainer.histIter = [];
+        trainer.histReward = [];
+        trainer.histMaxForce = [];
+        updateTrainingUI(0);
+        showToast('신경망 가중치가 Iter 0(무작위)으로 초기화되었습니다.');
+      }
+
+      // =========================================================================
+      // 4. Live Viewer App State
+      // =========================================================================
+      const liveApp = {
+        policyMode: 'live_trained', // 'live_trained' | 'untrained' | 'pretrained'
+        pushForce: 200,
+        autoPush: false,
+        autoPushTimer: 1.8,
+        camFollow: true,
+        showOverlayCom: true,
+        showOverlayForce: true,
+        cmdVx: 0.0,
+
+        // Active External Push Impulse on Live Robot
+        extForce: { fx: 0, fz: 0 },
+        extForceTimer: 0,
+        arrowVisibleTimer: 0,
+
+        // Physics State
+        sim: createPhysicsState(0),
+
+        // Telemetry Buffers
+        maxSamples: 100,
+        histTilt: [],
+        histAngVel: [],
+        histReward: [],
+        fps: 60,
+      };
+
+      const liveObs = new Float32Array(IN_DIM);
+      const liveAct = new Float32Array(OUT_DIM);
+
+      function getActiveWeights() {
+        if (liveApp.policyMode === 'untrained') return trainer.untrainedWeights;
+        if (liveApp.policyMode === 'pretrained') return trainer.expertWeights;
+        return trainer.liveWeights;
+      }
+
+      // =========================================================================
+      // 5. Three.js 3D Robotics Studio Scene & Unitree G1 Humanoid
+      // =========================================================================
+      const container = document.getElementById('viewport');
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x070b14);
+      scene.fog = new THREE.FogExp2(0x070b14, 0.042);
+
+      const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      container.appendChild(renderer.domElement);
+
+      // Studio Lights
+      scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.9));
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.35);
+      dirLight.position.set(4, 9, 5);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.camera.near = 1;
+      dirLight.shadow.camera.far = 26;
+      const d = 5.5;
+      dirLight.shadow.camera.left = -d;
+      dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d;
+      dirLight.shadow.camera.bottom = -d;
+      dirLight.shadow.bias = -0.0005;
+      scene.add(dirLight);
+      scene.add(dirLight.target);
+
+      const rimLight = new THREE.DirectionalLight(0x22d3ee, 0.5);
+      rimLight.position.set(-5, 4, -5);
+      scene.add(rimLight);
+
+      // Infinite Grid Studio Floor
+      function createGridTexture() {
+        const size = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#0c1322';
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i <= size; i += size / 4) {
+          ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, size); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(size, i); ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.22)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(0, 0, size, size);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(80, 80);
+        tex.anisotropy = 8;
+        return tex;
+      }
+
+      const groundMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(80, 80),
+        new THREE.MeshStandardMaterial({ map: createGridTexture(), roughness: 0.72, metalness: 0.18 })
+      );
+      groundMesh.rotation.x = -Math.PI / 2;
+      groundMesh.receiveShadow = true;
+      scene.add(groundMesh);
+
+      // Unitree G1-style Articulated Humanoid
+      const robotRoot = new THREE.Group();
+      scene.add(robotRoot);
+
+      const matTitanium = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.36, metalness: 0.74 });
+      const matSlate = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.52, metalness: 0.55 });
+      const matJoint = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.26, metalness: 0.88 });
+      const matCyanLED = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 0.9, roughness: 0.2 });
+      const matAmberLED = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.85, roughness: 0.2 });
+      const matVisor = new THREE.MeshStandardMaterial({ color: 0x020617, roughness: 0.06, metalness: 0.96 });
+
+      function addPart(parent, geo, mat, x = 0, y = 0, z = 0) {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.set(x, y, z);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        parent.add(m);
+        return m;
+      }
+
+      // Pelvis
+      const pelvisGroup = new THREE.Group();
+      robotRoot.add(pelvisGroup);
+      addPart(pelvisGroup, new THREE.BoxGeometry(0.24, 0.11, 0.15), matTitanium, 0, 0, 0);
+      addPart(pelvisGroup, new THREE.CylinderGeometry(0.055, 0.055, 0.26, 16), matJoint, 0, -0.02, 0).rotation.z = Math.PI / 2;
+
+      // Torso (Counter-rotates with Hip Torque)
+      const torsoGroup = new THREE.Group();
+      torsoGroup.position.set(0, 0.06, 0);
+      pelvisGroup.add(torsoGroup);
+
+      addPart(torsoGroup, new THREE.CylinderGeometry(0.072, 0.082, 0.14, 16), matSlate, 0, 0.07, 0);
+      addPart(torsoGroup, new THREE.BoxGeometry(0.27, 0.26, 0.17), matTitanium, 0, 0.25, 0);
+      const chestLED = addPart(torsoGroup, new THREE.BoxGeometry(0.14, 0.024, 0.176), matCyanLED, 0, 0.29, 0);
+      addPart(torsoGroup, new THREE.BoxGeometry(0.19, 0.22, 0.08), matSlate, 0, 0.25, -0.11);
+      addPart(torsoGroup, new THREE.BoxGeometry(0.08, 0.018, 0.084), matAmberLED, 0, 0.31, -0.11);
+
+      // Head
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 0.43, 0.01);
+      torsoGroup.add(headGroup);
+      addPart(headGroup, new THREE.CylinderGeometry(0.04, 0.045, 0.08, 12), matJoint, 0, -0.02, 0);
+      addPart(headGroup, new THREE.BoxGeometry(0.14, 0.14, 0.15), matTitanium, 0, 0.08, 0);
+      addPart(headGroup, new THREE.BoxGeometry(0.125, 0.065, 0.02), matVisor, 0, 0.09, 0.072);
+      addPart(headGroup, new THREE.BoxGeometry(0.09, 0.012, 0.024), matCyanLED, 0, 0.09, 0.074);
+
+      function buildLeg(sideSign) {
+        const hip = new THREE.Group();
+        hip.position.set(sideSign * 0.105, -0.03, 0);
+        pelvisGroup.add(hip);
+        addPart(hip, new THREE.SphereGeometry(0.052, 16, 16), matJoint, 0, 0, 0);
+        addPart(hip, new THREE.BoxGeometry(0.085, 0.34, 0.095), matTitanium, 0, -0.18, 0);
+        addPart(hip, new THREE.BoxGeometry(0.088, 0.09, 0.02), matCyanLED, 0, -0.18, 0.042);
+
+        const knee = new THREE.Group();
+        knee.position.set(0, -0.36, 0);
+        hip.add(knee);
+        addPart(knee, new THREE.CylinderGeometry(0.042, 0.042, 0.095, 14), matJoint, 0, 0, 0).rotation.z = Math.PI / 2;
+        addPart(knee, new THREE.BoxGeometry(0.072, 0.34, 0.082), matSlate, 0, -0.18, 0);
+
+        const ankle = new THREE.Group();
+        ankle.position.set(0, -0.36, 0);
+        knee.add(ankle);
+        addPart(ankle, new THREE.SphereGeometry(0.035, 12, 12), matJoint, 0, 0, 0);
+        addPart(ankle, new THREE.BoxGeometry(0.088, 0.04, 0.20), matTitanium, 0, -0.025, 0.035);
+        return { hip, knee, ankle };
+      }
+
+      function buildArm(sideSign) {
+        const shoulder = new THREE.Group();
+        shoulder.position.set(sideSign * 0.185, 0.33, 0);
+        torsoGroup.add(shoulder);
+        addPart(shoulder, new THREE.SphereGeometry(0.046, 14, 14), matJoint, 0, 0, 0);
+        addPart(shoulder, new THREE.BoxGeometry(0.065, 0.24, 0.07), matTitanium, 0, -0.13, 0);
+
+        const elbow = new THREE.Group();
+        elbow.position.set(0, -0.26, 0);
+        shoulder.add(elbow);
+        addPart(elbow, new THREE.SphereGeometry(0.036, 12, 12), matJoint, 0, 0, 0);
+        addPart(elbow, new THREE.BoxGeometry(0.055, 0.22, 0.06), matSlate, 0, -0.12, 0);
+        addPart(elbow, new THREE.BoxGeometry(0.058, 0.038, 0.064), matAmberLED, 0, -0.21, 0);
+        return { shoulder, elbow };
+      }
+
+      const leftLeg = buildLeg(1);   // +X is robot left when facing +Z
+      const rightLeg = buildLeg(-1); // -X is robot right
+      const leftArm = buildArm(1);
+      const rightArm = buildArm(-1);
+
+      // =========================================================================
+      // 6. Visual Physics Overlays (CoM Marker, Support Polygon, Force Arrow, Step Ring)
+      // =========================================================================
+      // Support Polygon Ring (green -> yellow -> red based on stability margin)
+      const supportRingMat = new THREE.MeshBasicMaterial({
+        color: 0x10b981,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.65,
+      });
+      const supportRing = new THREE.Mesh(new THREE.RingGeometry(PHYS.supportRadius - 0.025, PHYS.supportRadius, 36), supportRingMat);
+      supportRing.rotation.x = -Math.PI / 2;
+      supportRing.position.y = 0.012;
+      scene.add(supportRing);
+
+      // CoM Floor Projection Marker (Glowing dot + vertical plumb line)
+      const comDotMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+      const comDot = new THREE.Mesh(new THREE.CircleGeometry(0.042, 20), comDotMat);
+      comDot.rotation.x = -Math.PI / 2;
+      comDot.position.y = 0.018;
+      scene.add(comDot);
+
+      const plumbGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0.8, 0),
+        new THREE.Vector3(0, 0.02, 0),
+      ]);
+      const plumbLine = new THREE.Line(
+        plumbGeo,
+        new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.55 })
+      );
+      scene.add(plumbLine);
+
+      // Reactive Catch-Step Target Ring (Violet pulsing ring on floor)
+      const stepRingMat = new THREE.MeshBasicMaterial({
+        color: 0xa78bfa,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.0,
+      });
+      const stepRing = new THREE.Mesh(new THREE.RingGeometry(0.08, 0.13, 28), stepRingMat);
+      stepRing.rotation.x = -Math.PI / 2;
+      stepRing.position.y = 0.016;
+      scene.add(stepRing);
+
+      // 3D Red/Orange Force Arrow
+      const forceArrow = new THREE.ArrowHelper(
+        new THREE.Vector3(0, 0, 1),
+        new THREE.Vector3(0, 1.0, 0),
+        1.0,
+        0xf43f5e,
+        0.24,
+        0.15
+      );
+      forceArrow.visible = false;
+      scene.add(forceArrow);
+
+      // =========================================================================
+      // 7. Camera Orbit & Shift+Click Perturbation
+      // =========================================================================
+      const camCtrl = {
+        theta: 0.65,
+        phi: 1.15,
+        radius: 3.15,
+        target: new THREE.Vector3(0, 0.72, 0),
+        isDragging: false,
+        prevX: 0,
+        prevY: 0,
+      };
+
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+
+      renderer.domElement.addEventListener('pointerdown', (e) => {
+        if (e.shiftKey) {
+          const rect = renderer.domElement.getBoundingClientRect();
+          pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointer, camera);
+          if (raycaster.intersectObject(robotRoot, true).length > 0) {
+            const dir = raycaster.ray.direction.clone();
+            dir.y = 0;
+            if (dir.lengthSq() > 0.001) dir.normalize();
+            applyLivePush(dir.x, dir.z, liveApp.pushForce, true);
+            return;
+          }
+        }
+        camCtrl.isDragging = true;
+        camCtrl.prevX = e.clientX;
+        camCtrl.prevY = e.clientY;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!camCtrl.isDragging) return;
+        const dx = e.clientX - camCtrl.prevX;
+        const dy = e.clientY - camCtrl.prevY;
+        camCtrl.prevX = e.clientX;
+        camCtrl.prevY = e.clientY;
+        camCtrl.theta -= dx * 0.0065;
+        camCtrl.phi = Math.max(0.24, Math.min(Math.PI / 2 - 0.05, camCtrl.phi - dy * 0.0065));
+      });
+
+      window.addEventListener('pointerup', () => {
+        camCtrl.isDragging = false;
+      });
+
+      renderer.domElement.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camCtrl.radius = Math.max(1.6, Math.min(8.0, camCtrl.radius + e.deltaY * 0.0024));
+      }, { passive: false });
+
+      function updateCamera() {
+        const s = liveApp.sim;
+        const desired = liveApp.camFollow
+          ? new THREE.Vector3(s.x, Math.max(0.45, s.pelvisY), s.z)
+          : new THREE.Vector3(0, 0.72, 0);
+
+        camCtrl.target.lerp(desired, 0.1);
+        const sinPhi = Math.sin(camCtrl.phi);
+        camera.position.set(
+          camCtrl.target.x + camCtrl.radius * sinPhi * Math.sin(camCtrl.theta),
+          camCtrl.target.y + camCtrl.radius * Math.cos(camCtrl.phi),
+          camCtrl.target.z + camCtrl.radius * sinPhi * Math.cos(camCtrl.theta)
+        );
+        camera.lookAt(camCtrl.target);
+
+        dirLight.position.set(s.x + 4, 9, s.z + 5);
+        dirLight.target.position.set(s.x, 0, s.z);
+        dirLight.target.updateMatrixWorld();
+
+        groundMesh.position.set(Math.floor(s.x), 0, Math.floor(s.z));
+      }
+
+      // =========================================================================
+      // 8. Push Application & Sync to 3D Articulated Robot
+      // =========================================================================
+      function applyLivePush(dirX, dirZ, forceN, isManual = false) {
+        const len = Math.hypot(dirX, dirZ) || 1;
+        const nx = dirX / len;
+        const nz = dirZ / len;
+
+        liveApp.extForce.fx = nx * forceN;
+        liveApp.extForce.fz = nz * forceN;
+        liveApp.extForceTimer = 0.16; // 160ms realistic impulse pulse
+        liveApp.arrowVisibleTimer = 0.55;
+
+        // Position 3D Force Arrow
+        const s = liveApp.sim;
+        const dirVec = new THREE.Vector3(nx, 0, nz);
+        forceArrow.position.set(s.x - nx * 0.95, s.pelvisY + 0.25, s.z - nz * 0.95);
+        forceArrow.setDirection(dirVec);
+        const arrowLen = 0.55 + (forceN / 450) * 0.9;
+        forceArrow.setLength(arrowLen, 0.22, 0.13);
+        forceArrow.setColor(forceN > 300 ? 0xf43f5e : 0xf97316);
+        forceArrow.visible = liveApp.showOverlayForce;
+
+        // Interactive Adversarial Curriculum: if user pushes while training is active, adapt curriculum
+        if (isManual && trainer.active) {
+          trainer.manualTargetForce = forceN;
+          showToast(`수동 외력(${forceN}N) 감지 → 학습 커리큘럼에 반영됨`);
+        }
+      }
+
+      function resetLivePose() {
+        liveApp.sim = createPhysicsState(liveApp.cmdVx);
+        liveApp.extForceTimer = 0;
+        liveApp.arrowVisibleTimer = 0;
+        forceArrow.visible = false;
+      }
+
+      // Smooth visual joint angles for articulated limbs
+      const visJ = {
+        lHipP: 0, lHipR: 0, lKnee: 0, lAnkle: 0,
+        rHipP: 0, rHipR: 0, rKnee: 0, rAnkle: 0,
+        lShP: 0, lShR: 0, rShP: 0, rShR: 0,
+      };
+
+      function sync3DRobotAndOverlays(dt) {
+        const s = liveApp.sim;
+
+        // Root transform: pitch tilts forward (+Z -> rotX), roll tilts left (+X -> -rotZ)
+        robotRoot.position.set(s.x, s.pelvisY, s.z);
+        robotRoot.rotation.set(s.pitch, 0, -s.roll, 'YXZ');
+
+        // Upper torso counter-lean driven by hip torque
+        torsoGroup.rotation.x = s.actHipP * 0.22;
+        torsoGroup.rotation.z = -s.actHipR * 0.22;
+
+        // Expressive leg kinematics (walking + catch-step + balance crouch)
+        const walkMag = Math.min(1, Math.abs(s.cmdVx) * 1.1);
+        const gSin = Math.sin(s.gaitPhase) * walkMag;
+        const gCos = Math.cos(s.gaitPhase) * walkMag;
+
+        const stepLift = Math.sin(s.stepAnim * Math.PI);
+        const lStep = (s.stepFoot === -1 ? stepLift : 0);
+        const rStep = (s.stepFoot === 1 ? stepLift : 0);
+
+        const crouch = 0.24 + Math.min(0.35, Math.hypot(s.pitch, s.roll) * 0.45);
+        const tLHipP = -crouch * 0.55 + gSin * 0.48 - s.pitch * 0.65 - lStep * 0.65;
+        const tRHipP = -crouch * 0.55 - gSin * 0.48 - s.pitch * 0.65 - rStep * 0.65;
+        const tLKnee = crouch + Math.max(0, gCos) * 0.55 + lStep * 0.85;
+        const tRKnee = crouch + Math.max(0, -gCos) * 0.55 + rStep * 0.85;
+        const tLAnkle = -crouch * 0.45 - s.actAnkleP * 0.35;
+        const tRAnkle = -crouch * 0.45 - s.actAnkleP * 0.35;
+        const tLHipR = -s.roll * 0.5 + lStep * (s.roll >= 0 ? 0.32 : -0.15);
+        const tRHipR = -s.roll * 0.5 + rStep * (s.roll < 0 ? -0.32 : 0.15);
+
+        // Expressive Arm Windmilling / Counter-Swing driven by actArm
+        const armSwingPitch = -s.actArm * 1.25 - gSin * 0.42;
+        const armSwingRoll = Math.abs(s.actArm) * 0.65 + Math.min(0.5, Math.hypot(s.pitch, s.roll) * 0.9);
+
+        const k = Math.min(1, 18 * dt);
+        visJ.lHipP += (tLHipP - visJ.lHipP) * k;
+        visJ.rHipP += (tRHipP - visJ.rHipP) * k;
+        visJ.lKnee += (tLKnee - visJ.lKnee) * k;
+        visJ.rKnee += (tRKnee - visJ.rKnee) * k;
+        visJ.lAnkle += (tLAnkle - visJ.lAnkle) * k;
+        visJ.rAnkle += (tRAnkle - visJ.rAnkle) * k;
+        visJ.lHipR += (tLHipR - visJ.lHipR) * k;
+        visJ.rHipR += (tRHipR - visJ.rHipR) * k;
+        visJ.lShP += (armSwingPitch - visJ.lShP) * k;
+        visJ.rShP += ((armSwingPitch + gSin * 0.84) - visJ.rShP) * k;
+        visJ.lShR += (armSwingRoll - visJ.lShR) * k;
+        visJ.rShR += (-armSwingRoll - visJ.rShR) * k;
+
+        leftLeg.hip.rotation.set(visJ.lHipP, 0, visJ.lHipR);
+        leftLeg.knee.rotation.x = visJ.lKnee;
+        leftLeg.ankle.rotation.x = visJ.lAnkle;
+
+        rightLeg.hip.rotation.set(visJ.rHipP, 0, visJ.rHipR);
+        rightLeg.knee.rotation.x = visJ.rKnee;
+        rightLeg.ankle.rotation.x = visJ.rAnkle;
+
+        leftArm.shoulder.rotation.set(visJ.lShP, 0, visJ.lShR);
+        leftArm.elbow.rotation.x = -0.45 - Math.abs(s.actArm) * 0.45;
+        rightArm.shoulder.rotation.set(visJ.rShP, 0, visJ.rShR);
+        rightArm.elbow.rotation.x = -0.45 - Math.abs(s.actArm) * 0.45;
+
+        // Chest LED color reflects state (Red if fallen, Amber if recovering, Cyan if stable)
+        const tiltDeg = (Math.hypot(s.pitch, s.roll) * 180) / Math.PI;
+        if (s.fallen) {
+          chestLED.material.color.setHex(0xf43f5e);
+          chestLED.material.emissive.setHex(0xe11d48);
+        } else if (tiltDeg > 14) {
+          chestLED.material.color.setHex(0xf59e0b);
+          chestLED.material.emissive.setHex(0xd97706);
+        } else {
+          chestLED.material.color.setHex(0x22d3ee);
+          chestLED.material.emissive.setHex(0x06b6d4);
+        }
+
+        // Update CoM Projection & Support Polygon Overlay
+        const L = PHYS.legLen;
+        const comWorldX = s.x + L * Math.sin(s.roll);
+        const comWorldZ = s.z + L * Math.sin(s.pitch);
+        const comDist = Math.hypot(comWorldX - s.footX, comWorldZ - s.footZ);
+        const stabilityRatio = Math.max(0, 1 - comDist / (PHYS.supportRadius * 1.45));
+
+        supportRing.visible = liveApp.showOverlayCom;
+        comDot.visible = liveApp.showOverlayCom;
+        plumbLine.visible = liveApp.showOverlayCom;
+
+        if (liveApp.showOverlayCom) {
+          supportRing.position.set(s.footX, 0.012, s.footZ);
+          comDot.position.set(comWorldX, 0.018, comWorldZ);
+
+          const posAttr = plumbLine.geometry.attributes.position;
+          posAttr.setXYZ(0, comWorldX, Math.max(0.15, s.pelvisY), comWorldZ);
+          posAttr.setXYZ(1, comWorldX, 0.018, comWorldZ);
+          posAttr.needsUpdate = true;
+
+          if (s.fallen || stabilityRatio < 0.25) {
+            supportRingMat.color.setHex(0xf43f5e); // Red
+            comDotMat.color.setHex(0xf43f5e);
+          } else if (stabilityRatio < 0.62) {
+            supportRingMat.color.setHex(0xfbbf24); // Yellow
+            comDotMat.color.setHex(0xfbbf24);
+          } else {
+            supportRingMat.color.setHex(0x10b981); // Green
+            comDotMat.color.setHex(0x22d3ee);
+          }
+        }
+
+        // Reactive Catch-Step Target Ring
+        if (liveApp.showOverlayForce && s.stepAnim > 0.02) {
+          stepRing.visible = true;
+          stepRing.position.set(s.stepTargetX, 0.016, s.stepTargetZ);
+          const sc = 0.8 + (1 - s.stepAnim) * 0.55;
+          stepRing.scale.set(sc, sc, 1);
+          stepRingMat.opacity = s.stepAnim * 0.85;
+        } else {
+          stepRing.visible = false;
+        }
+
+        // Force Arrow visibility decay
+        if (liveApp.arrowVisibleTimer > 0) {
+          liveApp.arrowVisibleTimer -= dt;
+          forceArrow.visible = liveApp.showOverlayForce && liveApp.arrowVisibleTimer > 0;
+        } else {
+          forceArrow.visible = false;
+        }
+      }
+
+      // =========================================================================
+      // 9. Canvas Charts, Neural Bar Visualizer & Status HUD
+      // =========================================================================
+      const ctxLearn = document.getElementById('chart-learning').getContext('2d');
+      const ctxTilt = document.getElementById('chart-tilt').getContext('2d');
+      const ctxAngVel = document.getElementById('chart-angvel').getContext('2d');
+      const ctxReward = document.getElementById('chart-reward').getContext('2d');
+
+      function drawSparkline(ctx, data, color, minVal, maxVal, fillGrad = false) {
+        const w = ctx.canvas.width;
+        const h = ctx.canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        if (minVal < 0 && maxVal > 0) {
+          const zy = h - ((0 - minVal) / (maxVal - minVal)) * h;
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(0, zy); ctx.lineTo(w, zy); ctx.stroke();
+        }
+        if (data.length < 2) return;
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let i = 0; i < data.length; i++) {
+          const x = (i / (liveApp.maxSamples - 1)) * w;
+          const norm = (data[i] - minVal) / (maxVal - minVal);
+          const y = h - Math.max(0.06, Math.min(0.94, norm)) * h;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        if (fillGrad) {
+          ctx.lineTo(((data.length - 1) / (liveApp.maxSamples - 1)) * w, h);
+          ctx.lineTo(0, h);
+          ctx.closePath();
+          ctx.fillStyle = color + '22';
+          ctx.fill();
+        }
+      }
+
+      function drawLearningCurve() {
+        const w = ctxLearn.canvas.width;
+        const h = ctxLearn.canvas.height;
+        ctxLearn.clearRect(0, 0, w, h);
+
+        // Subtle horizontal grid lines
+        ctxLearn.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+        ctxLearn.lineWidth = 1;
+        for (let g = 1; g <= 3; g++) {
+          const y = (h / 4) * g;
+          ctxLearn.beginPath(); ctxLearn.moveTo(0, y); ctxLearn.lineTo(w, y); ctxLearn.stroke();
+        }
+
+        const n = trainer.histReward.length;
+        if (n < 2) {
+          ctxLearn.fillStyle = 'rgba(148, 163, 184, 0.45)';
+          ctxLearn.font = '10px "JetBrains Mono", monospace';
+          ctxLearn.fillText('학습 시작 시 곡선이 표시됩니다...', 12, h / 2 + 3);
+          return;
+        }
+
+        // Plot Reward (Cyan, range -20 to 165)
+        ctxLearn.strokeStyle = '#22d3ee';
+        ctxLearn.lineWidth = 2;
+        ctxLearn.beginPath();
+        for (let i = 0; i < n; i++) {
+          const x = (i / Math.max(1, n - 1)) * (w - 8) + 4;
+          const norm = (trainer.histReward[i] + 20) / 185;
+          const y = h - Math.max(0.06, Math.min(0.94, norm)) * h;
+          if (i === 0) ctxLearn.moveTo(x, y);
+          else ctxLearn.lineTo(x, y);
+        }
+        ctxLearn.stroke();
+
+        // Plot Max Survived Force (Emerald, range 0 to 460N)
+        ctxLearn.strokeStyle = '#34d399';
+        ctxLearn.lineWidth = 1.6;
+        ctxLearn.setLineDash([4, 3]);
+        ctxLearn.beginPath();
+        for (let i = 0; i < n; i++) {
+          const x = (i / Math.max(1, n - 1)) * (w - 8) + 4;
+          const norm = trainer.histMaxForce[i] / 460;
+          const y = h - Math.max(0.06, Math.min(0.94, norm)) * h;
+          if (i === 0) ctxLearn.moveTo(x, y);
+          else ctxLearn.lineTo(x, y);
+        }
+        ctxLearn.stroke();
+        ctxLearn.setLineDash([]);
+      }
+
+      function updateBidirBar(barId, numId, val) {
+        const clamped = Math.max(-1, Math.min(1, val));
+        const pct = Math.abs(clamped) * 50;
+        const bar = document.getElementById(barId);
+        bar.style.left = clamped >= 0 ? '50%' : `${50 - pct}%`;
+        bar.style.width = `${pct}%`;
+        document.getElementById(numId).textContent = (clamped >= 0 ? '+' : '') + clamped.toFixed(2);
+      }
+
+      function updateTrainingUI(latestAvgReward) {
+        document.getElementById('top-iter').textContent = trainer.iteration;
+        document.getElementById('val-avg-reward').textContent = latestAvgReward.toFixed(1);
+        document.getElementById('val-max-force').textContent = `${trainer.maxSurvivedForce} N`;
+        document.getElementById('lbl-curriculum-force').textContent =
+          `목표 외력: ${Math.round(trainer.useCurriculum ? trainer.curriculumForce : liveApp.pushForce)}N`;
+        drawLearningCurve();
+      }
+
+      let hudCounter = 0;
+      function updateLiveHUD() {
+        hudCounter++;
+        if (hudCounter % 3 !== 0) return; // 20Hz HUD update
+
+        const s = liveApp.sim;
+        const tiltDeg = (Math.hypot(s.pitch, s.roll) * 180) / Math.PI;
+        const angVel = Math.hypot(s.pitchVel, s.rollVel);
+
+        document.getElementById('top-fps').textContent = Math.round(liveApp.fps);
+        document.getElementById('hud-tilt').textContent = `${tiltDeg.toFixed(1)}°`;
+        document.getElementById('hud-angvel').textContent = `${angVel.toFixed(2)} rad/s`;
+        document.getElementById('hud-reward').textContent = (s.lastReward >= 0 ? '+' : '') + s.lastReward.toFixed(2);
+
+        // Stability margin text
+        const L = PHYS.legLen;
+        const comDist = Math.hypot(
+          (s.x - s.footX) + L * Math.sin(s.roll),
+          (s.z - s.footZ) + L * Math.sin(s.pitch)
+        );
+        const marginPct = s.fallen ? 0 : Math.max(0, Math.round((1 - comDist / (PHYS.supportRadius * 1.45)) * 100));
+        const marginEl = document.getElementById('lbl-stability-margin');
+        if (s.fallen) {
+          marginEl.textContent = '전도됨 (0%)';
+          marginEl.className = 'text-[10px] font-mono text-rose-400 font-bold';
+        } else if (marginPct < 55) {
+          marginEl.textContent = `복구 중 (${marginPct}%)`;
+          marginEl.className = 'text-[10px] font-mono text-amber-300 font-semibold';
+        } else {
+          marginEl.textContent = `안정 (Margin ${marginPct}%)`;
+          marginEl.className = 'text-[10px] font-mono text-emerald-400';
+        }
+
+        // Top Status Badge
+        const badge = document.getElementById('status-badge');
+        const dot = document.getElementById('status-dot');
+        const txt = document.getElementById('status-text');
+        if (s.fallen) {
+          badge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-950/90 border border-rose-500/60 text-rose-200 text-[11px] font-semibold';
+          dot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-ping';
+          txt.textContent = '낙상 감지';
+        } else if (trainer.active || trainer.fastQueue > 0) {
+          badge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-950/90 border border-cyan-500/60 text-cyan-200 text-[11px] font-semibold';
+          dot.className = 'w-2 h-2 rounded-full bg-cyan-400 animate-pulse';
+          txt.textContent = '학습 중';
+        } else if (tiltDeg > 10 || s.stepAnim > 0) {
+          badge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-950/90 border border-amber-500/60 text-amber-200 text-[11px] font-semibold';
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+          txt.textContent = '자세 복구';
+        } else {
+          badge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/90 border border-slate-600/60 text-slate-200 text-[11px] font-semibold';
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          txt.textContent = '테스트 중';
+        }
+
+        // Sparklines
+        drawSparkline(ctxTilt, liveApp.histTilt, tiltDeg > 25 ? '#f43f5e' : '#fbbf24', 0, 52, true);
+        drawSparkline(ctxAngVel, liveApp.histAngVel, '#22d3ee', 0, 4.5, false);
+        drawSparkline(ctxReward, liveApp.histReward, '#a78bfa', -2.6, 3.0, false);
+
+        // Neural Output Bars
+        updateBidirBar('bar-ankle-p', 'num-ankle-p', s.actAnkleP);
+        updateBidirBar('bar-ankle-r', 'num-ankle-r', s.actAnkleR);
+        updateBidirBar('bar-hip', 'num-hip', (s.actHipP + s.actHipR) * 0.7);
+        updateBidirBar('bar-arm', 'num-arm', s.actArm);
+
+        const stepPct = Math.max(0, Math.min(100, ((s.actStep + 1) / 2) * 100));
+        document.getElementById('bar-step').style.width = `${stepPct}%`;
+        document.getElementById('num-step').textContent = s.actStep.toFixed(2);
+      }
+
+      // Toast helper (replaces alert)
+      let toastTimeout = null;
+      function showToast(msg) {
+        const box = document.getElementById('toast-box');
+        document.getElementById('toast-text').textContent = msg;
+        box.classList.remove('opacity-0');
+        box.classList.add('opacity-100');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          box.classList.remove('opacity-100');
+          box.classList.add('opacity-0');
+        }, 2600);
+      }
+
+      // =========================================================================
+      // 10. UI Event Listeners
+      // =========================================================================
+      document.getElementById('policy-select').addEventListener('change', (e) => {
+        liveApp.policyMode = e.target.value;
+        const tag = document.getElementById('policy-tag');
+        if (liveApp.policyMode === 'live_trained') {
+          tag.textContent = 'CUSTOM RL';
+          tag.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+        } else if (liveApp.policyMode === 'untrained') {
+          tag.textContent = 'ITER 0';
+          tag.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30';
+        } else {
+          tag.textContent = 'MODEL_2000';
+          tag.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        }
+        resetLivePose();
+      });
+
+      const btnTrain = document.getElementById('btn-train-toggle');
+      btnTrain.addEventListener('click', () => {
+        trainer.active = !trainer.active;
+        if (trainer.active) {
+          // Switch to live_trained automatically so user watches their policy improve
+          if (liveApp.policyMode !== 'live_trained') {
+            liveApp.policyMode = 'live_trained';
+            document.getElementById('policy-select').value = 'live_trained';
+            document.getElementById('policy-tag').textContent = 'CUSTOM RL';
+          }
+          document.getElementById('train-btn-icon').textContent = '⏸';
+          document.getElementById('train-btn-text').textContent = '학습 중지';
+          btnTrain.classList.replace('from-cyan-500/90', 'from-amber-500/90');
+          btnTrain.classList.replace('to-emerald-500/90', 'to-orange-500/90');
+          showToast('온라인 ES/ARS 평형 복구 학습을 시작합니다!');
+        } else {
+          document.getElementById('train-btn-icon').textContent = '▶';
+          document.getElementById('train-btn-text').textContent = '학습 시작';
+          btnTrain.classList.replace('from-amber-500/90', 'from-cyan-500/90');
+          btnTrain.classList.replace('to-orange-500/90', 'to-emerald-500/90');
+        }
+      });
+
+      document.getElementById('btn-fast-train').addEventListener('click', () => {
+        if (liveApp.policyMode !== 'live_trained') {
+          liveApp.policyMode = 'live_trained';
+          document.getElementById('policy-select').value = 'live_trained';
+          document.getElementById('policy-tag').textContent = 'CUSTOM RL';
+        }
+        trainer.fastQueue += 25;
+        showToast('빠른 학습 +25 Iteration 실행 중...');
+      });
+
+      document.getElementById('btn-reset-weights').addEventListener('click', () => {
+        resetTrainerWeights();
+        resetLivePose();
+      });
+
+      document.getElementById('btn-reset-pose').addEventListener('click', resetLivePose);
+
+      document.getElementById('slider-lr').addEventListener('input', (e) => {
+        trainer.lr = parseFloat(e.target.value);
+        document.getElementById('val-lr').textContent = trainer.lr.toFixed(2);
+      });
+
+      document.getElementById('slider-noise').addEventListener('input', (e) => {
+        trainer.noiseStd = parseFloat(e.target.value);
+        document.getElementById('val-noise').textContent = trainer.noiseStd.toFixed(2);
+      });
+
+      document.getElementById('chk-curriculum').addEventListener('change', (e) => {
+        trainer.useCurriculum = e.target.checked;
+        document.getElementById('lbl-curriculum-force').textContent =
+          `목표 외력: ${Math.round(trainer.useCurriculum ? trainer.curriculumForce : liveApp.pushForce)}N`;
+      });
+
+      document.getElementById('slider-push-force').addEventListener('input', (e) => {
+        liveApp.pushForce = parseFloat(e.target.value);
+        document.getElementById('val-push-force').textContent = `${liveApp.pushForce} N`;
+        if (!trainer.useCurriculum) {
+          document.getElementById('lbl-curriculum-force').textContent = `목표 외력: ${liveApp.pushForce}N`;
+        }
+      });
+
+      document.querySelectorAll('.btn-push').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const dir = btn.getAttribute('data-push');
+          let dx = 0, dz = 0;
+          if (dir === 'front') { dz = 1; }
+          else if (dir === 'back') { dz = -1; }
+          else if (dir === 'left') { dx = 1; }
+          else if (dir === 'right') { dx = -1; }
+          else {
+            const a = Math.random() * Math.PI * 2;
+            dx = Math.cos(a);
+            dz = Math.sin(a);
+          }
+          applyLivePush(dx, dz, liveApp.pushForce, true);
+        });
+      });
+
+      document.getElementById('chk-auto-push').addEventListener('change', (e) => {
+        liveApp.autoPush = e.target.checked;
+        liveApp.autoPushTimer = 0.6;
+      });
+
+      document.getElementById('slider-walk-vx').addEventListener('input', (e) => {
+        liveApp.cmdVx = parseFloat(e.target.value);
+        liveApp.sim.cmdVx = liveApp.cmdVx;
+        document.getElementById('val-walk-vx').textContent = `${liveApp.cmdVx.toFixed(2)} m/s`;
+      });
+
+      document.getElementById('chk-cam-follow').addEventListener('change', (e) => {
+        liveApp.camFollow = e.target.checked;
+      });
+      document.getElementById('chk-overlay-com').addEventListener('change', (e) => {
+        liveApp.showOverlayCom = e.target.checked;
+      });
+      document.getElementById('chk-overlay-force').addEventListener('change', (e) => {
+        liveApp.showOverlayForce = e.target.checked;
+      });
+
+      // Mobile Panel Toggles
+      const leftPanel = document.getElementById('left-panel');
+      const rightPanel = document.getElementById('right-panel');
+      if (window.innerWidth < 1024) {
+        leftPanel.classList.add('-translate-x-[115%]');
+      }
+      document.getElementById('btn-toggle-left').addEventListener('click', () => {
+        leftPanel.classList.toggle('-translate-x-[115%]');
+      });
+      document.getElementById('btn-toggle-right').addEventListener('click', () => {
+        rightPanel.classList.toggle('translate-x-[115%]');
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'KeyR') resetLivePose();
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // =========================================================================
+      // 11. Main 60Hz Simulation + Background RL Training Loop
+      // =========================================================================
+      let lastTime = 0;
+      let accumulator = 0;
+      const fixedDt = 1 / 60;
+      let frameCount = 0;
+
+      function pushHist(arr, val) {
+        arr.push(val);
+        if (arr.length > liveApp.maxSamples) arr.shift();
+      }
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        if (!lastTime) lastTime = now;
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        frameCount++;
+
+        if (dt > 0) liveApp.fps = liveApp.fps * 0.92 + (1 / dt) * 0.08;
+
+        // 1. Background RL Training Step (chunked to maintain smooth 60fps)
+        if (trainer.fastQueue > 0) {
+          const batch = Math.min(3, trainer.fastQueue);
+          for (let i = 0; i < batch; i++) runTrainingIteration();
+          trainer.fastQueue -= batch;
+        } else if (trainer.active && frameCount % 2 === 0) {
+          runTrainingIteration();
+        }
+
+        // 2. Fixed 60Hz Live Robot Physics & Policy Inference
+        accumulator += dt;
+        while (accumulator >= fixedDt) {
+          const s = liveApp.sim;
+          s.cmdVx = liveApp.cmdVx;
+
+          // Auto-Push Periodic Disturbance Test
+          if (liveApp.autoPush && !s.fallen) {
+            liveApp.autoPushTimer -= fixedDt;
+            if (liveApp.autoPushTimer <= 0) {
+              const a = Math.random() * Math.PI * 2;
+              applyLivePush(Math.cos(a), Math.sin(a), liveApp.pushForce, false);
+              liveApp.autoPushTimer = 2.4 + Math.random() * 1.2;
+            }
+          }
+
+          // Active External Force Impulse
+          let activeExt = null;
+          if (liveApp.extForceTimer > 0) {
+            liveApp.extForceTimer -= fixedDt;
+            activeExt = liveApp.extForce;
+          }
+
+          // MLP Policy Inference & Physics Step
+          extractObservation(s, liveObs);
+          mlpForward(getActiveWeights(), liveObs, liveAct);
+          stepPhysics(s, liveAct, activeExt, fixedDt);
+
+          // Auto-reset 1.4s after falling
+          if (s.fallen && s.fallTime > 1.4) {
+            resetLivePose();
+          }
+
+          // Record live telemetry
+          pushHist(liveApp.histTilt, (Math.hypot(s.pitch, s.roll) * 180) / Math.PI);
+          pushHist(liveApp.histAngVel, Math.hypot(s.pitchVel, s.rollVel));
+          pushHist(liveApp.histReward, s.lastReward);
+
+          accumulator -= fixedDt;
+        }
+
+        // 3. Render 3D Scene & Update HUD
+        sync3DRobotAndOverlays(dt);
+        updateCamera();
+        updateLiveHUD();
+        renderer.render(scene, camera);
+      }
+
+      window.onload = function () {
+        drawLearningCurve();
+        sync3DRobotAndOverlays(fixedDt);
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>

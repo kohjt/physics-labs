@@ -1,0 +1,2716 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiniSwan Studio v4.4 — Gemini 텍스트/영상 인식 · 직교좌표(XYZ) 엔코더 비교 · Space 그리퍼</title>
+  <script src="vendor/three.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131926;
+      --panel-2: #1a2234;
+      --border: #263147;
+      --text: #e6edf7;
+      --muted: #8b9bb8;
+      --accent: #3b82f6;
+      --accent-2: #10b981;
+      --cyan: #06b6d4;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a855f7;
+      --pink: #ec4899;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+    header {
+      height: 52px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 14.5px; }
+    .brand .logo {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: linear-gradient(135deg, #3b82f6, #06b6d4, #ec4899);
+      display: grid; place-items: center; font-size: 14px;
+    }
+    .brand small { color: var(--muted); font-weight: 500; font-size: 11.5px; }
+    .header-right { display: flex; align-items: center; gap: 7px; }
+
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      background: #1e293b; border: 1px solid var(--border); color: var(--muted);
+    }
+    .status-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
+    .status-badge.connected { background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.5); color: #34d399; }
+    .status-badge.connected .dot { background: #10b981; box-shadow: 0 0 8px #10b981; }
+    .status-badge.mock { background: rgba(168,85,247,0.16); border-color: rgba(168,85,247,0.5); color: #c084fc; }
+    .status-badge.mock .dot { background: #a855f7; box-shadow: 0 0 8px #a855f7; }
+
+    .btn {
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      padding: 6px 10px; border-radius: 7px; font-size: 11.8px; font-weight: 600;
+      cursor: pointer; transition: all 0.14s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .btn:hover { background: #243047; border-color: #3b4b6b; }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary { background: var(--accent); border-color: #2563eb; color: #fff; }
+    .btn.success { background: #059669; border-color: #047857; color: #fff; }
+    .btn.cyan { background: #0891b2; border-color: #0e7490; color: #fff; }
+    .btn.warn { background: #d97706; border-color: #b45309; color: #fff; }
+    .btn.danger { background: var(--danger); border-color: #dc2626; color: #fff; }
+    .btn.purple { background: #7c3aed; border-color: #6d28d9; color: #fff; }
+    .btn.pink { background: #db2777; border-color: #be185d; color: #fff; }
+    .btn.sm { padding: 4px 8px; font-size: 11px; }
+    .btn.full { width: 100%; }
+
+    .estop-btn {
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      border: 1px solid #f87171; color: #fff; font-weight: 800;
+      padding: 5px 12px; border-radius: 7px; cursor: pointer;
+      box-shadow: 0 0 12px rgba(239,68,68,0.35); font-size: 12px;
+    }
+
+    .workspace { flex: 1; display: flex; min-height: 0; position: relative; }
+    #viewport {
+      flex: 1; position: relative; overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #182235 0%, #0b0f17 80%);
+    }
+    #viewport.ctrl-active { cursor: crosshair; box-shadow: inset 0 0 0 2px rgba(6,182,212,0.8); }
+    #viewport.safety-flash { box-shadow: inset 0 0 0 3px rgba(239,68,68,0.85); }
+    #viewport canvas { display: block; width: 100%; height: 100%; }
+
+    /* HUD Overlays */
+    .hud-top-left {
+      position: absolute; top: 12px; left: 12px;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .hud-card {
+      background: rgba(15,21,34,0.88); backdrop-filter: blur(8px);
+      border: 1px solid rgba(59,130,246,0.28); border-radius: 10px;
+      padding: 9px 12px; font-size: 11.2px; pointer-events: auto; min-width: 275px;
+    }
+    .hud-card.feedback { border-color: rgba(6,182,212,0.5); }
+    .hud-title {
+      font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.4px;
+      color: var(--muted); margin-bottom: 5px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .cmp-table { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .cmp-table th { color: var(--muted); font-weight: 600; text-align: right; padding: 2px 4px; border-bottom: 1px solid #1e293b; }
+    .cmp-table th:first-child { text-align: left; }
+    .cmp-table td { text-align: right; padding: 2px 4px; color: #e2e8f0; }
+    .cmp-table td:first-child { text-align: left; color: #94a3b8; font-weight: 700; }
+    .cmp-table td.enc { color: #22d3ee; }
+    .cmp-table td.err-ok { color: #34d399; }
+    .cmp-table td.err-warn { color: #fbbf24; }
+    .cmp-table td.err-bad { color: #f87171; }
+
+    .hud-top-center {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 6px; pointer-events: none; z-index: 10; flex-wrap: wrap; justify-content: center;
+    }
+    .live-pill {
+      padding: 5px 11px; border-radius: 999px; font-size: 11.2px; font-weight: 700;
+      background: rgba(15,21,34,0.92); border: 1px solid var(--border); color: var(--muted);
+      transition: all 0.15s; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .live-pill.ctrl-on { background: rgba(6,182,212,0.22); border-color: #22d3ee; color: #67e8f9; }
+    .live-pill.grip-open { background: rgba(16,185,129,0.2); border-color: #34d399; color: #6ee7b7; }
+    .live-pill.grip-close { background: rgba(245,158,11,0.2); border-color: #fbbf24; color: #fde68a; }
+    .live-pill.safety-ok { background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.45); color: #34d399; }
+    .live-pill.safety-warn { background: rgba(239,68,68,0.26); border-color: #ef4444; color: #fca5a5; }
+
+    .toast {
+      position: absolute; top: 54px; left: 50%; transform: translateX(-50%) translateY(-8px);
+      background: rgba(15,23,42,0.96); border: 1px solid #38bdf8; color: #e0f2fe;
+      padding: 7px 15px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 30;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .axis-legend {
+      position: absolute; bottom: 12px; left: 12px;
+      background: rgba(15,21,34,0.88); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 11px; font-size: 11px; color: #cbd5e1;
+      display: flex; flex-direction: column; gap: 3px; pointer-events: none;
+    }
+    .axis-legend b { font-size: 11.2px; }
+    .hint-pill {
+      position: absolute; bottom: 12px; right: 12px;
+      background: rgba(15,21,34,0.88); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 12px; font-size: 11px; color: #cbd5e1; pointer-events: none;
+    }
+    .hint-pill kbd {
+      background: #1e293b; border: 1px solid #475569; border-radius: 4px;
+      padding: 1px 4px; font-size: 10px; color: #38bdf8; font-family: monospace;
+    }
+
+    /* Right Sidebar */
+    aside {
+      width: 430px; background: var(--panel); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; min-height: 0;
+    }
+    .tabs {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: #0e1420; border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 10px 2px; background: transparent; border: none;
+      border-bottom: 2px solid transparent; color: var(--muted);
+      font-size: 11.2px; font-weight: 700; cursor: pointer; transition: 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: #60a5fa; border-bottom-color: #3b82f6; background: rgba(59,130,246,0.09); }
+    .tab-body {
+      flex: 1; overflow-y: auto; padding: 12px;
+      display: none; flex-direction: column; gap: 11px;
+    }
+    .tab-body.active { display: flex; }
+
+    .section {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .section-hdr {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 700; color: #cbd5e1;
+    }
+    .slider-row { display: flex; flex-direction: column; gap: 3px; }
+    .slider-top { display: flex; justify-content: space-between; font-size: 11.4px; color: var(--muted); }
+    .slider-top b { color: var(--text); font-variant-numeric: tabular-nums; }
+    .slider-top .fb-val { color: #22d3ee; font-size: 10.5px; margin-left: 5px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .row { display: flex; gap: 6px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      background: #0e1420; border: 1px solid var(--border); color: var(--text);
+      padding: 6px 8px; border-radius: 7px; font-size: 11.8px; width: 100%;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 52px; }
+
+    .toggle-row { display: flex; justify-content: space-between; align-items: center; font-size: 11.8px; }
+    .switch { position: relative; width: 38px; height: 20px; display: inline-block; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider-sw {
+      position: absolute; inset: 0; background: #334155; border-radius: 999px;
+      transition: 0.2s; cursor: pointer;
+    }
+    .slider-sw:before {
+      content: ""; position: absolute; width: 14px; height: 14px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    .switch input:checked + .slider-sw { background: var(--accent-2); }
+    .switch input:checked + .slider-sw:before { transform: translateX(18px); }
+
+    .log-box {
+      background: #090d16; border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px; height: 115px; overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.6px; line-height: 1.45; color: #94a3b8;
+    }
+    .log-tx { color: #60a5fa; }
+    .log-rx { color: #34d399; }
+    .log-err { color: #f87171; }
+    .log-sys { color: #fbbf24; }
+    .log-ai { color: #f472b6; }
+
+    .list-box { max-height: 108px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      background: #0e1420; border: 1px solid var(--border);
+      padding: 5px 8px; border-radius: 6px; font-size: 11px;
+    }
+    .pill { font-size: 10.2px; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
+    .pill.ok { background: rgba(16,185,129,0.2); color: #34d399; }
+    .pill.bad { background: rgba(239,68,68,0.2); color: #f87171; }
+    .pill.info { background: rgba(59,130,246,0.2); color: #60a5fa; }
+    .pill.cyan { background: rgba(6,182,212,0.2); color: #22d3ee; }
+    .pill.pink { background: rgba(236,72,153,0.2); color: #f472b6; }
+
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      background: #111827; border: 1px solid #334155; color: #cbd5e1;
+      padding: 3px 8px; border-radius: 999px; font-size: 10.8px; cursor: pointer;
+    }
+    .chip:hover { border-color: #60a5fa; color: #93c5fd; }
+
+    .battery-bar { display: inline-flex; gap: 3px; align-items: center; }
+    .bat-cell { width: 9px; height: 11px; border-radius: 2px; background: #334155; }
+    .bat-cell.on { background: #10b981; }
+    .bat-cell.warn { background: #f59e0b; }
+    .bat-cell.low { background: #ef4444; }
+
+    /* PC Webcam Vision Canvas */
+    #visionWrap {
+      position: relative; border-radius: 8px; overflow: hidden;
+      border: 1px solid #334155; background: #050810; display: none;
+    }
+    #visionCanvas { width: 100%; height: 165px; display: block; object-fit: cover; cursor: crosshair; }
+    #audioCanvas { width: 100%; height: 70px; border-radius: 7px; background: #090d16; border: 1px solid var(--border); display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">🦾</div>
+      <span>MiniSwan Studio v4.4</span>
+      <small>Gemini 텍스트·영상 인식 · 직교좌표(원점=1축, +Y=Home) · 엔코더 비교</small>
+    </div>
+    <div class="header-right">
+      <div id="hwBadge" class="status-badge">
+        <span class="dot"></span>
+        <span id="hwBadgeText">연결 안 됨</span>
+      </div>
+      <button class="btn sm cyan" onclick="toggleGripper()" title="단축키: Space">🤏 그리퍼 (Space)</button>
+      <button class="btn sm" onclick="sendQuickCmd('beep')">🔊 Beep</button>
+      <button class="btn sm" onclick="goHome()">🏠 Home</button>
+      <button class="estop-btn" onclick="triggerEStop()">⛔ E-STOP</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <div id="viewport">
+      <!-- Top-center live pills -->
+      <div class="hud-top-center">
+        <div id="ctrlPill" class="live-pill">🖱️ Ctrl+커서: 대기</div>
+        <div id="gripPill" class="live-pill grip-close">🤏 그리퍼: 닫힘 (Space)</div>
+        <div id="safetyPill" class="live-pill safety-ok">🛡️ 가동범위 안전</div>
+      </div>
+      <div id="toast" class="toast"></div>
+
+      <!-- Top-left: Rectangular Coord & Encoder Comparison HUD -->
+      <div class="hud-top-left">
+        <div class="hud-card feedback">
+          <div class="hud-title">
+            <span>📐 직교좌표(XYZ) &amp; 엔코더 실시간 비교</span>
+            <div class="battery-bar" id="batBar">
+              <div class="bat-cell"></div><div class="bat-cell"></div><div class="bat-cell"></div>
+            </div>
+          </div>
+          <table class="cmp-table">
+            <thead>
+              <tr><th>항목</th><th>목표(Cmd)</th><th>실제(Enc)</th><th>오차(Δ)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>X (mm)</td><td id="cmpTX">0.0</td><td class="enc" id="cmpEX">-</td><td id="cmpDX">-</td></tr>
+              <tr><td>Y Home</td><td id="cmpTY">0.0</td><td class="enc" id="cmpEY">-</td><td id="cmpDY">-</td></tr>
+              <tr><td>Z (mm)</td><td id="cmpTZ">0.0</td><td class="enc" id="cmpEZ">-</td><td id="cmpDZ">-</td></tr>
+              <tr><td>‖ΔP‖</td><td colspan="2" style="color:var(--muted);">3D 위치 편차</td><td id="cmpDNorm">- mm</td></tr>
+              <tr><td>J1 / J2</td><td id="cmpTJ12">0 / -25°</td><td class="enc" id="cmpEJ12">-</td><td id="cmpDJ12">-</td></tr>
+              <tr><td>J3 / J4</td><td id="cmpTJ34">-70 / 5°</td><td class="enc" id="cmpEJ34">-</td><td id="cmpDJ34">-</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:5px; font-size:10.5px; color:var(--muted); display:flex; justify-content:space-between;">
+            <span>HW bot.xyz(): <b style="color:#67e8f9;" id="hudHwXYZ">대기 중</b></span>
+            <span>활성: <b style="color:#f472b6;" id="hudAction">수동</b></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rectangular Axis Legend -->
+      <div class="axis-legend">
+        <b>직교좌표계 (Rectangular · 원점 = 1번 축)</b>
+        <span><span style="color:#ef4444;">■ +X</span> 오른쪽 &nbsp;|&nbsp; <span style="color:#10b981;">■ +Y</span> 로봇 Home 전방 &nbsp;|&nbsp; <span style="color:#3b82f6;">■ +Z</span> 위쪽</span>
+        <span style="color:var(--muted);">오른손 좌표계 (X × Y = Z) · 단위: mm</span>
+      </div>
+
+      <div class="hint-pill">
+        <kbd>Ctrl</kbd>+커서: 직교좌표 이동 · <kbd>Ctrl</kbd>+휠: Y깊이 · <kbd>Space</kbd>: 그리퍼 열기/닫기 · <kbd>Shift</kbd>+클릭: 외력
+      </div>
+    </div>
+
+    <aside>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="pose">1.좌표·자세</button>
+        <button class="tab-btn" data-tab="ai">2.Gemini·영상</button>
+        <button class="tab-btn" data-tab="dance">3.율동·음악</button>
+        <button class="tab-btn" data-tab="rl">4.RL·닮은</button>
+        <button class="tab-btn" data-tab="hw">5.연결·보정</button>
+      </div>
+
+      <!-- TAB 1: RECTANGULAR COORD, ENCODER VERIFY & POSE LEARNING -->
+      <div class="tab-body active" id="tab-pose">
+        <div class="section">
+          <div class="section-hdr">
+            <span>📐 직교좌표 제어 (원점=1축, +Y=Home)</span>
+            <span id="ikStatus" class="pill ok">도달 가능</span>
+          </div>
+          <div class="grid-2">
+            <button id="btnIK" class="btn primary sm" onclick="setControlMode('IK')">직교좌표 (X,Y,Z)</button>
+            <button id="btnFK" class="btn sm" onclick="setControlMode('FK')">관절각도 (J1~J4)</button>
+          </div>
+
+          <!-- Rectangular XYZ Panel (Default Active!) -->
+          <div id="ikPanel" style="display:flex; flex-direction:column; gap:7px;">
+            <div class="grid-3">
+              <div>
+                <div style="font-size:10.5px; color:#f87171; margin-bottom:2px;">X (좌우 mm)</div>
+                <input type="number" id="numIKX" value="0" step="5" onchange="onIKNumberInput()" />
+              </div>
+              <div>
+                <div style="font-size:10.5px; color:#34d399; margin-bottom:2px;">Y (Home전방 mm)</div>
+                <input type="number" id="numIKY" value="175" step="5" onchange="onIKNumberInput()" />
+              </div>
+              <div>
+                <div style="font-size:10.5px; color:#60a5fa; margin-bottom:2px;">Z (높이 mm)</div>
+                <input type="number" id="numIKZ" value="125" step="5" onchange="onIKNumberInput()" />
+              </div>
+            </div>
+            <div class="slider-row">
+              <div class="slider-top"><span style="color:#fca5a5;">X 좌우 (-250 ~ 250 mm)</span><b id="valIKX">0 mm</b></div>
+              <input type="range" id="slIKX" min="-250" max="250" value="0" step="2" oninput="onIKSlider()">
+            </div>
+            <div class="slider-row">
+              <div class="slider-top"><span style="color:#6ee7b7;">Y Home 방향 (-120 ~ 280 mm)</span><b id="valIKY">175 mm</b></div>
+              <input type="range" id="slIKY" min="-120" max="280" value="175" step="2" oninput="onIKSlider()">
+            </div>
+            <div class="slider-row">
+              <div class="slider-top"><span style="color:#93c5fd;">Z 높이 (25 ~ 260 mm)</span><b id="valIKZ">125 mm</b></div>
+              <input type="range" id="slIKZ" min="25" max="260" value="125" step="2" oninput="onIKSlider()">
+            </div>
+            <div class="slider-row">
+              <div class="slider-top"><span>손목 Pitch (-90° ~ 45° · 자동보정 지원)</span><b id="valIKP">-45°</b></div>
+              <input type="range" id="slIKP" min="-90" max="45" value="-45" step="1" oninput="onIKSlider()">
+            </div>
+            <div class="toggle-row">
+              <span>도달 불가 시 손목 Pitch 자동 보정</span>
+              <label class="switch"><input type="checkbox" id="chkAutoPitch" checked><span class="slider-sw"></span></label>
+            </div>
+            <div class="grid-2">
+              <button class="btn cyan sm" onclick="runEncoderVerifyTest()">🔍 직교좌표↔엔코더 자동 검증</button>
+              <button class="btn sm" onclick="adoptFeedbackAsTarget()">📥 실제 엔코더 동기화</button>
+            </div>
+          </div>
+
+          <!-- FK Joint Panel -->
+          <div id="fkPanel" style="display:none; flex-direction:column; gap:7px;">
+            <div class="slider-row">
+              <div class="slider-top"><span>J1 베이스 (-120°~120°)</span><span><b id="valJ1">0°</b><span class="fb-val" id="fbJ1"></span></span></div>
+              <input type="range" id="slJ1" min="-120" max="120" value="0" step="1" oninput="onJointSlider()">
+            </div>
+            <div class="slider-row">
+              <div class="slider-top"><span>J2 어깨 (-90°~30°)</span><span><b id="valJ2">-25°</b><span class="fb-val" id="fbJ2"></span></span></div>
+              <input type="range" id="slJ2" min="-90" max="30" value="-25" step="1" oninput="onJointSlider()">
+            </div>
+            <div class="slider-row">
+              <div class="slider-top"><span>J3 팔꿈치 (-150°~0°)</span><span><b id="valJ3">-70°</b><span class="fb-val" id="fbJ3"></span></span></div>
+              <input type="range" id="slJ3" min="-150" max="0" value="-70" step="1" oninput="onJointSlider()">
+            </div>
+            <div class="slider-row">
+              <div class="slider-top"><span>J4 손목 (-105°~105°)</span><span><b id="valJ4">5°</b><span class="fb-val" id="fbJ4"></span></span></div>
+              <input type="range" id="slJ4" min="-105" max="105" value="5" step="1" oninput="onJointSlider()">
+            </div>
+          </div>
+
+          <div class="grid-5">
+            <button class="btn sm" onclick="applyPreset('home')">Home</button>
+            <button class="btn sm" onclick="applyPreset('ready')">Ready</button>
+            <button class="btn sm" onclick="applyPreset('pick')">Pick</button>
+            <button class="btn sm" onclick="applyPreset('place')">Place</button>
+            <button class="btn sm" onclick="applyPreset('high')">High</button>
+          </div>
+          <div class="grid-2">
+            <button class="btn cyan sm" onclick="toggleGripper()">🤏 그리퍼 열기/닫기 (Space)</button>
+            <select id="ctrlPlane">
+              <option value="CAMERA">Ctrl+커서: 카메라 평면</option>
+              <option value="XZ">Ctrl+커서: 정면 X-Z</option>
+              <option value="XY">Ctrl+커서: 바닥 X-Y</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Pose Learning -->
+        <div class="section">
+          <div class="section-hdr">
+            <span>🎓 자세 학습 (Pose Teaching)</span>
+            <span id="poseCount" class="pill info">4개</span>
+          </div>
+          <div class="row">
+            <input type="text" id="poseNameInput" placeholder="자세 이름 (예: 인사, 물건집기)" />
+            <button class="btn primary sm" style="white-space:nowrap;" onclick="learnCurrentPose()">+ 저장</button>
+          </div>
+          <div class="grid-3">
+            <button class="btn sm cyan" onclick="learnFromRealRobot()">📡 실제자세 기억</button>
+            <button id="btnPlayPoses" class="btn sm success" onclick="togglePoseSequence()">▶ 순차 재생</button>
+            <button class="btn sm" onclick="clearLearnedPoses()">전체 삭제</button>
+          </div>
+          <div class="list-box" id="learnedPoseList"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: GEMINI TEXT CONTROL & COMPUTER CAMERA VISION MODE -->
+      <div class="tab-body" id="tab-ai">
+        <!-- Gemini API Config -->
+        <div class="section">
+          <div class="section-hdr">
+            <span>✨ Gemini 인공지능 텍스트 제어</span>
+            <span id="geminiBadge" class="pill pink">API 키 필요</span>
+          </div>
+          <div class="row">
+            <input type="password" id="geminiApiKey" placeholder="API 키 입력 (AIza... 또는 AQ....)" oninput="onApiKeyInput()" />
+            <button id="btnFetchModels" class="btn cyan sm" style="white-space:nowrap;" onclick="fetchModelsForKey()">🔄 모델 조회</button>
+          </div>
+          <div class="row">
+            <select id="geminiEndpoint" style="width:138px;" onchange="saveGeminiConfig()">
+              <option value="AUTO">엔드포인트: 자동</option>
+              <option value="AISTUDIO">Gemini API</option>
+              <option value="VERTEX">Vertex Express</option>
+            </select>
+            <select id="geminiModel" style="flex:1;" onchange="saveGeminiConfig()">
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            </select>
+          </div>
+          <textarea id="aiCommandInput" placeholder="Gemini에게 자연어로 지시하세요. 예: '직교좌표 X=60, Y=180, Z=120으로 이동해서 집게 열어줘' 또는 '인사하고 왼쪽 물건 집어서 오른쪽에 내려놔'"></textarea>
+          <div class="grid-2">
+            <button class="btn pink" onclick="runGeminiTextControl()">✨ Gemini 명령 실행</button>
+            <button class="btn" onclick="stopAllBehaviors()">⏹ 동작 중지</button>
+          </div>
+          <div class="chip-wrap">
+            <span class="chip" onclick="quickAI('X=0, Y=200, Z=140으로 이동하고 집게 열어줘')">📐 XYZ 직교 이동</span>
+            <span class="chip" onclick="quickAI('인사해줘')">👋 인사</span>
+            <span class="chip" onclick="quickAI('왼쪽 물건 집어서 오른쪽에 내려놔')">📦 좌→우 운반</span>
+            <span class="chip" onclick="quickAI('만세하고 흔들어')">🙌 만세</span>
+            <span class="chip" onclick="quickAI('홈으로 돌아가')">🏠 홈</span>
+          </div>
+          <div class="log-box" id="aiLog" style="height:82px;"></div>
+        </div>
+
+        <!-- PC Camera Vision Recognition Mode -->
+        <div class="section">
+          <div class="section-hdr">
+            <span>📷 컴퓨터 카메라 영상 인식 모드</span>
+            <span id="visionBadge" class="pill info">카메라 꺼짐</span>
+          </div>
+          <div class="grid-2">
+            <button id="btnCamToggle" class="btn cyan" onclick="togglePCCamera()">📷 PC 카메라 켜기</button>
+            <select id="visionMode" onchange="onVisionModeChange()">
+              <option value="GEMINI_VISION">✨ Gemini Vision 인식 제어</option>
+              <option value="COLOR_TRACK">🎯 실시간 색상/객체 추적</option>
+              <option value="MOTION_MIMIC">🪞 움직임 닮은 따라하기</option>
+            </select>
+          </div>
+
+          <div id="visionWrap">
+            <video id="visionVideo" autoplay playsinline muted style="display:none;"></video>
+            <canvas id="visionCanvas" width="320" height="180" onclick="pickColorFromCanvas(event)"></canvas>
+          </div>
+
+          <!-- Sub-panel A: Gemini Vision -->
+          <div id="visionGeminiPanel" style="display:flex; flex-direction:column; gap:6px;">
+            <input type="text" id="visionPrompt" value="카메라 화면에서 가장 눈에 띄는 물체나 손의 위치를 인식하고, 그 위치로 라쿤봇 직교좌표(X,Y,Z)를 이동시켜줘" />
+            <div class="grid-2">
+              <button class="btn pink sm" onclick="runGeminiVisionOnce()">🔍 현재 화면 Gemini 인식·제어</button>
+              <button id="btnVisionLoop" class="btn purple sm" onclick="toggleGeminiVisionLoop()">🔄 2.5초 자동 추적</button>
+            </div>
+          </div>
+
+          <!-- Sub-panel B: Real-time Color / Object Tracking -->
+          <div id="visionColorPanel" style="display:none; flex-direction:column; gap:6px;">
+            <div class="grid-2">
+              <select id="trackColorPreset">
+                <option value="RED">🔴 빨간색 물체 추적</option>
+                <option value="GREEN">🟢 초록색 물체 추적</option>
+                <option value="BLUE">🔵 파란색 물체 추적</option>
+                <option value="YELLOW">🟡 노란색 물체 추적</option>
+                <option value="CUSTOM">🎨 화면 클릭 색상 추적</option>
+              </select>
+              <button id="btnColorTrackToggle" class="btn success sm" onclick="toggleColorTracking()">▶ 색상 추적 시작</button>
+            </div>
+            <div class="toggle-row">
+              <span>물체 중앙 포착 시 그리퍼 자동 닫기</span>
+              <label class="switch"><input type="checkbox" id="chkAutoGrip"><span class="slider-sw"></span></label>
+            </div>
+            <div style="font-size:10.8px; color:var(--muted);" id="visionTrackInfo">
+              카메라 미리보기 화면을 클릭하면 해당 색상을 바로 추적할 수 있습니다.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: DANCE & MUSIC FREE DANCE -->
+      <div class="tab-body" id="tab-dance">
+        <div class="section">
+          <div class="section-hdr">
+            <span>💃 율동 모드</span>
+            <span id="danceBadge" class="pill info">정지</span>
+          </div>
+          <div class="grid-2">
+            <select id="danceStyle">
+              <option value="wave">🌊 파도타기 율동</option>
+              <option value="hiphop">🎧 힙합 바운스</option>
+              <option value="greet">👋 리듬 인사</option>
+              <option value="conductor">🎼 오케스트라 지휘</option>
+              <option value="heart">💖 공중 하트 그리기</option>
+            </select>
+            <button id="btnDanceToggle" class="btn pink" onclick="toggleDanceMode()">▶ 율동 시작</button>
+          </div>
+          <div class="slider-row">
+            <div class="slider-top"><span>템포 (BPM)</span><b id="valBPM">112 BPM</b></div>
+            <input type="range" id="slBPM" min="60" max="170" value="112" step="2" oninput="document.getElementById('valBPM').textContent=this.value+' BPM'">
+          </div>
+          <div class="slider-row">
+            <div class="slider-top"><span>율동 폭</span><b id="valDanceAmp">75%</b></div>
+            <input type="range" id="slDanceAmp" min="25" max="100" value="75" step="5" oninput="document.getElementById('valDanceAmp').textContent=this.value+'%'">
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-hdr">
+            <span>🎵 음악에 따라 자유로운 율동 모드 (FFT)</span>
+            <span id="musicBadge" class="pill pink">대기</span>
+          </div>
+          <canvas id="audioCanvas" width="380" height="70"></canvas>
+          <div class="grid-3">
+            <button class="btn cyan sm" onclick="startMicMusicDance()">🎤 마이크</button>
+            <button class="btn purple sm" onclick="document.getElementById('audioFileInput').click()">📁 음악 파일</button>
+            <button class="btn success sm" onclick="toggleSynthBeat()">🥁 데모 비트</button>
+          </div>
+          <input type="file" id="audioFileInput" accept="audio/*" style="display:none;" onchange="loadAudioFile(event)" />
+          <audio id="audioPlayer" controls style="width:100%; height:30px; display:none;"></audio>
+          <div class="slider-row">
+            <div class="slider-top"><span>음악 반응 민감도</span><b id="valMusicSens">1.3x</b></div>
+            <input type="range" id="slMusicSens" min="0.5" max="2.5" value="1.3" step="0.1" oninput="document.getElementById('valMusicSens').textContent=(+this.value).toFixed(1)+'x'">
+          </div>
+          <div class="toggle-row">
+            <span>강한 비트에 맞춰 그리퍼 박수</span>
+            <label class="switch"><input type="checkbox" id="chkBeatGrip" checked><span class="slider-sw"></span></label>
+          </div>
+          <button class="btn danger sm full" onclick="stopMusicDance()">⏹ 음악 율동 정지</button>
+        </div>
+      </div>
+
+      <!-- TAB 4: RL RECOVERY & IMITATION LEARNING -->
+      <div class="tab-body" id="tab-rl">
+        <div class="section">
+          <div class="section-hdr">
+            <span>🪞 닮은 학습 (시연 모방 학습 · BC MLP)</span>
+            <span id="imitationBadge" class="pill cyan">시연 0프레임</span>
+          </div>
+          <div class="grid-2">
+            <button id="btnRecDemo" class="btn warn" onclick="toggleDemoRecord()">⏺ 시연 녹화 시작</button>
+            <button class="btn purple" onclick="trainImitationModel()">🧠 닮은 모델 학습</button>
+          </div>
+          <div class="grid-2">
+            <button id="btnPlayImitation" class="btn success" onclick="toggleImitationReplay()">▶ 닮은 동작 재생</button>
+            <button class="btn sm" onclick="clearDemoData()">시연 초기화</button>
+          </div>
+          <div class="toggle-row">
+            <span>시연 소스: 실제 라쿤봇 엔코더</span>
+            <label class="switch"><input type="checkbox" id="chkDemoFromHW"><span class="slider-sw"></span></label>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-hdr">
+            <span>🤖 RL 외력 복구 학습 (ES/ARS)</span>
+            <span id="rlBadge" class="pill info">Iter 0</span>
+          </div>
+          <div class="grid-3">
+            <button id="btnModePD" class="btn sm primary" onclick="setControllerType('PD')">기본 PD</button>
+            <button id="btnModeRL" class="btn sm" onclick="setControllerType('RL')">RL 정책</button>
+            <button id="btnModeZero" class="btn sm" onclick="setControllerType('ZERO')">Zero</button>
+          </div>
+          <div class="grid-2">
+            <button id="btnTrainToggle" class="btn success" onclick="toggleTraining()">▶ 학습 시작</button>
+            <button class="btn purple" onclick="fastTrain(25)">⚡ 빠른 학습 +25</button>
+          </div>
+          <div class="slider-row">
+            <div class="slider-top"><span>외력 강도 (N)</span><b id="valForceMag">12.0 N</b></div>
+            <input type="range" id="slForceMag" min="2" max="28" value="12" step="0.5" oninput="document.getElementById('valForceMag').textContent=(+this.value).toFixed(1)+' N'">
+          </div>
+          <div class="grid-2">
+            <button class="btn warn sm" onclick="applyRandomDisturbance()">💥 랜덤 외력</button>
+            <button class="btn sm" onclick="resetPolicy()">🔄 가중치 초기화</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: CONNECTION, ENCODER CALIBRATION & SAFETY -->
+      <div class="tab-body" id="tab-hw">
+        <div class="section">
+          <div class="section-hdr">
+            <span>1. 실제 라쿤봇 브리지 (WebSocket · v4.3 AI프록시+비동기)</span>
+            <span id="wsState" class="pill bad">대기 중</span>
+          </div>
+          <div class="row">
+            <input type="text" id="wsUrl" value="ws://localhost:8765" />
+            <button id="btnWSConnect" class="btn primary" style="white-space:nowrap;" onclick="toggleWS()">연결</button>
+          </div>
+          <div class="grid-2">
+            <button class="btn success" onclick="downloadBridgeScript()">⬇ 브리지 (v4.4) 다운로드</button>
+            <button class="btn warn" onclick="runControlSelfTest()">🩺 제어 전체 자가진단</button>
+          </div>
+          <div style="font-size:11px; color:var(--muted);">
+            PowerShell 실행: <code style="color:#93c5fd;">py raccoon_ws_bridge.py</code>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-hdr">
+            <span>2. 축 방향(부호) &amp; 오프셋 보정 (엔코더 1:1 정렬)</span>
+            <button class="btn sm" onclick="resetCalibration()">초기화</button>
+          </div>
+          <div class="grid-4">
+            <button class="btn sm" id="btnSign0" onclick="flipAxisSign(0)">J1: +1</button>
+            <button class="btn sm" id="btnSign1" onclick="flipAxisSign(1)">J2: +1</button>
+            <button class="btn sm" id="btnSign2" onclick="flipAxisSign(2)">J3: +1</button>
+            <button class="btn sm" id="btnSign3" onclick="flipAxisSign(3)">J4: +1</button>
+          </div>
+          <button class="btn cyan sm full" onclick="calibrateHomeZero()">🎯 현재 실제 Home 엔코더를 기준점으로 보정</button>
+          <div style="font-size:10.8px; color:var(--muted); line-height:1.4;">
+            실제 라쿤봇이 3D와 반대로 도는 축이 있다면 위 <b>J1~J4 부호 버튼</b>을 눌러 <b>-1</b>로 전환하세요. 엔코더 비교표에서 오차가 즉시 0°로 맞춰집니다.
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-hdr"><span>3. 안전 제한 &amp; 전송 설정</span></div>
+          <div class="toggle-row">
+            <span>가동범위 외 지역 안전 제한 (Safety Guard)</span>
+            <label class="switch"><input type="checkbox" id="chkSafetyGuard" checked><span class="slider-sw"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span>실시간 명령 전송 (Live Sync)</span>
+            <label class="switch"><input type="checkbox" id="chkLiveSync" checked><span class="slider-sw"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span>3D 시안색 고스트로 실제 엔코더 위치 표시</span>
+            <label class="switch"><input type="checkbox" id="chkShowGhost" checked><span class="slider-sw"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span>실제 엔코더로 3D 본체 직접 동기화</span>
+            <label class="switch"><input type="checkbox" id="chkDirectFeedback"><span class="slider-sw"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span>가상 라쿤봇 테스트 (Mock)</span>
+            <label class="switch"><input type="checkbox" id="chkMock" onchange="toggleMock(this.checked)"><span class="slider-sw"></span></label>
+          </div>
+          <div class="slider-row">
+            <div class="slider-top"><span>모터 이동 속도 (Speed)</span><b id="valSpeed">60%</b></div>
+            <input type="range" id="slSpeed" min="10" max="100" value="60" step="5" oninput="document.getElementById('valSpeed').textContent=this.value+'%'">
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-hdr">
+            <span>TX / RX 통신 &amp; 검증 로그</span>
+            <button class="btn sm" onclick="document.getElementById('commLog').innerHTML=''">지우기</button>
+          </div>
+          <div class="log-box" id="commLog"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+<script>
+// ============================================================
+// 1. RIGHT-HANDED RECTANGULAR KINEMATICS
+//    Origin (0,0,0) = Axis 1 base center
+//    +Y = Robot Home forward direction (J1 = 0 deg)
+//    +X = Right (perpendicular to +Y)
+//    +Z = Upward (Right-hand rule: X x Y = Z)
+// ============================================================
+const DEG = Math.PI / 180;
+const RAD = 180 / Math.PI;
+
+const LIMITS = [
+  { min: -120, max: 120 }, // J1 base yaw
+  { min: -90,  max: 30  }, // J2 shoulder
+  { min: -150, max: 0   }, // J3 elbow
+  { min: -105, max: 105 }  // J4 wrist
+];
+
+const SAFE_ZONE = {
+  rMin: 65,
+  rMax: 285,
+  zMin: 25,
+  zMax: 260,
+  yawMaxDeg: 118
+};
+
+const L_SHOULDER_Z = 72; // J2 height above Axis 1 origin (mm)
+const L1 = 115;
+const L2 = 110;
+const L3 = 70;
+const SCALE = 0.01;
+
+const PRESETS = {
+  home:  [0, -25, -70, 5, 0],
+  ready: [0, -15, -85, -10, 100],
+  pick:  [28, 12, -105, -25, 100],
+  place: [-35, 8, -95, -20, 0],
+  high:  [0, -60, -25, 15, 0]
+};
+
+const state = {
+  controlMode: 'IK',
+  controllerType: 'PD',
+  targetDeg: [0, -25, -70, 5],
+  lastSafeDeg: [0, -25, -70, 5],
+  gripper: 0,
+  ikPitchDeg: -45,
+  q: [0, -25 * DEG, -70 * DEG, 5 * DEG],
+  dq: [0, 0, 0, 0],
+  extForce: [0, 0, 0],
+  extTimer: 0,
+  estop: false,
+  safetyFlashTimer: 0,
+  ctrlPressed: false,
+  ctrlPlaneObj: new THREE.Plane(),
+  activeBehavior: 'MANUAL',
+  // Hardware calibration (sign + offset) to align real encoder 1:1
+  axisSign: [1, 1, 1, 1],
+  axisOffset: [0, 0, 0, 0],
+  // Pose Learning
+  learnedPoses: [
+    { name: '인사', joints: [0, -5, -85, -35], gripper: 100 },
+    { name: '만세', joints: [0, -72, -15, 20], gripper: 100 },
+    { name: '왼쪽집기', joints: [-45, 10, -102, -22], gripper: 0 },
+    { name: '오른쪽놓기', joints: [45, 10, -102, -22], gripper: 100 }
+  ],
+  seqQueue: [], seqIdx: 0, seqT: 0, seqLoop: false, seqStartDeg: [0, -25, -70, 5],
+  // Hardware
+  ws: null, wsConnected: false, mockConnected: false, lastTxTime: 0,
+  aiPending: {}, aiReqSeq: 1,
+  hasRealFeedback: false,
+  hwEncRawDeg: [0, -25, -70, 5],
+  hwEncDeg: [0, -25, -70, 5],
+  hwRealXYZ: null,
+  hwBattery: 3,
+  mockEncDeg: [0, -25, -70, 5]
+};
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+// Rectangular FK: Origin = Axis 1 center (0,0,0), +Y = Home forward, +X = Right, +Z = Up
+function computeFK(qRad) {
+  const [q1, q2, q3, q4] = qRad;
+  const th1 = (90 - q2 * RAD) * DEG;
+  const r1 = L1 * Math.cos(th1);
+  const z1 = L_SHOULDER_Z + L1 * Math.sin(th1);
+
+  const th2 = th1 + q3;
+  const r2 = r1 + L2 * Math.cos(th2);
+  const z2 = z1 + L2 * Math.sin(th2);
+
+  const th3 = th2 + q4;
+  const r3 = r2 + L3 * Math.cos(th3);
+  const z3 = z2 + L3 * Math.sin(th3);
+
+  const c1 = Math.cos(q1), s1 = Math.sin(q1);
+  // J1=0 -> (0, +r, z) along +Y (Home). J1>0 -> (+X, Y, z) toward Right.
+  const toXYZ = (r, z) => [r * s1, r * c1, z];
+  return {
+    origin: [0, 0, 0],
+    p0: [0, 0, L_SHOULDER_Z],
+    p1: toXYZ(r1, z1),
+    p2: toXYZ(r2, z2),
+    ee: toXYZ(r3, z3),
+    th1, th2, th3, r3, pitchDeg: th3 * RAD
+  };
+}
+
+// Exact Analytic Rectangular IK (works across ALL quadrants including y < 0 up to +-120 deg!)
+function solveIKSinglePitch(x, y, z, pitchDeg) {
+  const r = Math.hypot(x, y);
+  if (r < 1e-3) return { ok: false };
+  const j1 = Math.atan2(x, y) * RAD;
+  if (j1 < LIMITS[0].min || j1 > LIMITS[0].max) return { ok: false };
+
+  const pitch = pitchDeg * DEG;
+  const rw = r - L3 * Math.cos(pitch);
+  const zw = z - L_SHOULDER_Z - L3 * Math.sin(pitch);
+  const d2 = rw * rw + zw * zw;
+  const d = Math.sqrt(d2);
+  if (d < 1e-3 || d > (L1 + L2) || d < Math.abs(L1 - L2)) return { ok: false };
+
+  const cos3 = (d2 - L1 * L1 - L2 * L2) / (2 * L1 * L2);
+  if (cos3 < -1 || cos3 > 1) return { ok: false };
+
+  const j3Rad = -Math.acos(clamp(cos3, -1, 1)); // elbow-up
+  const k1 = L1 + L2 * Math.cos(j3Rad);
+  const k2 = L2 * Math.sin(j3Rad);
+  const th1 = Math.atan2(zw, rw) - Math.atan2(k2, k1);
+  const j2 = 90 - th1 * RAD;
+  const j3 = j3Rad * RAD;
+  const j4 = pitchDeg - (th1 * RAD + j3);
+
+  const joints = [j1, j2, j3, j4];
+  const inRange = joints.every((v, i) => v >= LIMITS[i].min && v <= LIMITS[i].max);
+  return { ok: inRange, joints, pitchUsed: pitchDeg };
+}
+
+// Rectangular IK with optional automatic pitch search when preferred pitch hits joint limits
+function solveIK(x, y, z, preferredPitchDeg, allowAutoPitch = true) {
+  let res = solveIKSinglePitch(x, y, z, preferredPitchDeg);
+  if (res.ok || !allowAutoPitch) return res;
+  for (let delta = 5; delta <= 90; delta += 5) {
+    for (const sign of [1, -1]) {
+      const p = preferredPitchDeg + sign * delta;
+      if (p < -90 || p > 45) continue;
+      res = solveIKSinglePitch(x, y, z, p);
+      if (res.ok) return res;
+    }
+  }
+  return { ok: false };
+}
+
+function clampCartesianToSafe(x, y, z) {
+  let violated = false;
+  let nx = x, ny = y, nz = z;
+  if (nz < SAFE_ZONE.zMin) { nz = SAFE_ZONE.zMin; violated = true; }
+  if (nz > SAFE_ZONE.zMax) { nz = SAFE_ZONE.zMax; violated = true; }
+  let r = Math.hypot(nx, ny);
+  let yaw = Math.atan2(nx, ny) * RAD;
+  if (Math.abs(yaw) > SAFE_ZONE.yawMaxDeg) { yaw = Math.sign(yaw) * SAFE_ZONE.yawMaxDeg; violated = true; }
+  if (r < SAFE_ZONE.rMin) { r = SAFE_ZONE.rMin; violated = true; }
+  if (r > SAFE_ZONE.rMax) { r = SAFE_ZONE.rMax; violated = true; }
+  nx = r * Math.sin(yaw * DEG);
+  ny = r * Math.cos(yaw * DEG);
+  return { x: nx, y: ny, z: nz, violated };
+}
+
+function setSafeTargetDeg(desiredDeg) {
+  const guardOn = document.getElementById('chkSafetyGuard').checked;
+  let violated = false;
+  const j = desiredDeg.map((v, i) => {
+    const c = clamp(v, LIMITS[i].min, LIMITS[i].max);
+    if (Math.abs(c - v) > 0.05) violated = true;
+    return c;
+  });
+
+  if (guardOn) {
+    const fk = computeFK(j.map(d => d * DEG));
+    const [ex, ey, ez] = fk.ee;
+    const r = Math.hypot(ex, ey);
+    const yaw = Math.atan2(ex, ey) * RAD;
+    if (ez < SAFE_ZONE.zMin || ez > SAFE_ZONE.zMax || r < SAFE_ZONE.rMin || r > SAFE_ZONE.rMax || Math.abs(yaw) > SAFE_ZONE.yawMaxDeg) {
+      violated = true;
+      const safePos = clampCartesianToSafe(ex, ey, ez);
+      const ik = solveIK(safePos.x, safePos.y, safePos.z, state.ikPitchDeg, true);
+      if (ik.ok) for (let i = 0; i < 4; i++) j[i] = ik.joints[i];
+      else for (let i = 0; i < 4; i++) j[i] = state.lastSafeDeg[i];
+    }
+  }
+  state.targetDeg = j;
+  state.lastSafeDeg = j.slice();
+  if (violated) state.safetyFlashTimer = 0.4;
+  return !violated;
+}
+
+// ============================================================
+// 2. THREE.JS 3D SCENE (RIGHT-HANDED RECTANGULAR MAPPING)
+//    Rectangular (X, Y, Z) -> Three.js (X, Z, -Y)
+//    Check: X(1,0,0) x Y(0,0,-1) = Z(0,1,0) -> Right-Handed!
+// ============================================================
+function mmToScene(p) { return new THREE.Vector3(p[0] * SCALE, p[2] * SCALE, -p[1] * SCALE); }
+function sceneToMm(v) { return [v.x / SCALE, -v.z / SCALE, v.y / SCALE]; }
+
+const container = document.getElementById('viewport');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.05, 50);
+// Camera positioned at (+X, +Z, -Y) front-right-up looking at origin
+let camTheta = 0.62, camPhi = 1.04, camDist = 6.3;
+const camTarget = new THREE.Vector3(0, 1.25, -0.7);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(container.clientWidth, container.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xdbeafe, 0.7));
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+dirLight.position.set(4.5, 7.5, 5.5); dirLight.castShadow = true;
+scene.add(dirLight);
+
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(18, 18),
+  new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85, metalness: 0.1 })
+);
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
+scene.add(floor);
+const grid = new THREE.GridHelper(12, 24, 0x334155, 0x1e293b);
+grid.position.y = 0.004;
+scene.add(grid);
+
+// Right-handed Rectangular Axes at Axis 1 Origin (0,0,0):
+// +X (Red, Right), +Y (Green, Home forward = -Z_three), +Z (Blue, Up)
+const originVec = new THREE.Vector3(0, 0.02, 0);
+scene.add(new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), originVec, 2.2, 0xef4444, 0.22, 0.12));  // +X
+scene.add(new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), originVec, 2.8, 0x10b981, 0.26, 0.14)); // +Y (Home!)
+scene.add(new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), originVec, 2.2, 0x3b82f6, 0.22, 0.12));  // +Z
+
+// Safety floor ring aligned to +Y Home direction (-Z_three)
+const safeRingMat = new THREE.MeshBasicMaterial({ color: 0x10b981, opacity: 0.14, transparent: true, side: THREE.DoubleSide });
+const safeRing = new THREE.Mesh(
+  new THREE.RingGeometry(SAFE_ZONE.rMin * SCALE, SAFE_ZONE.rMax * SCALE, 64, 1, Math.PI / 2 - SAFE_ZONE.yawMaxDeg * DEG, SAFE_ZONE.yawMaxDeg * 2 * DEG),
+  safeRingMat
+);
+safeRing.rotation.x = -Math.PI / 2;
+safeRing.position.y = SAFE_ZONE.zMin * SCALE;
+scene.add(safeRing);
+
+// Robot Meshes
+const matDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.5 });
+const matWhite = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35, metalness: 0.15 });
+const matAccent = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.3, metalness: 0.3 });
+const matWood = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.7 });
+const matGhost = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.38 });
+const matGhostWire = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.75, wireframe: true });
+
+const robotGroup = new THREE.Group();
+scene.add(robotGroup);
+const baseMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.66, L_SHOULDER_Z * SCALE, 32), matDark);
+baseMesh.position.y = (L_SHOULDER_Z * SCALE) / 2; baseMesh.castShadow = true;
+robotGroup.add(baseMesh);
+
+const jointSpheres = [], linkMeshes = [], clickableMeshes = [];
+for (let i = 0; i < 4; i++) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(i === 3 ? 0.15 : 0.21, 20, 20), i % 2 === 0 ? matAccent : matDark);
+  m.castShadow = true; robotGroup.add(m); jointSpheres.push(m); clickableMeshes.push(m);
+}
+for (let i = 0; i < 3; i++) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry((0.13 - i * 0.02) * 0.9, 0.13 - i * 0.02, 1, 18), i === 2 ? matDark : matWhite);
+  m.castShadow = true; robotGroup.add(m); linkMeshes.push(m); clickableMeshes.push(m);
+}
+
+const gripperGroup = new THREE.Group();
+const fingerL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.32), matAccent);
+const fingerR = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.32), matAccent);
+const woodBlock = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), matWood);
+gripperGroup.add(fingerL, fingerR, woodBlock);
+robotGroup.add(gripperGroup);
+
+// Encoder Feedback Ghost Arm
+const ghostGroup = new THREE.Group(); ghostGroup.visible = false; scene.add(ghostGroup);
+const ghostJoints = [], ghostLinks = [];
+for (let i = 0; i < 4; i++) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(i === 3 ? 0.17 : 0.22, 16, 16), i === 3 ? matGhostWire : matGhost);
+  ghostGroup.add(m); ghostJoints.push(m);
+}
+for (let i = 0; i < 3; i++) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 1, 14), matGhost);
+  ghostGroup.add(m); ghostLinks.push(m);
+}
+
+const tolSphere = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 20), new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.24 }));
+scene.add(tolSphere);
+const ctrlReticle = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.028, 12, 32), new THREE.MeshBasicMaterial({ color: 0x22d3ee }));
+ctrlReticle.visible = false; scene.add(ctrlReticle);
+
+function alignCylinder(mesh, a, b) {
+  const dir = new THREE.Vector3().subVectors(b, a);
+  const len = dir.length();
+  mesh.position.copy(a).add(b).multiplyScalar(0.5);
+  mesh.scale.set(1, Math.max(len, 0.001), 1);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+}
+
+// ============================================================
+// 3. PHYSICS & RL POLICY
+// ============================================================
+class MLPPolicy {
+  constructor(inDim = 10, hidDim = 12, outDim = 4) {
+    this.inDim = inDim; this.hidDim = hidDim; this.outDim = outDim;
+    this.nParams = inDim * hidDim + hidDim + hidDim * outDim + outDim;
+    this.params = new Float32Array(this.nParams);
+    this.reset();
+  }
+  reset() { for (let i = 0; i < this.nParams; i++) this.params[i] = (Math.random() * 2 - 1) * 0.18; }
+  forward(obs, params = this.params) {
+    const h = new Float32Array(this.hidDim);
+    let idx = 0;
+    for (let j = 0; j < this.hidDim; j++) {
+      let s = 0; for (let i = 0; i < this.inDim; i++) s += obs[i] * params[idx++];
+      h[j] = Math.tanh(s + params[idx++]);
+    }
+    const out = new Array(this.outDim).fill(0);
+    for (let k = 0; k < this.outDim; k++) {
+      let s = 0; for (let j = 0; j < this.hidDim; j++) s += h[j] * params[idx++];
+      out[k] = Math.tanh(s + params[idx++]);
+    }
+    return out;
+  }
+}
+
+const policy = new MLPPolicy(10, 12, 4);
+const rlStats = { iter: 0, bestReward: -Infinity, training: false };
+
+function stepPhysics(sim, qTargetRad, extForceN, dt, ctrlMode, policyParams) {
+  const fk = computeFK(sim.q);
+  const fkT = computeFK(qTargetRad);
+  const eeErrMm = Math.hypot(fk.ee[0] - fkT.ee[0], fk.ee[1] - fkT.ee[1], fk.ee[2] - fkT.ee[2]);
+  const tauCtrl = [0, 0, 0, 0];
+  if (ctrlMode === 'PD') {
+    const kp = [22, 26, 22, 16], kd = [3.2, 3.8, 3.0, 2.0];
+    for (let i = 0; i < 4; i++) tauCtrl[i] = kp[i] * (qTargetRad[i] - sim.q[i]) - kd[i] * sim.dq[i];
+  } else if (ctrlMode === 'RL') {
+    const obs = [
+      qTargetRad[0] - sim.q[0], qTargetRad[1] - sim.q[1], qTargetRad[2] - sim.q[2], qTargetRad[3] - sim.q[3],
+      sim.dq[0] * 0.25, sim.dq[1] * 0.25, sim.dq[2] * 0.25, sim.dq[3] * 0.25,
+      clamp(eeErrMm / 50, -2, 2), Math.sin(sim.q[1])
+    ];
+    const act = policy.forward(obs, policyParams || policy.params);
+    for (let i = 0; i < 4; i++) tauCtrl[i] = act[i] * 24 + 5 * (qTargetRad[i] - sim.q[i]) - 1.3 * sim.dq[i];
+  }
+  const inertia = [0.06, 0.08, 0.055, 0.025];
+  for (let i = 0; i < 4; i++) {
+    const tau = clamp(tauCtrl[i] + extForceN[i % 3] * 0.12 - 0.35 * sim.dq[i], -28, 28);
+    sim.dq[i] = clamp(sim.dq[i] + (tau / inertia[i]) * dt, -9, 9);
+    sim.q[i] = clamp(sim.q[i] + sim.dq[i] * dt, LIMITS[i].min * DEG, LIMITS[i].max * DEG);
+  }
+  return eeErrMm;
+}
+
+function runESIteration() {
+  const pop = 8, sigma = 0.14, lr = 0.18, n = policy.nParams;
+  const noises = [], rewards = [];
+  const qT = state.targetDeg.map(d => d * DEG);
+  const evalP = (p) => {
+    const sim = { q: qT.slice(), dq: [0,0,0,0] };
+    let r = 0;
+    for (let s = 0; s < 55; s++) r += Math.exp(-stepPhysics(sim, qT, s < 30 ? [12, -8, 6] : [0,0,0], 1/60, 'RL', p) / 22);
+    return r;
+  };
+  for (let k = 0; k < pop; k++) {
+    const eps = new Float32Array(n), pp = new Float32Array(n), pm = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const g = (Math.random() + Math.random() + Math.random() - 1.5) * 1.4;
+      eps[i] = g; pp[i] = policy.params[i] + sigma * g; pm[i] = policy.params[i] - sigma * g;
+    }
+    noises.push(eps); rewards.push(evalP(pp) - evalP(pm));
+  }
+  const std = Math.sqrt(rewards.reduce((a, b) => a + b * b, 0) / pop) + 1e-6;
+  for (let i = 0; i < n; i++) {
+    let g = 0; for (let k = 0; k < pop; k++) g += (rewards[k] / std) * noises[k][i];
+    policy.params[i] += (lr / pop) * g;
+  }
+  rlStats.iter++;
+  document.getElementById('rlBadge').textContent = 'Iter ' + rlStats.iter;
+}
+
+// ============================================================
+// 4. SPACEBAR GRIPPER (FIXED!) & CTRL+CURSOR CONTROL
+// ============================================================
+function updateGripperUI() {
+  const isOpen = state.gripper >= 50;
+  const pill = document.getElementById('gripPill');
+  pill.className = 'live-pill ' + (isOpen ? 'grip-open' : 'grip-close');
+  pill.textContent = isOpen ? '🤏 그리퍼: 열림 (Space)' : '🤏 그리퍼: 닫힘 (Space)';
+}
+
+function toggleGripper() {
+  state.estop = false;
+  state.gripper = state.gripper >= 50 ? 0 : 100;
+  updateGripperUI();
+  const isOpen = state.gripper >= 50;
+  showToast(`🤏 그리퍼 ${isOpen ? '열림 (OPEN)' : '닫힘 (CLOSE)'}`);
+  sendPacket({ type: 'gripper', gripper: state.gripper, open: isOpen });
+}
+
+// Capture-phase Spacebar handler — works even after touching sliders or buttons!
+window.addEventListener('keydown', (e) => {
+  const el = e.target;
+  const tag = (el && el.tagName) ? el.tagName.toUpperCase() : '';
+  const isTextInput = tag === 'TEXTAREA' || (tag === 'INPUT' && ['text', 'password', 'number', 'search', 'email'].includes(el.type));
+  if (isTextInput) return;
+
+  if (e.code === 'Space' || e.key === ' ') {
+    e.preventDefault();
+    e.stopPropagation();
+    if (el && (tag === 'BUTTON' || tag === 'INPUT')) el.blur();
+    if (!e.repeat) toggleGripper();
+    return;
+  }
+  if (e.key === 'Control' && !state.ctrlPressed) setCtrlModeUI(true);
+}, true);
+
+window.addEventListener('keyup', (e) => {
+  if (e.key === 'Control') setCtrlModeUI(false);
+  if (e.code === 'Space' || e.key === ' ') {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'BUTTON') e.preventDefault();
+  }
+}, true);
+window.addEventListener('blur', () => setCtrlModeUI(false));
+
+let isDragging = false, prevX = 0, prevY = 0;
+const raycaster = new THREE.Raycaster(), mouse = new THREE.Vector2();
+
+function setupCtrlPlane() {
+  const fkT = computeFK(state.targetDeg.map(d => d * DEG));
+  const eeScene = mmToScene(fkT.ee);
+  const mode = document.getElementById('ctrlPlane').value;
+  const normal = new THREE.Vector3();
+  if (mode === 'XZ') normal.set(0, 0, 1);
+  else if (mode === 'XY') normal.set(0, 1, 0);
+  else camera.getWorldDirection(normal).negate();
+  state.ctrlPlaneObj.setFromNormalAndCoplanarPoint(normal, eeScene);
+}
+
+function setCtrlModeUI(active) {
+  state.ctrlPressed = active;
+  container.classList.toggle('ctrl-active', active);
+  const pill = document.getElementById('ctrlPill');
+  pill.classList.toggle('ctrl-on', active);
+  pill.textContent = active ? '🖱️ Ctrl+커서 활성!' : '🖱️ Ctrl+커서: 대기';
+  if (active) { setupCtrlPlane(); isDragging = false; }
+}
+
+function applyCtrlCursorMove(clientX, clientY) {
+  if (!state.ctrlPressed) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return;
+  mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+  const hit = new THREE.Vector3();
+  if (raycaster.ray.intersectPlane(state.ctrlPlaneObj, hit)) {
+    const [rx, ry, rz] = sceneToMm(hit);
+    commandRectangularXYZ(rx, ry, rz, state.ikPitchDeg, 'CTRL');
+  }
+}
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  if (e.ctrlKey) { setCtrlModeUI(true); applyCtrlCursorMove(e.clientX, e.clientY); return; }
+  if (e.shiftKey) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(mouse, camera);
+    if (raycaster.intersectObjects(clickableMeshes).length > 0) {
+      const mag = +document.getElementById('slForceMag').value;
+      state.extForce = [mag, -mag * 0.5, mag * 0.4];
+      state.extTimer = 0.5;
+      return;
+    }
+  }
+  isDragging = true; prevX = e.clientX; prevY = e.clientY;
+});
+window.addEventListener('pointerup', () => isDragging = false);
+window.addEventListener('pointermove', (e) => {
+  if (e.ctrlKey) { if (!state.ctrlPressed) setCtrlModeUI(true); applyCtrlCursorMove(e.clientX, e.clientY); return; }
+  if (!isDragging) return;
+  camTheta -= (e.clientX - prevX) * 0.008;
+  camPhi = clamp(camPhi - (e.clientY - prevY) * 0.008, 0.25, 1.48);
+  prevX = e.clientX; prevY = e.clientY;
+});
+renderer.domElement.addEventListener('wheel', (e) => {
+  if (e.ctrlKey) {
+    e.preventDefault();
+    const fkT = computeFK(state.targetDeg.map(d => d * DEG));
+    commandRectangularXYZ(fkT.ee[0], fkT.ee[1] - Math.sign(e.deltaY) * 12, fkT.ee[2], state.ikPitchDeg, 'CTRL');
+    setupCtrlPlane();
+    return;
+  }
+  camDist = clamp(camDist + e.deltaY * 0.004, 2.8, 12.0);
+}, { passive: false });
+window.addEventListener('resize', () => {
+  camera.aspect = container.clientWidth / container.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(container.clientWidth, container.clientHeight);
+});
+
+// ============================================================
+// 5. RECTANGULAR COORDINATE CONTROL & ENCODER VERIFICATION
+// ============================================================
+function syncIKInputsFromFK() {
+  const fk = computeFK(state.targetDeg.map(d => d * DEG));
+  const x = Math.round(fk.ee[0]), y = Math.round(fk.ee[1]), z = Math.round(fk.ee[2]);
+  document.getElementById('slIKX').value = clamp(x, -250, 250);
+  document.getElementById('slIKY').value = clamp(y, -120, 280);
+  document.getElementById('slIKZ').value = clamp(z, 25, 260);
+  document.getElementById('numIKX').value = x;
+  document.getElementById('numIKY').value = y;
+  document.getElementById('numIKZ').value = z;
+  document.getElementById('valIKX').textContent = x + ' mm';
+  document.getElementById('valIKY').textContent = y + ' mm';
+  document.getElementById('valIKZ').textContent = z + ' mm';
+}
+
+function syncJointSliders() {
+  for (let i = 0; i < 4; i++) {
+    const v = Math.round(state.targetDeg[i]);
+    document.getElementById('slJ' + (i + 1)).value = v;
+    document.getElementById('valJ' + (i + 1)).textContent = v + '°';
+  }
+  updateGripperUI();
+}
+
+function commandRectangularXYZ(x, y, z, pitchDeg = state.ikPitchDeg, source = 'IK') {
+  const safe = clampCartesianToSafe(x, y, z);
+  const autoP = document.getElementById('chkAutoPitch').checked;
+  const res = solveIK(safe.x, safe.y, safe.z, pitchDeg, autoP);
+  const badge = document.getElementById('ikStatus');
+  if (res.ok) {
+    state.estop = false;
+    setSafeTargetDeg(res.joints);
+    if (res.pitchUsed !== undefined) {
+      state.ikPitchDeg = res.pitchUsed;
+      document.getElementById('slIKP').value = Math.round(res.pitchUsed);
+      document.getElementById('valIKP').textContent = Math.round(res.pitchUsed) + '°';
+    }
+    badge.className = safe.violated ? 'pill bad' : 'pill ok';
+    badge.textContent = safe.violated ? '안전 경계 보정' : `도달 가능 (${source})`;
+    syncJointSliders();
+    if (source !== 'IK') syncIKInputsFromFK();
+    else {
+      document.getElementById('numIKX').value = Math.round(safe.x);
+      document.getElementById('numIKY').value = Math.round(safe.y);
+      document.getElementById('numIKZ').value = Math.round(safe.z);
+      document.getElementById('valIKX').textContent = Math.round(safe.x) + ' mm';
+      document.getElementById('valIKY').textContent = Math.round(safe.y) + ' mm';
+      document.getElementById('valIKZ').textContent = Math.round(safe.z) + ' mm';
+    }
+    sendPoseToHardware();
+    return true;
+  } else {
+    badge.className = 'pill bad';
+    badge.textContent = '도달 불가 범위';
+    state.safetyFlashTimer = 0.35;
+    return false;
+  }
+}
+
+function onIKSlider() {
+  stopAllBehaviors(false);
+  const x = +document.getElementById('slIKX').value;
+  const y = +document.getElementById('slIKY').value;
+  const z = +document.getElementById('slIKZ').value;
+  state.ikPitchDeg = +document.getElementById('slIKP').value;
+  document.getElementById('valIKP').textContent = state.ikPitchDeg + '°';
+  commandRectangularXYZ(x, y, z, state.ikPitchDeg, 'IK');
+}
+
+function onIKNumberInput() {
+  stopAllBehaviors(false);
+  const x = +document.getElementById('numIKX').value;
+  const y = +document.getElementById('numIKY').value;
+  const z = +document.getElementById('numIKZ').value;
+  commandRectangularXYZ(x, y, z, state.ikPitchDeg, 'XYZ입력');
+}
+
+function onJointSlider() {
+  stopAllBehaviors(false);
+  state.estop = false;
+  const req = [1, 2, 3, 4].map(i => +document.getElementById('slJ' + i).value);
+  setSafeTargetDeg(req);
+  syncJointSliders();
+  syncIKInputsFromFK();
+  sendPoseToHardware();
+}
+
+// Mandatory Encoder Comparison Auto-Verification Routine
+async function runEncoderVerifyTest() {
+  if (!state.wsConnected && !state.mockConnected) {
+    showToast('먼저 [5.연결·보정] 탭에서 라쿤봇 또는 Mock을 연결하세요');
+    return;
+  }
+  stopAllBehaviors();
+  addLog('SYS', '=== 🔍 직교좌표 ↔ 엔코더 자동 비교 검증 시작 ===');
+  const fk0 = computeFK(PRESETS.home.slice(0, 4).map(d => d * DEG));
+  const [x0, y0, z0] = fk0.ee;
+  const pts = [
+    { name: 'Home(0,Y0,Z0)', x: 0, y: Math.round(y0), z: Math.round(z0) },
+    { name: 'X +40mm (오른쪽)', x: 40, y: Math.round(y0), z: Math.round(z0) },
+    { name: 'Y +30mm (Home전방)', x: 0, y: Math.round(y0 + 30), z: Math.round(z0) },
+    { name: 'Z +30mm (위쪽)', x: 0, y: Math.round(y0), z: Math.round(z0 + 30) }
+  ];
+  for (const pt of pts) {
+    commandRectangularXYZ(pt.x, pt.y, pt.z, -45, '검증'); sendPoseToHardware(true);
+    await new Promise(r => setTimeout(r, 1400));
+    const fkEnc = computeFK(state.hwEncDeg.map(d => d * DEG));
+    const fkCmd = computeFK(state.targetDeg.map(d => d * DEG));
+    const dNorm = Math.hypot(fkCmd.ee[0] - fkEnc.ee[0], fkCmd.ee[1] - fkEnc.ee[1], fkCmd.ee[2] - fkEnc.ee[2]);
+    addLog('RX', `[검증] ${pt.name}: 목표(${fkCmd.ee.map(v=>v.toFixed(0)).join(',')}) vs 엔코더(${fkEnc.ee.map(v=>v.toFixed(0)).join(',')}) | 오차=${dNorm.toFixed(1)}mm`);
+  }
+  showToast('🔍 직교좌표↔엔코더 비교 검증 완료! [5.연결·보정] 로그 확인');
+}
+
+
+async function runControlSelfTest() {
+  if (!state.wsConnected && !state.mockConnected) {
+    showToast('먼저 브리지 [연결] 또는 [Mock]을 켜세요');
+    return;
+  }
+  stopAllBehaviors();
+  addLog('SYS', '=== 🩺 라쿤봇 제어 전체 자가진단 시작 ===');
+  sendQuickCmd('beep');
+  addLog('SYS', '1/4 Beep 전송');
+  await new Promise(r => setTimeout(r, 700));
+
+  toggleGripper();
+  addLog('SYS', '2/4 그리퍼 토글 전송');
+  await new Promise(r => setTimeout(r, 900));
+
+  setSafeTargetDeg([15, -25, -70, 5]);
+  syncJointSliders(); syncIKInputsFromFK();
+  sendPoseToHardware(true);
+  addLog('SYS', '3/4 J1 +15도 이동 전송');
+  await new Promise(r => setTimeout(r, 1500));
+
+  goHome();
+  addLog('SYS', '4/4 Home 복귀 전송 — 자가진단 완료');
+  showToast('🩺 제어 자가진단 완료! TX/RX 로그를 확인하세요');
+}
+
+// Axis Sign & Offset Calibration
+function flipAxisSign(i) {
+  state.axisSign[i] *= -1;
+  document.getElementById('btnSign' + i).textContent = `J${i+1}: ${state.axisSign[i] > 0 ? '+1' : '-1'}`;
+  addLog('SYS', `J${i+1} 축 방향 부호를 ${state.axisSign[i] > 0 ? '+1' : '-1'}로 변경`);
+}
+function calibrateHomeZero() {
+  if (!state.hasRealFeedback) { showToast('실제 라쿤봇 연결 후 사용하세요'); return; }
+  for (let i = 0; i < 4; i++) {
+    state.axisOffset[i] = PRESETS.home[i] - state.hwEncRawDeg[i] * state.axisSign[i];
+  }
+  showToast('🎯 현재 실제 로봇팔 엔코더를 Home 기준점으로 보정했습니다');
+  addLog('SYS', '오프셋 보정 완료: ' + state.axisOffset.map(v => v.toFixed(1)).join(', '));
+}
+function resetCalibration() {
+  state.axisSign = [1, 1, 1, 1];
+  state.axisOffset = [0, 0, 0, 0];
+  for (let i = 0; i < 4; i++) document.getElementById('btnSign' + i).textContent = `J${i+1}: +1`;
+  showToast('축 보정이 초기화되었습니다');
+}
+
+// ============================================================
+// 6. GEMINI TEXT CONTROL & GEMINI VISION + PC WEBCAM CV
+// ============================================================
+let keyFetchTimer = null;
+
+function resolveEndpointMode(apiKey) {
+  const sel = document.getElementById('geminiEndpoint').value;
+  if (sel === 'AISTUDIO' || sel === 'VERTEX') return sel;
+  // Vertex AI Express Mode keys typically start with "AQ."
+  return apiKey.startsWith('AQ.') ? 'VERTEX' : 'AISTUDIO';
+}
+
+function buildGenerateUrl(endpointMode, model, apiKey) {
+  const cleanModel = model.replace(/^models\//, '');
+  if (endpointMode === 'VERTEX') {
+    return `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  }
+  return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+}
+
+function populateModelSelect(modelList, preferredModel = null) {
+  const sel = document.getElementById('geminiModel');
+  const prev = preferredModel || sel.value || localStorage.getItem('miniswan_gemini_model') || 'gemini-2.5-flash';
+  sel.innerHTML = '';
+  modelList.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m.id;
+    opt.textContent = m.label || m.id;
+    sel.appendChild(opt);
+  });
+  if (modelList.some(m => m.id === prev)) sel.value = prev;
+  else if (modelList.length > 0) sel.value = modelList[0].id;
+  saveGeminiConfig();
+}
+
+function callBridgeAIProxy(payload, timeoutMs = 25000) {
+  return new Promise((resolve, reject) => {
+    if (!state.wsConnected || !state.ws || state.ws.readyState !== 1) {
+      reject(new Error('WS_NOT_CONNECTED'));
+      return;
+    }
+    const req_id = 'ai_' + (state.aiReqSeq++);
+    const timer = setTimeout(() => {
+      if (state.aiPending[req_id]) {
+        delete state.aiPending[req_id];
+        reject(new Error('브리지 AI 응답 시간 초과'));
+      }
+    }, timeoutMs);
+    state.aiPending[req_id] = {
+      resolve: (data) => { clearTimeout(timer); resolve(data); },
+      reject: (err) => { clearTimeout(timer); reject(err); }
+    };
+    state.ws.send(JSON.stringify({ ...payload, req_id }));
+  });
+}
+
+async function fetchModelsForKey(silent = false) {
+  const apiKey = document.getElementById('geminiApiKey').value.trim();
+  const btn = document.getElementById('btnFetchModels');
+  const badge = document.getElementById('geminiBadge');
+  if (apiKey.length < 10) {
+    if (!silent) showToast('API 키를 먼저 입력해 주세요');
+    updateGeminiBadge();
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ 조회 중...';
+  badge.className = 'pill info';
+  badge.textContent = '모델 조회 중...';
+
+  const mode = resolveEndpointMode(apiKey);
+  try {
+    // 0) If Python WS bridge is connected, use bridge proxy to bypass browser CORS completely!
+    if (state.wsConnected && state.ws && state.ws.readyState === 1) {
+      const res = await callBridgeAIProxy({ type: 'ai_probe', api_key: apiKey, endpoint_mode: mode }, 20000);
+      if (Array.isArray(res.models) && res.models.length > 0) {
+        if (res.endpoint_mode === 'VERTEX') document.getElementById('geminiEndpoint').value = 'VERTEX';
+        else if (res.endpoint_mode === 'AISTUDIO') document.getElementById('geminiEndpoint').value = 'AISTUDIO';
+        populateModelSelect(res.models);
+        badge.className = 'pill ok';
+        badge.textContent = `${res.endpoint_mode === 'VERTEX' ? 'Vertex' : 'Gemini'} 프록시 (${res.models.length}개)`;
+        if (!silent) addAILog(`브리지 프록시로 키 확인 완료! 사용 가능 모델 ${res.models.length}개 로드됨.`);
+        return;
+      } else {
+        throw new Error(res.error || '사용 가능한 모델을 찾지 못했습니다.');
+      }
+    }
+
+    // 1) Try standard Gemini API (AI Studio) model list if AISTUDIO
+    if (mode === 'AISTUDIO') {
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+      const data = await resp.json();
+      if (resp.ok && Array.isArray(data.models)) {
+        const usable = data.models
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map(m => ({ id: m.name.replace(/^models\//, ''), label: `${m.name.replace(/^models\//, '')}` }))
+          .filter(m => m.id.includes('gemini'))
+          .sort((a, b) => {
+            const rank = (s) => s.includes('2.5-flash') ? 0 : s.includes('2.5-pro') ? 1 : s.includes('2.0-flash') ? 2 : 3;
+            return rank(a.id) - rank(b.id) || a.id.localeCompare(b.id);
+          });
+        if (usable.length > 0) {
+          populateModelSelect(usable);
+          badge.className = 'pill ok';
+          badge.textContent = `Gemini API (${usable.length}개 모델)`;
+          if (!silent) addAILog(`API 키 확인 완료! 사용 가능한 모델 ${usable.length}개를 불러왔습니다.`);
+          return;
+        }
+      }
+      // If AI Studio list failed and user is on AUTO, fall through to Vertex Express probe
+      if (document.getElementById('geminiEndpoint').value !== 'AUTO') {
+        throw new Error(data?.error?.message || 'Gemini API 모델 목록 조회 실패');
+      }
+    }
+
+    // 2) Vertex AI Express Mode (AQ. keys) — probe supported publisher models
+    const candidates = [
+      'gemini-2.5-flash',
+      'gemini-2.5-pro',
+      'gemini-2.5-flash-lite',
+      'gemini-2.0-flash',
+      'gemini-2.0-flash-lite'
+    ];
+    const verified = [];
+    for (const m of candidates) {
+      try {
+        const url = buildGenerateUrl('VERTEX', m, apiKey);
+        const r = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: 'ok' }] }],
+            generationConfig: { maxOutputTokens: 1 }
+          })
+        });
+        if (r.ok) verified.push({ id: m, label: `${m} (Vertex ✓)` });
+      } catch {}
+    }
+
+    if (verified.length > 0) {
+      document.getElementById('geminiEndpoint').value = 'VERTEX';
+      populateModelSelect(verified);
+      badge.className = 'pill ok';
+      badge.textContent = `Vertex Express (${verified.length}개 확인)`;
+      if (!silent) addAILog(`Vertex AI Express 키 확인 완료! 동작 확인된 모델 ${verified.length}개 선택 가능.`);
+    } else {
+      // Fallback list so user can still test manually
+      populateModelSelect(candidates.map(id => ({ id, label: `${id} (Vertex)` })));
+      badge.className = 'pill bad';
+      badge.textContent = '키 권한/모델 확인 필요';
+      if (!silent) addAILog('자동 조회에서 응답한 모델이 없습니다. API 키 권한 또는 엔드포인트 설정을 확인해 주세요.');
+    }
+  } catch (err) {
+    badge.className = 'pill bad';
+    badge.textContent = '조회 오류';
+    if (!silent) addAILog('모델 조회 오류: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🔄 모델 조회';
+  }
+}
+
+function onApiKeyInput() {
+  saveGeminiConfig();
+  clearTimeout(keyFetchTimer);
+  const k = document.getElementById('geminiApiKey').value.trim();
+  if (k.length >= 20) {
+    keyFetchTimer = setTimeout(() => fetchModelsForKey(false), 600);
+  }
+}
+
+function loadGeminiConfig() {
+  const k = localStorage.getItem('miniswan_gemini_key') || '';
+  const m = localStorage.getItem('miniswan_gemini_model') || 'gemini-2.5-flash';
+  const ep = localStorage.getItem('miniswan_gemini_endpoint') || 'AUTO';
+  document.getElementById('geminiApiKey').value = k;
+  document.getElementById('geminiEndpoint').value = ep;
+  document.getElementById('geminiModel').value = m;
+  updateGeminiBadge();
+  if (k.length >= 20) fetchModelsForKey(true);
+}
+
+function saveGeminiConfig() {
+  localStorage.setItem('miniswan_gemini_key', document.getElementById('geminiApiKey').value.trim());
+  localStorage.setItem('miniswan_gemini_model', document.getElementById('geminiModel').value);
+  localStorage.setItem('miniswan_gemini_endpoint', document.getElementById('geminiEndpoint').value);
+  updateGeminiBadge();
+}
+
+function updateGeminiBadge() {
+  const k = document.getElementById('geminiApiKey').value.trim();
+  const hasKey = k.length > 10;
+  const b = document.getElementById('geminiBadge');
+  b.className = hasKey ? 'pill ok' : 'pill pink';
+  b.textContent = hasKey ? (resolveEndpointMode(k) === 'VERTEX' ? 'Vertex Express 준비' : 'Gemini API 준비') : 'API 키 입력 필요';
+}
+
+function addAILog(msg) {
+  const box = document.getElementById('aiLog');
+  const div = document.createElement('div');
+  div.className = 'log-ai';
+  div.textContent = `[Gemini] ${msg}`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function quickAI(text) {
+  document.getElementById('aiCommandInput').value = text;
+  runGeminiTextControl();
+}
+
+function buildGeminiSystemPrompt() {
+  const fk = computeFK(state.targetDeg.map(d => d * DEG));
+  const encFk = computeFK(state.hwEncDeg.map(d => d * DEG));
+  return `You are the Gemini AI motion controller for a 4-DOF RaccoonBot robotic arm.
+Coordinate System (STRICT):
+- Rectangular Cartesian (X, Y, Z) in mm.
+- Origin (0,0,0) = Axis 1 base center.
+- +Y = Robot Home forward direction (J1=0 deg). +X = Right. +Z = Upward.
+- Safe workspace: radius 65..285mm, Z 25..260mm, yaw +-118 deg.
+- Joint limits (deg): J1[-120,120], J2[-90,30], J3[-150,0], J4[-105,105].
+- Gripper: 0 (closed) or 100 (open).
+Current target XYZ: [${fk.ee.map(v=>Math.round(v)).join(', ')}], target joints: [${state.targetDeg.map(v=>Math.round(v)).join(', ')}].
+Current real encoder XYZ: [${encFk.ee.map(v=>Math.round(v)).join(', ')}], encoder joints: [${state.hwEncDeg.map(v=>Math.round(v)).join(', ')}].
+Learned poses: ${JSON.stringify(state.learnedPoses)}.
+
+Return ONLY a valid JSON object with this exact schema (no markdown):
+{
+  "explanation": "brief Korean summary of what you saw/planned",
+  "steps": [
+    {"xyz": [x, y, z], "pitch": -45, "gripper": 0, "dur": 0.9}
+    OR
+    {"joints": [j1, j2, j3, j4], "gripper": 100, "dur": 0.9}
+  ]
+}`;
+}
+
+function executeAIPlan(planObj) {
+  if (planObj.explanation) addAILog(planObj.explanation);
+  const rawSteps = Array.isArray(planObj) ? planObj : (planObj.steps || []);
+  const resolved = [];
+  for (const st of rawSteps) {
+    let joints = null;
+    if (Array.isArray(st.xyz) && st.xyz.length >= 3) {
+      const safe = clampCartesianToSafe(st.xyz[0], st.xyz[1], st.xyz[2]);
+      const ik = solveIK(safe.x, safe.y, safe.z, st.pitch ?? -45, true);
+      if (ik.ok) joints = ik.joints;
+    } else if (Array.isArray(st.joints) && st.joints.length >= 4) {
+      joints = st.joints;
+    }
+    if (joints) resolved.push({ joints, gripper: st.gripper, dur: st.dur || 0.85 });
+  }
+  if (resolved.length > 0) {
+    startMotionSequence(resolved, 'GEMINI_AI', false);
+    addAILog(`${resolved.length}단계 실행 시작`);
+  } else {
+    addAILog('실행 가능한 안전 궤적이 생성되지 않았습니다.');
+  }
+}
+
+async function callGeminiAPI(userText, base64Jpeg = null) {
+  const apiKey = document.getElementById('geminiApiKey').value.trim();
+  const model = document.getElementById('geminiModel').value;
+  if (!apiKey) {
+    showToast('Gemini API 키를 먼저 입력해 주세요');
+    addAILog('Gemini API 키가 비어 있습니다. 키를 입력하면 Gemini 텍스트/영상 제어가 즉시 동작합니다.');
+    return null;
+  }
+  const parts = [{ text: buildGeminiSystemPrompt() + '\n\nUser request: ' + userText }];
+  if (base64Jpeg) {
+    parts.push({ inline_data: { mime_type: 'image/jpeg', data: base64Jpeg } });
+  }
+  const endpointMode = resolveEndpointMode(apiKey);
+  const url = buildGenerateUrl(endpointMode, model, apiKey);
+  let data;
+  if (state.wsConnected && state.ws && state.ws.readyState === 1) {
+    data = await callBridgeAIProxy({
+      type: 'ai_generate',
+      url,
+      body: { contents: [{ role: 'user', parts }] }
+    }, 30000);
+  } else {
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ role: 'user', parts }] })
+    });
+    data = await resp.json();
+  }
+  if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  const match = text.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+  if (!match) throw new Error('JSON 응답 파싱 실패: ' + text.slice(0, 100));
+  return JSON.parse(match[0]);
+}
+
+async function runGeminiTextControl() {
+  const text = document.getElementById('aiCommandInput').value.trim();
+  if (!text) return;
+  addAILog(`요청 전송: "${text}"`);
+  try {
+    const plan = await callGeminiAPI(text, null);
+    if (plan) executeAIPlan(plan);
+  } catch (err) {
+    addAILog('오류: ' + err.message);
+  }
+}
+
+// PC Webcam Vision Engine (Gemini Vision + Real-Time Color/Object CV + Motion Mimic)
+const vision = {
+  camOn: false, stream: null,
+  geminiLoopTimer: null,
+  colorTrackActive: false,
+  customRGB: [220, 40, 40],
+  prevFrame: null, cx: 0.5, cy: 0.5,
+  busyGemini: false,
+  lockFrames: 0
+};
+
+async function togglePCCamera() {
+  if (vision.camOn) { stopPCCamera(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 180 } });
+    vision.stream = stream;
+    const vid = document.getElementById('visionVideo');
+    vid.srcObject = stream;
+    await vid.play();
+    vision.camOn = true;
+    document.getElementById('visionWrap').style.display = 'block';
+    document.getElementById('btnCamToggle').textContent = '⏹ PC 카메라 끄기';
+    document.getElementById('visionBadge').className = 'pill ok';
+    document.getElementById('visionBadge').textContent = '카메라 켜짐';
+    onVisionModeChange(); showToast('📷 컴퓨터 카메라 연결 완료!');
+  } catch (err) {
+    showToast('컴퓨터 카메라 권한을 허용해 주세요: ' + err.message);
+  }
+}
+
+function stopPCCamera() {
+  vision.camOn = false;
+  vision.colorTrackActive = false;
+  if (vision.geminiLoopTimer) { clearInterval(vision.geminiLoopTimer); vision.geminiLoopTimer = null; }
+  if (vision.stream) { vision.stream.getTracks().forEach(t => t.stop()); vision.stream = null; }
+  document.getElementById('visionWrap').style.display = 'none';
+  document.getElementById('btnCamToggle').textContent = '📷 PC 카메라 켜기';
+  document.getElementById('visionBadge').className = 'pill info';
+  document.getElementById('visionBadge').textContent = '카메라 꺼짐';
+  document.getElementById('btnVisionLoop').textContent = '🔄 2.5초 자동 추적';
+  document.getElementById('btnColorTrackToggle').textContent = '▶ 색상 추적 시작';
+}
+
+function onVisionModeChange() {
+  const m = document.getElementById('visionMode').value;
+  document.getElementById('visionGeminiPanel').style.display = m === 'GEMINI_VISION' ? 'flex' : 'none';
+  document.getElementById('visionColorPanel').style.display = m === 'COLOR_TRACK' ? 'flex' : 'none';
+  if (m === 'MOTION_MIMIC' && vision.camOn) {
+    stopAllBehaviors(false);
+    state.activeBehavior = 'VISION_MOTION';
+    document.getElementById('hudAction').textContent = '움직임 닮은 제어';
+  }
+}
+
+async function runGeminiVisionOnce() {
+  if (!vision.camOn) { await togglePCCamera(); if (!vision.camOn) return; }
+  if (vision.busyGemini) return;
+  vision.busyGemini = true;
+  try {
+    const cvs = document.getElementById('visionCanvas');
+    const dataUrl = cvs.toDataURL('image/jpeg', 0.72);
+    const b64 = dataUrl.split(',')[1];
+    const prompt = document.getElementById('visionPrompt').value.trim() || '화면의 물체를 인식하고 로봇팔을 이동시켜줘';
+    addAILog('📷 PC 카메라 프레임 → Gemini Vision 분석 중...');
+    const plan = await callGeminiAPI(
+      prompt + ' (Image left=-X, image right=+X, image top=+Z, image bottom=lower Z, object closer=larger Y~210mm, farther=Y~150mm)',
+      b64
+    );
+    if (plan) executeAIPlan(plan);
+  } catch (err) {
+    addAILog('Gemini Vision 오류: ' + err.message);
+  } finally {
+    vision.busyGemini = false;
+  }
+}
+
+function toggleGeminiVisionLoop() {
+  if (vision.geminiLoopTimer) {
+    clearInterval(vision.geminiLoopTimer); vision.geminiLoopTimer = null;
+    document.getElementById('btnVisionLoop').textContent = '🔄 2.5초 자동 추적';
+    return;
+  }
+  runGeminiVisionOnce();
+  vision.geminiLoopTimer = setInterval(runGeminiVisionOnce, 2500);
+  document.getElementById('btnVisionLoop').textContent = '⏹ 자동 추적 중지';
+}
+
+function toggleColorTracking() {
+  if (vision.colorTrackActive) {
+    vision.colorTrackActive = false;
+    document.getElementById('btnColorTrackToggle').textContent = '▶ 색상 추적 시작';
+    if (state.activeBehavior === 'VISION_COLOR') state.activeBehavior = 'MANUAL';
+    return;
+  }
+  if (!vision.camOn) { showToast('먼저 PC 카메라를 켜세요'); return; }
+  stopAllBehaviors(false);
+  vision.colorTrackActive = true;
+  state.activeBehavior = 'VISION_COLOR';
+  document.getElementById('btnColorTrackToggle').textContent = '⏹ 색상 추적 중지';
+  document.getElementById('hudAction').textContent = '영상 색상 추적';
+}
+
+function pickColorFromCanvas(e) {
+  if (!vision.camOn) return;
+  const cvs = document.getElementById('visionCanvas');
+  const rect = cvs.getBoundingClientRect();
+  const x = Math.floor(((e.clientX - rect.left) / rect.width) * cvs.width);
+  const y = Math.floor(((e.clientY - rect.top) / rect.height) * cvs.height);
+  const px = cvs.getContext('2d').getImageData(x, y, 1, 1).data;
+  vision.customRGB = [px[0], px[1], px[2]];
+  document.getElementById('trackColorPreset').value = 'CUSTOM';
+  showToast(`🎨 추적 색상 선택됨: RGB(${px[0]}, ${px[1]}, ${px[2]})`);
+}
+
+function matchesTargetColor(r, g, b, preset) {
+  if (preset === 'RED') return r > 145 && r > g * 1.45 && r > b * 1.45;
+  if (preset === 'GREEN') return g > 125 && g > r * 1.3 && g > b * 1.3;
+  if (preset === 'BLUE') return b > 130 && b > r * 1.35 && b > g * 1.2;
+  if (preset === 'YELLOW') return r > 150 && g > 140 && b < 95;
+  const [cr, cg, cb] = vision.customRGB;
+  return (Math.abs(r - cr) + Math.abs(g - cg) + Math.abs(b - cb)) < 95;
+}
+
+function updateVisionFrame() {
+  if (!vision.camOn) return;
+  const vid = document.getElementById('visionVideo');
+  const cvs = document.getElementById('visionCanvas');
+  const ctx = cvs.getContext('2d', { willReadFrequently: true });
+  ctx.save(); ctx.scale(-1, 1); ctx.drawImage(vid, -cvs.width, 0, cvs.width, cvs.height); ctx.restore();
+
+  const mode = document.getElementById('visionMode').value;
+  if (mode === 'COLOR_TRACK' && vision.colorTrackActive) {
+    const preset = document.getElementById('trackColorPreset').value;
+    const data = ctx.getImageData(0, 0, cvs.width, cvs.height).data;
+    let sumX = 0, sumY = 0, cnt = 0, minX = 999, maxX = 0, minY = 999, maxY = 0;
+    for (let y = 0; y < cvs.height; y += 3) {
+      for (let x = 0; x < cvs.width; x += 3) {
+        const idx = (y * cvs.width + x) * 4;
+        if (matchesTargetColor(data[idx], data[idx + 1], data[idx + 2], preset)) {
+          sumX += x; sumY += y; cnt++;
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (cnt > 18) {
+      const cx = sumX / cnt, cy = sumY / cnt;
+      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2;
+      ctx.strokeRect(minX, minY, maxX - minX, maxY - minY);
+      ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.stroke();
+
+      // Map image (cx, cy, area) to Rectangular (X, Y, Z)
+      const nx = (cx / cvs.width) * 2 - 1;       // -1..+1 -> X right
+      const nz = 1 - (cy / cvs.height);          // 0..1 -> Z up
+      const tx = clamp(nx * 165, -170, 170);
+      const tz = clamp(55 + nz * 175, 45, 235);
+      const ty = clamp(150 + Math.min(cnt / 450, 1) * 70, 145, 225);
+      commandRectangularXYZ(tx, ty, tz, -35, 'CV추적');
+      document.getElementById('visionTrackInfo').textContent = `포착됨! 직교목표: X=${Math.round(tx)}, Y=${Math.round(ty)}, Z=${Math.round(tz)} mm`;
+
+      if (document.getElementById('chkAutoGrip').checked && Math.abs(nx) < 0.15) {
+        vision.lockFrames++;
+        if (vision.lockFrames === 18 && state.gripper >= 50) toggleGripper();
+      } else vision.lockFrames = 0;
+    } else {
+      document.getElementById('visionTrackInfo').textContent = '물체 탐색 중...';
+    }
+  } else if (mode === 'MOTION_MIMIC' && state.activeBehavior === 'VISION_MOTION') {
+    const img = ctx.getImageData(0, 0, cvs.width, cvs.height).data;
+    if (vision.prevFrame) {
+      let sumX = 0, sumY = 0, cnt = 0;
+      for (let y = 0; y < cvs.height; y += 4) {
+        for (let x = 0; x < cvs.width; x += 4) {
+          const i = (y * cvs.width + x) * 4;
+          if (Math.abs(img[i] - vision.prevFrame[i]) + Math.abs(img[i+1] - vision.prevFrame[i+1]) > 52) {
+            sumX += x; sumY += y; cnt++;
+          }
+        }
+      }
+      if (cnt > 20) {
+        vision.cx += ((sumX / cnt) / cvs.width - vision.cx) * 0.25;
+        vision.cy += ((sumY / cnt) / cvs.height - vision.cy) * 0.25;
+        const tx = (vision.cx * 2 - 1) * 160;
+        const tz = 60 + (1 - vision.cy) * 165;
+        commandRectangularXYZ(tx, 175, tz, -35, '닮은제어');
+      }
+      ctx.strokeStyle = '#ec4899'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(vision.cx * cvs.width, vision.cy * cvs.height, 10, 0, Math.PI * 2); ctx.stroke();
+    }
+    vision.prevFrame = new Uint8ClampedArray(img);
+  }
+}
+
+// ============================================================
+// 7. POSE LEARNING, IMITATION, DANCE & MUSIC FREE DANCE
+// ============================================================
+function renderLearnedPoses() {
+  document.getElementById('poseCount').textContent = state.learnedPoses.length + '개';
+  document.getElementById('learnedPoseList').innerHTML = state.learnedPoses.map((p, i) => `
+    <div class="list-item">
+      <span style="cursor:pointer; flex:1;" onclick="gotoLearnedPose(${i})">
+        <b style="color:#93c5fd;">${p.name}</b>
+        <span style="color:var(--muted); font-family:monospace;"> [${p.joints.map(v=>Math.round(v)).join(',')}]</span>
+      </span>
+      <button class="btn sm" style="padding:2px 6px;" onclick="gotoLearnedPose(${i})">이동</button>
+      <button class="btn sm" style="padding:2px 6px;" onclick="state.learnedPoses.splice(${i},1);renderLearnedPoses()">×</button>
+    </div>
+  `).join('');
+}
+function learnCurrentPose() {
+  const el = document.getElementById('poseNameInput');
+  const name = el.value.trim() || ('자세_' + (state.learnedPoses.length + 1));
+  state.learnedPoses.push({ name, joints: state.targetDeg.slice(), gripper: state.gripper });
+  el.value = ''; renderLearnedPoses(); showToast(`🎓 '${name}' 저장 완료`);
+}
+function learnFromRealRobot() {
+  if (!state.hasRealFeedback && !state.mockConnected) { showToast('먼저 라쿤봇/Mock을 연결하세요'); return; }
+  const el = document.getElementById('poseNameInput');
+  const name = el.value.trim() || ('실제자세_' + (state.learnedPoses.length + 1));
+  state.learnedPoses.push({ name, joints: state.hwEncDeg.slice(), gripper: state.gripper });
+  el.value = ''; renderLearnedPoses(); showToast(`📡 실제자세 '${name}' 저장`);
+}
+function gotoLearnedPose(i) {
+  const p = state.learnedPoses[i]; if (!p) return;
+  stopAllBehaviors(false);
+  startMotionSequence([{ joints: p.joints, gripper: p.gripper, dur: 0.85 }], 'POSE_SEQ', false);
+}
+function clearLearnedPoses() { state.learnedPoses = []; renderLearnedPoses(); }
+
+function startMotionSequence(steps, name, loop = false) {
+  state.estop = false; state.activeBehavior = name;
+  state.seqQueue = steps; state.seqIdx = 0; state.seqT = 0; state.seqLoop = loop;
+  state.seqStartDeg = state.targetDeg.slice();
+  document.getElementById('hudAction').textContent = name;
+}
+function togglePoseSequence() {
+  if (state.activeBehavior === 'POSE_SEQ') { stopAllBehaviors(); return; }
+  if (state.learnedPoses.length < 1) return;
+  startMotionSequence(state.learnedPoses.map(p => ({ joints: p.joints, gripper: p.gripper, dur: 1.0 })), 'POSE_SEQ', true);
+  document.getElementById('btnPlayPoses').textContent = '⏹ 정지';
+}
+
+// Imitation Learning (BC MLP)
+const imitation = { recording: false, demoFrames: [], trained: false, model: new MLPPolicy(4, 14, 4), replayT: 0 };
+function imitationFeatures(u) { return [Math.sin(u * Math.PI * 2), Math.cos(u * Math.PI * 2), u * 2 - 1, (u * 2 - 1) ** 2]; }
+function toggleDemoRecord() {
+  imitation.recording = !imitation.recording;
+  const btn = document.getElementById('btnRecDemo');
+  if (imitation.recording) {
+    imitation.demoFrames = []; imitation.trained = false;
+    btn.textContent = '⏹ 녹화 중지'; btn.className = 'btn danger';
+  } else {
+    btn.textContent = '⏺ 시연 녹화 시작'; btn.className = 'btn warn';
+    const n = imitation.demoFrames.length;
+    imitation.demoFrames.forEach((f, idx) => f.u = n > 1 ? idx / (n - 1) : 0);
+    document.getElementById('imitationBadge').textContent = `시연 ${n}프레임`;
+  }
+}
+function clearDemoData() { imitation.recording = false; imitation.demoFrames = []; imitation.trained = false; document.getElementById('imitationBadge').textContent = '시연 0프레임'; }
+function trainImitationModel() {
+  const frames = imitation.demoFrames;
+  if (frames.length < 8) { showToast('1초 이상 시연을 녹화하세요'); return; }
+  const m = imitation.model; m.reset();
+  for (let ep = 0; ep < 160; ep++) {
+    for (let s = 0; s < frames.length; s += Math.max(1, Math.floor(frames.length / 40))) {
+      const f = frames[s], x = imitationFeatures(f.u);
+      const t = f.joints.map((deg, i) => clamp((deg - (LIMITS[i].min + LIMITS[i].max)/2) / ((LIMITS[i].max - LIMITS[i].min)/2), -0.98, 0.98));
+      const h = new Float32Array(m.hidDim); let idx = 0;
+      for (let j = 0; j < m.hidDim; j++) { let sum = 0; for (let i = 0; i < m.inDim; i++) sum += x[i] * m.params[idx++]; h[j] = Math.tanh(sum + m.params[idx++]); }
+      const w2 = idx, out = new Float32Array(m.outDim);
+      for (let k = 0; k < m.outDim; k++) { let sum = 0; for (let j = 0; j < m.hidDim; j++) sum += h[j] * m.params[idx++]; out[k] = Math.tanh(sum + m.params[idx++]); }
+      const dOut = out.map((o, k) => 2 * (o - t[k]) * (1 - o * o)), dH = new Float32Array(m.hidDim);
+      idx = w2;
+      for (let k = 0; k < m.outDim; k++) { for (let j = 0; j < m.hidDim; j++) { dH[j] += dOut[k] * m.params[idx]; m.params[idx++] -= 0.08 * dOut[k] * h[j]; } m.params[idx++] -= 0.08 * dOut[k]; }
+      idx = 0;
+      for (let j = 0; j < m.hidDim; j++) { const dh = dH[j] * (1 - h[j]*h[j]); for (let i = 0; i < m.inDim; i++) m.params[idx++] -= 0.08 * dh * x[i]; m.params[idx++] -= 0.08 * dh; }
+    }
+  }
+  imitation.trained = true;
+  document.getElementById('imitationBadge').textContent = '학습 완료';
+  showToast('🧠 닮은 학습 완료!');
+}
+function toggleImitationReplay() {
+  if (state.activeBehavior === 'IMITATION') { stopAllBehaviors(); return; }
+  if (!imitation.trained) { showToast('먼저 닮은 모델을 학습하세요'); return; }
+  stopAllBehaviors(false); state.activeBehavior = 'IMITATION'; imitation.replayT = 0;
+  document.getElementById('btnPlayImitation').textContent = '⏹ 정지';
+  document.getElementById('hudAction').textContent = '닮은 동작 재생';
+}
+
+// Dance & Music Free Dance
+let dancePhase = 0;
+function toggleDanceMode() {
+  if (state.activeBehavior === 'DANCE') { stopAllBehaviors(); return; }
+  stopAllBehaviors(false); state.activeBehavior = 'DANCE'; dancePhase = 0;
+  document.getElementById('btnDanceToggle').textContent = '⏹ 율동 정지';
+  document.getElementById('danceBadge').className = 'pill pink'; document.getElementById('danceBadge').textContent = '율동 중';
+  document.getElementById('hudAction').textContent = '율동 모드';
+}
+function updateDanceMode(dt) {
+  if (state.activeBehavior !== 'DANCE') return;
+  const bpm = +document.getElementById('slBPM').value, amp = (+document.getElementById('slDanceAmp').value) / 100;
+  const style = document.getElementById('danceStyle').value;
+  dancePhase += dt * (bpm / 60) * Math.PI;
+  let j = [0, -25, -70, 5];
+  if (style === 'wave') j = [Math.sin(dancePhase*0.5)*65*amp, -30+Math.sin(dancePhase)*28*amp, -70+Math.sin(dancePhase-0.9)*38*amp, Math.sin(dancePhase-1.8)*50*amp];
+  else if (style === 'hiphop') { const b = Math.abs(Math.sin(dancePhase*2)); j = [Math.sin(dancePhase*0.5)*55*amp, -15-b*35*amp, -95+b*42*amp, -20+Math.sin(dancePhase*2)*35*amp]; }
+  else if (style === 'greet') j = [Math.sin(dancePhase*0.7)*40*amp, -40+Math.sin(dancePhase*1.4)*25*amp, -55+Math.cos(dancePhase*1.4)*30*amp, Math.sin(dancePhase*2.8)*55*amp];
+  else if (style === 'conductor') j = [Math.sin(dancePhase)*55*amp, -42+Math.cos(dancePhase*2)*24*amp, -55+Math.sin(dancePhase*2)*28*amp, Math.cos(dancePhase)*35*amp];
+  else if (style === 'heart') {
+    const t = dancePhase * 0.75;
+    const hx = 16 * Math.pow(Math.sin(t), 3) * 6.5 * amp;
+    const hz = 150 + (13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t)) * 3.8 * amp;
+    const ik = solveIK(hx, 185, hz, -20, true);
+    if (ik.ok) j = ik.joints;
+  }
+  setSafeTargetDeg(j); syncJointSliders(); syncIKInputsFromFK(); sendPoseToHardware();
+}
+
+const music = { ctx: null, analyser: null, data: null, micStream: null, synthTimer: null, active: false, phase: 0, beatCooldown: 0 };
+function ensureAudioCtx() {
+  if (!music.ctx) {
+    music.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    music.analyser = music.ctx.createAnalyser(); music.analyser.fftSize = 256; music.analyser.smoothingTimeConstant = 0.76;
+    music.data = new Uint8Array(music.analyser.frequencyBinCount);
+  }
+  if (music.ctx.state === 'suspended') music.ctx.resume();
+}
+async function startMicMusicDance() {
+  try {
+    stopMusicDance(false); ensureAudioCtx();
+    music.micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    music.ctx.createMediaStreamSource(music.micStream).connect(music.analyser);
+    activateMusicMode('🎤 마이크 율동');
+  } catch (e) { showToast('마이크 권한 필요: ' + e.message); }
+}
+function loadAudioFile(e) {
+  const f = e.target.files[0]; if (!f) return;
+  stopMusicDance(false); ensureAudioCtx();
+  const p = document.getElementById('audioPlayer'); p.style.display = 'block'; p.src = URL.createObjectURL(f);
+  if (!p._src) { p._src = music.ctx.createMediaElementSource(p); p._src.connect(music.analyser); music.analyser.connect(music.ctx.destination); }
+  p.play(); activateMusicMode('📁 음악 파일 율동');
+}
+function toggleSynthBeat() {
+  if (music.synthTimer) { stopMusicDance(); return; }
+  stopMusicDance(false); ensureAudioCtx(); music.analyser.connect(music.ctx.destination);
+  let step = 0; const notes = [130.8, 164.8, 196, 220, 261.6, 196, 164.8, 293.7];
+  music.synthTimer = setInterval(() => {
+    const now = music.ctx.currentTime;
+    if (step % 2 === 0) {
+      const o = music.ctx.createOscillator(), g = music.ctx.createGain();
+      o.frequency.setValueAtTime(140, now); o.frequency.exponentialRampToValueAtTime(38, now + 0.14);
+      g.gain.setValueAtTime(0.5, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      o.connect(g); g.connect(music.analyser); o.start(now); o.stop(now + 0.17);
+    }
+    const o2 = music.ctx.createOscillator(), g2 = music.ctx.createGain();
+    o2.type = 'triangle'; o2.frequency.setValueAtTime(notes[step % notes.length], now);
+    g2.gain.setValueAtTime(0.2, now); g2.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    o2.connect(g2); g2.connect(music.analyser); o2.start(now); o2.stop(now + 0.23); step++;
+  }, 260);
+  activateMusicMode('🥁 데모 비트 율동');
+}
+function activateMusicMode(label) {
+  stopAllBehaviors(false); music.active = true; state.activeBehavior = 'MUSIC';
+  document.getElementById('musicBadge').textContent = label; document.getElementById('hudAction').textContent = label;
+}
+function stopMusicDance(reset = true) {
+  music.active = false;
+  if (music.synthTimer) { clearInterval(music.synthTimer); music.synthTimer = null; }
+  if (music.micStream) { music.micStream.getTracks().forEach(t => t.stop()); music.micStream = null; }
+  const p = document.getElementById('audioPlayer'); if (!p.paused) p.pause();
+  document.getElementById('musicBadge').textContent = '대기';
+  if (reset && state.activeBehavior === 'MUSIC') state.activeBehavior = 'MANUAL';
+}
+function updateMusicFreeDance(dt) {
+  const cvs = document.getElementById('audioCanvas'), ctx = cvs.getContext('2d');
+  ctx.clearRect(0, 0, cvs.width, cvs.height);
+  if (!music.active || !music.analyser) return;
+  music.analyser.getByteFrequencyData(music.data);
+  const sens = +document.getElementById('slMusicSens').value;
+  let bass = 0, mid = 0, high = 0;
+  for (let i = 0; i < 8; i++) bass += music.data[i];
+  for (let i = 8; i < 33; i++) mid += music.data[i];
+  for (let i = 33; i < 90; i++) high += music.data[i];
+  bass = clamp((bass/8/255)*sens, 0, 1.3); mid = clamp((mid/25/255)*sens, 0, 1.3); high = clamp((high/57/255)*sens, 0, 1.3);
+  const bw = cvs.width / 48;
+  for (let i = 0; i < 48; i++) {
+    const h = (music.data[i*2]/255) * (cvs.height - 4);
+    ctx.fillStyle = i < 6 ? '#ec4899' : i < 20 ? '#3b82f6' : '#22d3ee';
+    ctx.fillRect(i*bw+1, cvs.height-h, bw-2, h);
+  }
+  if (state.activeBehavior !== 'MUSIC') return;
+  music.phase += dt * (2.2 + bass * 4.5 + mid * 2.5);
+  setSafeTargetDeg([
+    Math.sin(music.phase * 0.55) * (25 + mid * 65),
+    -28 - bass * 38 + Math.sin(music.phase * 1.1) * 14,
+    -72 + high * 48 * Math.cos(music.phase * 0.9) - bass * 15,
+    Math.sin(music.phase * 1.7) * (20 + high * 65)
+  ]);
+  music.beatCooldown = Math.max(0, music.beatCooldown - dt);
+  if (document.getElementById('chkBeatGrip').checked && bass > 0.68 && music.beatCooldown <= 0) {
+    toggleGripper(); music.beatCooldown = 0.3;
+  }
+  syncJointSliders(); syncIKInputsFromFK(); sendPoseToHardware();
+}
+
+function stopAllBehaviors(resetTag = true) {
+  if (state.activeBehavior === 'MUSIC') stopMusicDance(false);
+  vision.colorTrackActive = false;
+  state.seqQueue = []; state.activeBehavior = 'MANUAL';
+  document.getElementById('btnPlayPoses').textContent = '▶ 순차 재생';
+  document.getElementById('btnPlayImitation').textContent = '▶ 닮은 동작 재생';
+  document.getElementById('btnDanceToggle').textContent = '▶ 율동 시작';
+  document.getElementById('btnColorTrackToggle').textContent = '▶ 색상 추적 시작';
+  document.getElementById('danceBadge').className = 'pill info'; document.getElementById('danceBadge').textContent = '정지';
+  if (resetTag) document.getElementById('hudAction').textContent = '수동';
+}
+
+// ============================================================
+// 8. UI, HARDWARE BRIDGE (NON-BLOCKING V4) & ENCODER COMPARISON
+// ============================================================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-body').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+function setControlMode(mode) {
+  state.controlMode = mode;
+  document.getElementById('fkPanel').style.display = mode === 'FK' ? 'flex' : 'none';
+  document.getElementById('ikPanel').style.display = mode === 'IK' ? 'flex' : 'none';
+  document.getElementById('btnFK').classList.toggle('primary', mode === 'FK');
+  document.getElementById('btnIK').classList.toggle('primary', mode === 'IK');
+  if (mode === 'IK') syncIKInputsFromFK();
+}
+
+function adoptFeedbackAsTarget() {
+  if (!state.hasRealFeedback && !state.mockConnected) { showToast('라쿤봇 또는 Mock을 먼저 연결하세요'); return; }
+  stopAllBehaviors();
+  setSafeTargetDeg(state.hwEncDeg);
+  state.q = state.targetDeg.map(d => d * DEG);
+  syncJointSliders(); syncIKInputsFromFK();
+  showToast('📥 실제 엔코더 위치로 목표 동기화 완료');
+}
+function applyPreset(name) {
+  stopAllBehaviors(); state.estop = false;
+  const p = PRESETS[name];
+  setSafeTargetDeg(p.slice(0, 4)); state.gripper = p[4];
+  syncJointSliders(); syncIKInputsFromFK(); sendPoseToHardware(true);
+}
+function goHome() {
+  stopAllBehaviors(); state.estop = false;
+  const p = PRESETS.home;
+  setSafeTargetDeg(p.slice(0, 4)); state.gripper = p[4];
+  syncJointSliders(); syncIKInputsFromFK();
+  sendQuickCmd('home');
+}
+function triggerEStop() {
+  stopAllBehaviors(); state.estop = true; rlStats.training = false;
+  state.extForce = [0,0,0]; state.dq = [0,0,0,0];
+  sendQuickCmd('estop'); addLog('ERR', '⛔ E-STOP 비상 정지 발동');
+}
+function setControllerType(t) {
+  state.controllerType = t;
+  document.getElementById('btnModePD').classList.toggle('primary', t === 'PD');
+  document.getElementById('btnModeRL').classList.toggle('primary', t === 'RL');
+  document.getElementById('btnModeZero').classList.toggle('primary', t === 'ZERO');
+}
+function toggleTraining() {
+  rlStats.training = !rlStats.training;
+  if (rlStats.training) setControllerType('RL');
+  document.getElementById('btnTrainToggle').textContent = rlStats.training ? '⏸ 학습 중지' : '▶ 학습 시작';
+}
+function fastTrain(n) { setControllerType('RL'); for (let i = 0; i < n; i++) runESIteration(); }
+function resetPolicy() { policy.reset(); rlStats.iter = 0; document.getElementById('rlBadge').textContent = 'Iter 0'; }
+function applyRandomDisturbance() { const m = +document.getElementById('slForceMag').value; state.extForce = [(Math.random()-0.5)*2*m, (Math.random()-0.5)*2*m, (Math.random()-0.5)*m]; state.extTimer = 0.55; }
+
+function addLog(kind, msg) {
+  const box = document.getElementById('commLog');
+  const ts = new Date().toTimeString().slice(0, 8);
+  const cls = kind === 'TX' ? 'log-tx' : kind === 'RX' ? 'log-rx' : kind === 'ERR' ? 'log-err' : 'log-sys';
+  const div = document.createElement('div');
+  div.className = cls; div.textContent = `[${ts}] [${kind}] ${msg}`;
+  box.appendChild(div); box.scrollTop = box.scrollHeight;
+  while (box.children.length > 90) box.removeChild(box.firstChild);
+}
+
+function updateHWBadge() {
+  const b = document.getElementById('hwBadge'), t = document.getElementById('hwBadgeText'), p = document.getElementById('wsState');
+  if (state.wsConnected) {
+    b.className = 'status-badge connected'; t.textContent = '라쿤봇 연결됨';
+    p.className = 'pill ok'; p.textContent = '연결됨'; document.getElementById('btnWSConnect').textContent = '연결 해제';
+  } else if (state.mockConnected) {
+    b.className = 'status-badge mock'; t.textContent = '가상 라쿤봇 (Mock)';
+    p.className = 'pill info'; p.textContent = 'Mock 모드';
+  } else {
+    b.className = 'status-badge'; t.textContent = '연결 안 됨';
+    p.className = 'pill bad'; p.textContent = '대기 중'; document.getElementById('btnWSConnect').textContent = '연결';
+  }
+}
+
+function updateHWFeedbackUI(battery, rawJoints, xyz = null) {
+  state.hasRealFeedback = true;
+  state.hwBattery = battery;
+  state.hwEncRawDeg = rawJoints;
+  state.hwEncDeg = rawJoints.map((v, i) => v * state.axisSign[i] + state.axisOffset[i]);
+  state.hwRealXYZ = (Array.isArray(xyz) && xyz.length >= 3) ? xyz : null;
+  if (state.hwRealXYZ) {
+    document.getElementById('hudHwXYZ').textContent = state.hwRealXYZ.map(v => Math.round(v)).join(', ') + ' mm';
+  }
+  for (let i = 0; i < 4; i++) document.getElementById('fbJ' + (i + 1)).textContent = `(실제 ${Math.round(state.hwEncDeg[i])}°)`;
+  document.querySelectorAll('#batBar .bat-cell').forEach((c, i) => {
+    c.className = 'bat-cell' + (i < battery ? (battery === 1 ? ' low' : battery === 2 ? ' warn' : ' on') : '');
+  });
+}
+
+function toggleWS() {
+  if (state.wsConnected && state.ws) { state.ws.close(); return; }
+  const url = document.getElementById('wsUrl').value.trim();
+  addLog('SYS', `브리지 접속 시도: ${url}`);
+  try {
+    const ws = new WebSocket(url); state.ws = ws;
+    ws.onopen = () => {
+      state.wsConnected = true; state.mockConnected = false;
+      document.getElementById('chkMock').checked = false;
+      updateHWBadge(); addLog('RX', '라쿤봇 v4 브리지 연결 완료!');
+    };
+    ws.onmessage = (e) => {
+      try {
+        const msg = JSON.parse(e.data);
+        if (msg.type === 'telemetry') updateHWFeedbackUI(msg.battery ?? 3, msg.joints ?? [0,0,0,0], msg.xyz ?? null);
+        else if (msg.type === 'ai_response' && msg.req_id && state.aiPending[msg.req_id]) {
+          const { resolve, reject } = state.aiPending[msg.req_id];
+          delete state.aiPending[msg.req_id];
+          if (msg.ok) resolve(msg.data);
+          else reject(new Error(msg.error || '브리지 AI 프록시 오류'));
+        }
+        else if (msg.type === 'bridge_error') {
+          addLog('ERR', '브리지 제어 오류: ' + msg.message);
+          showToast('⚠️ 브리지 제어 오류: ' + msg.message);
+        }
+        else if (msg.type === 'bridge_info') {
+          addLog('SYS', '브리지 정보: ' + msg.message);
+        }
+        else addLog('RX', e.data);
+      } catch { addLog('RX', e.data); }
+    };
+    ws.onerror = () => addLog('ERR', '연결 실패 — PowerShell에서 py raccoon_ws_bridge.py 실행 확인');
+    ws.onclose = () => { state.wsConnected = false; state.hasRealFeedback = false; state.ws = null; updateHWBadge(); };
+  } catch (err) { addLog('ERR', err.message); }
+}
+
+function toggleMock(on) {
+  state.mockConnected = on;
+  if (on && state.ws) state.ws.close();
+  if (!on) state.hasRealFeedback = false;
+  updateHWBadge();
+}
+
+function sendPacket(obj) {
+  const str = JSON.stringify(obj);
+  if (state.wsConnected && state.ws && state.ws.readyState === 1) { state.ws.send(str); addLog('TX', str); }
+  else if (state.mockConnected) addLog('TX', str);
+}
+function sendQuickCmd(cmd) { sendPacket({ type: cmd }); }
+
+let hwTxTimer = null;
+function sendPoseToHardware(force = false) {
+  if (!document.getElementById('chkLiveSync').checked && !force) return;
+  const emit = () => {
+    hwTxTimer = null;
+    state.lastTxTime = performance.now();
+    const hwJ = state.targetDeg.map((v, i) => +clamp((v - state.axisOffset[i]) * state.axisSign[i], LIMITS[i].min, LIMITS[i].max).toFixed(1));
+    sendPacket({ type: 'move', joints: hwJ, gripper: state.gripper, speed: +document.getElementById('slSpeed').value });
+  };
+  const elapsed = performance.now() - state.lastTxTime;
+  if (force || elapsed >= 75) {
+    if (hwTxTimer) { clearTimeout(hwTxTimer); hwTxTimer = null; }
+    emit();
+  } else if (!hwTxTimer) {
+    // Trailing-edge timer: guarantees the final position is NEVER dropped!
+    hwTxTimer = setTimeout(emit, 75 - elapsed);
+  }
+}
+
+// v4 Non-Blocking Async Bridge (fixes Spacebar gripper lag + returns encoder & xyz)
+function downloadBridgeScript() {
+  const pyCode = `import asyncio
+import inspect
+import json
+import sys
+import threading
+import urllib.request
+import urllib.error
+import websockets
+from roboid import *
+
+# MiniSwan Studio v4.4 — Crash-Proof RaccoonBot Bridge + AI Proxy
+LIMITS = [(-120, 120), (-90, 30), (-150, 0), (-105, 105)]
+
+def clamp_joints(j):
+    return [max(lo, min(hi, float(v))) for v, (lo, hi) in zip(j, LIMITS)]
+
+port = sys.argv[1] if len(sys.argv) > 1 else None
+bot = Raccoon(port_name=port) if port else Raccoon()
+wait(1000)
+
+try:
+    DEGREE_SIG = str(inspect.signature(bot.degree_to))
+except Exception:
+    DEGREE_SIG = "unknown"
+
+print(f"[MiniSwan Bridge v4.4] 라쿤봇 준비 완료! degree_to{DEGREE_SIG}")
+print("[MiniSwan Bridge v4.4] WebSocket 서버 시작: ws://localhost:8765")
+
+bot_lock = threading.Lock()
+latest_move = None
+move_event = threading.Event()
+active_ws = None
+main_loop = None
+
+def notify_ui(msg_type, message):
+    if active_ws is not None and main_loop is not None:
+        try:
+            asyncio.run_coroutine_threadsafe(
+                active_ws.send(json.dumps({"type": msg_type, "message": str(message)})),
+                main_loop
+            )
+        except Exception:
+            pass
+
+def read_encoders():
+    try:
+        enc = bot.encoder()
+        if isinstance(enc, (list, tuple)) and len(enc) >= 4:
+            return [float(enc[0]), float(enc[1]), float(enc[2]), float(enc[3])]
+    except Exception:
+        pass
+    try:
+        return [float(bot.encoder(0)), float(bot.encoder(1)), float(bot.encoder(2)), float(bot.encoder(3))]
+    except Exception:
+        return [0.0, 0.0, 0.0, 0.0]
+
+def read_xyz():
+    try:
+        pos = bot.xyz()
+        if isinstance(pos, (list, tuple)) and len(pos) >= 3:
+            return [float(pos[0]), float(pos[1]), float(pos[2])]
+    except Exception:
+        pass
+    return None
+
+def safe_move_joints(j, speed):
+    """Try multiple roboid Raccoon.degree_to call conventions safely without ever crashing the worker."""
+    errors = []
+    # 1) velocity keyword or positional
+    for fn in (
+        lambda: bot.degree_to(j[0], j[1], j[2], j[3], velocity=speed),
+        lambda: bot.degree_to(j[0], j[1], j[2], j[3], speed),
+        lambda: bot.degree_to(j[0], j[1], j[2], j[3]),
+        lambda: bot.degree_to(j),
+    ):
+        try:
+            fn()
+            return True, None
+        except TypeError as e:
+            errors.append(str(e))
+        except Exception as e:
+            return False, f"{type(e).__name__}: {e}"
+    return False, " | ".join(errors[:2])
+
+def move_worker():
+    global latest_move
+    while True:
+        try:
+            move_event.wait()
+            move_event.clear()
+            item = latest_move
+            latest_move = None
+            if not item:
+                continue
+            j, speed = item
+            with bot_lock:
+                ok, err = safe_move_joints(j, speed)
+            if not ok and err:
+                print("[ERR] degree_to 실패:", err)
+                notify_ui("bridge_error", f"degree_to{DEGREE_SIG} 실패: {err}")
+        except Exception as e:
+            print("[ERR] move_worker 복구:", e)
+            notify_ui("bridge_error", f"move_worker 예외: {e}")
+
+threading.Thread(target=move_worker, daemon=True).start()
+
+async def handle_client(websocket):
+    global latest_move, active_ws, main_loop
+    active_ws = websocket
+    main_loop = asyncio.get_running_loop()
+    print("[MiniSwan Bridge v4.4] MiniSwan Studio 웹 앱 접속됨")
+    await websocket.send(json.dumps({"type": "bridge_info", "message": f"v4.4 연결됨 | degree_to{DEGREE_SIG}"}))
+
+    async def send_telemetry():
+        try:
+            while True:
+                try:
+                    bat = bot.battery_state()
+                except Exception:
+                    bat = 3
+                data = {
+                    "type": "telemetry",
+                    "connected": True,
+                    "battery": bat if isinstance(bat, (int, float)) else 3,
+                    "joints": read_encoders(),
+                    "xyz": read_xyz(),
+                }
+                await websocket.send(json.dumps(data))
+                await asyncio.sleep(0.1)
+        except Exception:
+            pass
+
+    telemetry_task = asyncio.create_task(send_telemetry())
+
+    try:
+        async for message in websocket:
+            cmd = json.loads(message)
+            action = cmd.get("type") or cmd.get("cmd")
+
+            def run_locked(fn):
+                with bot_lock:
+                    fn()
+
+            if action == "beep":
+                await asyncio.to_thread(bot.beep)
+            elif action == "home":
+                print("[CMD] init_pose()")
+                latest_move = None
+                await asyncio.to_thread(run_locked, bot.init_pose)
+            elif action == "estop":
+                print("[CMD] stop()")
+                latest_move = None
+                await asyncio.to_thread(bot.stop)  # Immediate stop without waiting on lock
+            elif action == "gripper":
+                is_open = bool(cmd.get("open", cmd.get("gripper", 0) >= 50))
+                print(f"[CMD] gripper -> {'OPEN' if is_open else 'CLOSE'}")
+                fn = bot.open_gripper if is_open else bot.close_gripper
+                await asyncio.to_thread(run_locked, fn)
+                await websocket.send(json.dumps({"type": "ack", "cmd": "gripper", "open": is_open}))
+            elif action == "ai_probe":
+                req_id = cmd.get("req_id")
+                api_key = cmd.get("api_key", "")
+                ep_mode = cmd.get("endpoint_mode", "VERTEX" if api_key.startswith("AQ.") else "AISTUDIO")
+
+                def do_probe():
+                    if ep_mode == "AISTUDIO":
+                        try:
+                            u = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
+                            with urllib.request.urlopen(u, timeout=10) as r:
+                                d = json.loads(r.read().decode("utf-8"))
+                            ms = [
+                                {"id": m["name"].replace("models/", ""), "label": m["name"].replace("models/", "")}
+                                for m in d.get("models", [])
+                                if "generateContent" in m.get("supportedGenerationMethods", []) and "gemini" in m.get("name", "")
+                            ]
+                            if ms:
+                                return {"endpoint_mode": "AISTUDIO", "models": ms}
+                        except Exception as e:
+                            if not api_key.startswith("AQ."):
+                                return {"endpoint_mode": "AISTUDIO", "models": [], "error": str(e)}
+
+                    candidates = ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite"]
+                    verified = []
+                    last_err = ""
+                    for m in candidates:
+                        u = f"https://aiplatform.googleapis.com/v1/publishers/google/models/{m}:generateContent?key={api_key}"
+                        body = json.dumps({"contents": [{"role": "user", "parts": [{"text": "ok"}]}], "generationConfig": {"maxOutputTokens": 1}}).encode("utf-8")
+                        req = urllib.request.Request(u, data=body, headers={"Content-Type": "application/json"})
+                        try:
+                            with urllib.request.urlopen(req, timeout=8) as r:
+                                if r.status == 200:
+                                    verified.append({"id": m, "label": f"{m} (Vertex ✓)"})
+                        except urllib.error.HTTPError as e:
+                            try:
+                                last_err = f"HTTP {e.code}: {e.read().decode('utf-8')[:160]}"
+                            except Exception:
+                                last_err = f"HTTP {e.code}"
+                        except Exception as e:
+                            last_err = str(e)
+                    return {"endpoint_mode": "VERTEX", "models": verified, "error": last_err}
+
+                try:
+                    res = await asyncio.to_thread(do_probe)
+                    await websocket.send(json.dumps({"type": "ai_response", "req_id": req_id, "ok": True, "data": res}))
+                except Exception as e:
+                    await websocket.send(json.dumps({"type": "ai_response", "req_id": req_id, "ok": False, "error": str(e)}))
+
+            elif action == "ai_generate":
+                req_id = cmd.get("req_id")
+                target_url = cmd.get("url", "")
+                body_bytes = json.dumps(cmd.get("body", {})).encode("utf-8")
+
+                def do_generate():
+                    req = urllib.request.Request(target_url, data=body_bytes, headers={"Content-Type": "application/json"})
+                    try:
+                        with urllib.request.urlopen(req, timeout=25) as r:
+                            return json.loads(r.read().decode("utf-8"))
+                    except urllib.error.HTTPError as e:
+                        err_txt = e.read().decode("utf-8", errors="ignore")
+                        try:
+                            return json.loads(err_txt)
+                        except Exception:
+                            return {"error": {"message": f"HTTP {e.code}: {err_txt[:200]}"}}
+
+                try:
+                    res = await asyncio.to_thread(do_generate)
+                    await websocket.send(json.dumps({"type": "ai_response", "req_id": req_id, "ok": True, "data": res}))
+                except Exception as e:
+                    await websocket.send(json.dumps({"type": "ai_response", "req_id": req_id, "ok": False, "error": str(e)}))
+
+            elif action in ("joints", "pose", "move"):
+                j = clamp_joints(cmd.get("joints", [0, 0, 0, 0]))
+                speed = cmd.get("speed", 60)
+                latest_move = (j, speed)
+                move_event.set()
+    except websockets.exceptions.ConnectionClosed:
+        print("[MiniSwan Bridge v4.4] 웹 앱 연결 종료됨")
+    finally:
+        telemetry_task.cancel()
+
+async def main():
+    async with websockets.serve(handle_client, "localhost", 8765):
+        await asyncio.Future()
+
+if __name__ == "__main__":
+    asyncio.run(main())
+`;
+  const blob = new Blob([pyCode], { type: 'text/x-python;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'raccoon_ws_bridge.py';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  addLog('SYS', 'raccoon_ws_bridge.py (v4.3 AI프록시+비동기/그리퍼 우선처리) 다운로드 완료');
+}
+
+// ============================================================
+// 9. MAIN LOOP & LIVE ENCODER COMPARISON HUD
+// ============================================================
+function updateEncoderComparisonHUD(fkT) {
+  document.getElementById('cmpTX').textContent = fkT.ee[0].toFixed(1);
+  document.getElementById('cmpTY').textContent = fkT.ee[1].toFixed(1);
+  document.getElementById('cmpTZ').textContent = fkT.ee[2].toFixed(1);
+  document.getElementById('cmpTJ12').textContent = `${Math.round(state.targetDeg[0])} / ${Math.round(state.targetDeg[1])}°`;
+  document.getElementById('cmpTJ34').textContent = `${Math.round(state.targetDeg[2])} / ${Math.round(state.targetDeg[3])}°`;
+
+  if (!state.hasRealFeedback && !state.mockConnected) return;
+
+  const fkE = computeFK(state.hwEncDeg.map(d => d * DEG));
+  const dx = fkT.ee[0] - fkE.ee[0], dy = fkT.ee[1] - fkE.ee[1], dz = fkT.ee[2] - fkE.ee[2];
+  const dNorm = Math.hypot(dx, dy, dz);
+  const cls = dNorm <= 8 ? 'err-ok' : dNorm <= 22 ? 'err-warn' : 'err-bad';
+
+  document.getElementById('cmpEX').textContent = fkE.ee[0].toFixed(1);
+  document.getElementById('cmpEY').textContent = fkE.ee[1].toFixed(1);
+  document.getElementById('cmpEZ').textContent = fkE.ee[2].toFixed(1);
+  document.getElementById('cmpDX').textContent = (dx >= 0 ? '+' : '') + dx.toFixed(1);
+  document.getElementById('cmpDY').textContent = (dy >= 0 ? '+' : '') + dy.toFixed(1);
+  document.getElementById('cmpDZ').textContent = (dz >= 0 ? '+' : '') + dz.toFixed(1);
+  document.getElementById('cmpDX').className = cls;
+  document.getElementById('cmpDY').className = cls;
+  document.getElementById('cmpDZ').className = cls;
+  document.getElementById('cmpDNorm').textContent = dNorm.toFixed(1) + ' mm';
+  document.getElementById('cmpDNorm').className = cls;
+
+  document.getElementById('cmpEJ12').textContent = `${Math.round(state.hwEncDeg[0])} / ${Math.round(state.hwEncDeg[1])}°`;
+  document.getElementById('cmpEJ34').textContent = `${Math.round(state.hwEncDeg[2])} / ${Math.round(state.hwEncDeg[3])}°`;
+  const dj = [0,1,2,3].map(i => Math.round(state.targetDeg[i] - state.hwEncDeg[i]));
+  document.getElementById('cmpDJ12').textContent = `${dj[0]} / ${dj[1]}°`;
+  document.getElementById('cmpDJ34').textContent = `${dj[2]} / ${dj[3]}°`;
+}
+
+let lastTime = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min((now - lastTime) / 1000, 0.033);
+  lastTime = now;
+
+  // Sequences (Pose / Gemini AI)
+  if ((state.activeBehavior === 'POSE_SEQ' || state.activeBehavior === 'GEMINI_AI') && state.seqQueue.length > 0 && !state.estop) {
+    const step = state.seqQueue[state.seqIdx];
+    state.seqT += dt / (step.dur || 0.85);
+    const s = clamp(state.seqT, 0, 1), smooth = s * s * (3 - 2 * s);
+    setSafeTargetDeg([0,1,2,3].map(i => state.seqStartDeg[i] + (step.joints[i] - state.seqStartDeg[i]) * smooth));
+    if (typeof step.gripper === 'number' && state.seqT > 0.5 && state.gripper !== step.gripper) {
+      state.gripper = step.gripper; updateGripperUI();
+      sendPacket({ type: 'gripper', gripper: state.gripper, open: state.gripper >= 50 });
+    }
+    syncJointSliders(); syncIKInputsFromFK(); sendPoseToHardware();
+    if (state.seqT >= 1.0) {
+      state.seqT = 0; state.seqStartDeg = state.targetDeg.slice(); state.seqIdx++;
+      if (state.seqIdx >= state.seqQueue.length) {
+        if (state.seqLoop) state.seqIdx = 0; else stopAllBehaviors();
+      }
+    }
+  }
+
+  // Imitation recording/replay
+  if (imitation.recording) {
+    const src = (document.getElementById('chkDemoFromHW').checked && (state.hasRealFeedback || state.mockConnected)) ? state.hwEncDeg : state.targetDeg;
+    imitation.demoFrames.push({ u: 0, joints: src.slice(), gripper: state.gripper });
+  }
+  if (state.activeBehavior === 'IMITATION' && imitation.trained && !state.estop) {
+    imitation.replayT = (imitation.replayT + dt * 0.25) % 1.0;
+    const pred = imitation.model.forward(imitationFeatures(imitation.replayT));
+    setSafeTargetDeg(pred.map((v, i) => (LIMITS[i].min + LIMITS[i].max)/2 + v * (LIMITS[i].max - LIMITS[i].min)/2));
+    syncJointSliders(); syncIKInputsFromFK(); sendPoseToHardware();
+  }
+
+  if (!state.estop) {
+    updateVisionFrame();
+    updateDanceMode(dt);
+    updateMusicFreeDance(dt);
+    if (state.extTimer > 0) { state.extTimer -= dt; if (state.extTimer <= 0) state.extForce = [0,0,0]; }
+    stepPhysics(state, state.targetDeg.map(d => d * DEG), state.extForce, 1/60, state.controllerType);
+    if (rlStats.training) runESIteration();
+  }
+
+  if (state.mockConnected) {
+    for (let i = 0; i < 4; i++) state.mockEncDeg[i] += (state.targetDeg[i] - state.mockEncDeg[i]) * Math.min(1, dt * 5.0);
+    const fkM = computeFK(state.mockEncDeg.map(d => d * DEG));
+    updateHWFeedbackUI(3, state.mockEncDeg, fkM.ee);
+  }
+
+  // Visuals
+  const useDirect = document.getElementById('chkDirectFeedback').checked && (state.hasRealFeedback || state.mockConnected);
+  const fk = computeFK(useDirect ? state.hwEncDeg.map(d => d * DEG) : state.q);
+  const fkT = computeFK(state.targetDeg.map(d => d * DEG));
+
+  const v0 = mmToScene(fk.p0), v1 = mmToScene(fk.p1), v2 = mmToScene(fk.p2), v3 = mmToScene(fk.ee);
+  jointSpheres[0].position.copy(v0); jointSpheres[1].position.copy(v1);
+  jointSpheres[2].position.copy(v2); jointSpheres[3].position.copy(v3);
+  alignCylinder(linkMeshes[0], v0, v1); alignCylinder(linkMeshes[1], v1, v2); alignCylinder(linkMeshes[2], v2, v3);
+
+  gripperGroup.position.copy(v3);
+  gripperGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3().subVectors(v3, v2).normalize());
+  const open = 0.07 + (state.gripper / 100) * 0.16;
+  fingerL.position.set(-open, 0, 0.16); fingerR.position.set(open, 0, 0.16);
+  woodBlock.visible = state.gripper < 48; woodBlock.position.set(0, 0, 0.18);
+
+  const showGhost = document.getElementById('chkShowGhost').checked && (state.hasRealFeedback || state.mockConnected) && !useDirect;
+  ghostGroup.visible = showGhost;
+  if (showGhost) {
+    const fkG = computeFK(state.hwEncDeg.map(d => d * DEG));
+    const g0 = mmToScene(fkG.p0), g1 = mmToScene(fkG.p1), g2 = mmToScene(fkG.p2), g3 = mmToScene(fkG.ee);
+    ghostJoints[0].position.copy(g0); ghostJoints[1].position.copy(g1);
+    ghostJoints[2].position.copy(g2); ghostJoints[3].position.copy(g3);
+    alignCylinder(ghostLinks[0], g0, g1); alignCylinder(ghostLinks[1], g1, g2); alignCylinder(ghostLinks[2], g2, g3);
+  }
+
+  const vt = mmToScene(fkT.ee);
+  tolSphere.position.copy(vt);
+  ctrlReticle.visible = state.ctrlPressed;
+  if (state.ctrlPressed) { ctrlReticle.position.copy(vt); ctrlReticle.lookAt(camera.position); }
+
+  const sPill = document.getElementById('safetyPill');
+  if (state.safetyFlashTimer > 0) {
+    state.safetyFlashTimer -= dt;
+    container.classList.add('safety-flash'); safeRingMat.color.setHex(0xef4444);
+    sPill.className = 'live-pill safety-warn'; sPill.textContent = '🛡️ 가동범위 외 차단!';
+  } else {
+    container.classList.remove('safety-flash'); safeRingMat.color.setHex(0x10b981);
+    sPill.className = 'live-pill safety-ok'; sPill.textContent = '🛡️ 가동범위 안전';
+  }
+
+  updateEncoderComparisonHUD(fkT);
+
+  camera.position.set(
+    camTarget.x + camDist * Math.sin(camPhi) * Math.sin(camTheta),
+    camTarget.y + camDist * Math.cos(camPhi),
+    camTarget.z + camDist * Math.sin(camPhi) * Math.cos(camTheta)
+  );
+  camera.lookAt(camTarget);
+  renderer.render(scene, camera);
+}
+
+loadGeminiConfig();
+renderLearnedPoses();
+syncJointSliders();
+syncIKInputsFromFK();
+updateHWBadge();
+addLog('SYS', 'MiniSwan Studio v4.4 준비 완료! 직교좌표(원점=1축, +Y=Home) & Space 그리퍼 수정 완료.');
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
