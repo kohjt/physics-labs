@@ -2,5 +2,6 @@
 *.docx
 *.md
 !README.md
+!SECURITY.md
 Thumbs.db
 desktop.ini
