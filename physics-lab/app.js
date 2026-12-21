@@ -425,11 +425,11 @@ function renderExt() {
   const box = $("#ext-list");
   if (!box) return;
   box.innerHTML = EXT_APPS.map(x => `
-    <div class="card" style="cursor:pointer" onclick="window.open('../${x.app}/index.html','_blank')">
+    <div class="card" style="cursor:pointer" onclick="window.open('../${x.app}/index.html','_blank','noopener')">
       <div class="card-top"><span class="lvl">확장</span><span class="badge app">🧲 자체 개발</span></div>
       <div class="card-name">${x.icon} ${x.name}</div>
       <div class="card-meta">${x.desc}</div>
-      <div class="card-foot"><button class="btn small open" onclick="event.stopPropagation();window.open('../${x.app}/index.html','_blank')">실험실 열기 →</button></div>
+      <div class="card-foot"><button class="btn small open" onclick="event.stopPropagation();window.open('../${x.app}/index.html','_blank','noopener')">실험실 열기 →</button></div>
     </div>`).join("");
 }
 

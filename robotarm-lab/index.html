@@ -2,6 +2,9 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com https://aiplatform.googleapis.com ws://localhost:* ws://127.0.0.1:* wss://localhost:* wss://127.0.0.1:*; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MiniSwan Studio v4.4 — Gemini 텍스트/영상 인식 · 직교좌표(XYZ) 엔코더 비교 · Space 그리퍼</title>
   <script src="vendor/three.min.js"></script>
@@ -270,7 +273,24 @@
     }
     #visionCanvas { width: 100%; height: 165px; display: block; object-fit: cover; cursor: crosshair; }
     #audioCanvas { width: 100%; height: 70px; border-radius: 7px; background: #090d16; border: 1px solid var(--border); display: block; }
-  </style>
+
+/* Mobile layout: stack viewport and control panel */
+@media (max-width: 760px) {
+  header { height: auto; padding: 6px 10px; flex-wrap: wrap; }
+  .brand { font-size: 12.5px; gap: 6px; }
+  .brand small { display: none; }
+  .header-right { flex-wrap: wrap; gap: 5px; }
+  .header-right .btn, .estop-btn { font-size: 10px; padding: 4px 7px; }
+  .workspace { flex-direction: column; }
+  #viewport { flex: 0 0 40vh; min-height: 240px; }
+  aside { width: 100%; max-height: 52vh; border-left: 0; border-top: 1px solid var(--border); }
+  .hud-top-left { display: none; }
+  .hud-card { min-width: 0; width: 100%; }
+  .hint-pill, .axis-legend { display: none; }
+  .tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .tab-btn { font-size: 10px; padding: 8px 1px; }
+}
+</style>
 </head>
 <body>
   <header>
@@ -473,6 +493,7 @@
             <input type="password" id="geminiApiKey" placeholder="API 키 입력 (AIza... 또는 AQ....)" oninput="onApiKeyInput()" />
             <button id="btnFetchModels" class="btn cyan sm" style="white-space:nowrap;" onclick="fetchModelsForKey()">🔄 모델 조회</button>
           </div>
+          <div style="font-size:10.5px; color:var(--muted);">🔒 API 키는 sessionStorage(탭 종료 시 삭제)에만 보관되며, 입력 중 자동 전송하지 않습니다.</div>
           <div class="row">
             <select id="geminiEndpoint" style="width:138px;" onchange="saveGeminiConfig()">
               <option value="AUTO">엔드포인트: 자동</option>
@@ -654,19 +675,25 @@
       <div class="tab-body" id="tab-hw">
         <div class="section">
           <div class="section-hdr">
-            <span>1. 실제 라쿤봇 브리지 (WebSocket · v4.3 AI프록시+비동기)</span>
+            <span>1. 실제 라쿤봇 브리지 (WebSocket · v4.5 토큰 인증)</span>
             <span id="wsState" class="pill bad">대기 중</span>
           </div>
           <div class="row">
             <input type="text" id="wsUrl" value="ws://localhost:8765" />
             <button id="btnWSConnect" class="btn primary" style="white-space:nowrap;" onclick="toggleWS()">연결</button>
           </div>
+          <div class="row">
+            <input type="password" id="wsToken" placeholder="브리지 접속 토큰 (실행 시 콘솔에 표시)" autocomplete="off" />
+          </div>
           <div class="grid-2">
-            <button class="btn success" onclick="downloadBridgeScript()">⬇ 브리지 (v4.4) 다운로드</button>
+            <button class="btn success" onclick="downloadBridgeScript()">⬇ 브리지 (v4.5) 다운로드</button>
             <button class="btn warn" onclick="runControlSelfTest()">🩺 제어 전체 자가진단</button>
           </div>
-          <div style="font-size:11px; color:var(--muted);">
-            PowerShell 실행: <code style="color:#93c5fd;">py raccoon_ws_bridge.py</code>
+          <div style="font-size:11px; color:var(--muted); line-height:1.5;">
+            PowerShell 실행: <code style="color:#93c5fd;">py raccoon_ws_bridge.py</code><br>
+            실행 직후 표시되는 <b>접속 토큰</b>을 위 칸에 입력해야 연결됩니다. 토큰은 탭에만 보관됩니다.<br>
+            보안을 위해 로컬·사설망 origin과 올바른 토큰만 연결을 허용합니다.<br>
+            ⚠️ GitHub Pages(HTTPS)에서는 브라우저 보안 정책으로 <code>ws://localhost</code> 연결이 차단될 수 있습니다. 이 경우 HTML 파일을 내려받아 로컬에서 열어 사용하세요.
           </div>
         </div>
 
@@ -752,6 +779,14 @@ const SAFE_ZONE = {
   yawMaxDeg: 118
 };
 
+function isOutsideSafe(fk) {
+  if (!fk || !Array.isArray(fk.ee)) return false;
+  const [x, y, z] = fk.ee;
+  const r = Math.hypot(x, y);
+  const yaw = Math.abs(Math.atan2(x, y) * RAD);
+  return z < SAFE_ZONE.zMin || z > SAFE_ZONE.zMax || r < SAFE_ZONE.rMin || r > SAFE_ZONE.rMax || yaw > SAFE_ZONE.yawMaxDeg;
+}
+
 const L_SHOULDER_Z = 72; // J2 height above Axis 1 origin (mm)
 const L1 = 115;
 const L2 = 110;
@@ -759,7 +794,7 @@ const L3 = 70;
 const SCALE = 0.01;
 
 const PRESETS = {
-  home:  [0, -25, -70, 5, 0],
+  home:  [0, 8.04, -87.89, -39.07, 0],
   ready: [0, -15, -85, -10, 100],
   pick:  [28, 12, -105, -25, 100],
   place: [-35, 8, -95, -20, 0],
@@ -769,11 +804,11 @@ const PRESETS = {
 const state = {
   controlMode: 'IK',
   controllerType: 'PD',
-  targetDeg: [0, -25, -70, 5],
-  lastSafeDeg: [0, -25, -70, 5],
+  targetDeg: [0, 8.04, -87.89, -39.07],
+  lastSafeDeg: [0, 8.04, -87.89, -39.07],
   gripper: 0,
   ikPitchDeg: -45,
-  q: [0, -25 * DEG, -70 * DEG, 5 * DEG],
+  q: [0, 8.04 * DEG, -87.89 * DEG, -39.07 * DEG],
   dq: [0, 0, 0, 0],
   extForce: [0, 0, 0],
   extTimer: 0,
@@ -792,19 +827,46 @@ const state = {
     { name: '왼쪽집기', joints: [-45, 10, -102, -22], gripper: 0 },
     { name: '오른쪽놓기', joints: [45, 10, -102, -22], gripper: 100 }
   ],
-  seqQueue: [], seqIdx: 0, seqT: 0, seqLoop: false, seqStartDeg: [0, -25, -70, 5],
+  seqQueue: [], seqIdx: 0, seqT: 0, seqLoop: false, seqStartDeg: [0, 8.04, -87.89, -39.07],
   // Hardware
-  ws: null, wsConnected: false, mockConnected: false, lastTxTime: 0,
+  ws: null, wsConnected: false, wsAuthOk: false, mockConnected: false, lastTxTime: 0,
   aiPending: {}, aiReqSeq: 1,
   hasRealFeedback: false,
-  hwEncRawDeg: [0, -25, -70, 5],
-  hwEncDeg: [0, -25, -70, 5],
+  hwEncRawDeg: [0, 8.04, -87.89, -39.07],
+  hwEncDeg: [0, 8.04, -87.89, -39.07],
   hwRealXYZ: null,
   hwBattery: 3,
-  mockEncDeg: [0, -25, -70, 5]
+  mockEncDeg: [0, 8.04, -87.89, -39.07]
 };
+const _storedPoses = loadLearnedPoses();
+if (_storedPoses) state.learnedPoses = _storedPoses;
 
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+function saveLearnedPoses() {
+  try { localStorage.setItem('miniswan_poses', JSON.stringify(state.learnedPoses)); } catch (e) {}
+}
+function loadLearnedPoses() {
+  try {
+    const arr = JSON.parse(localStorage.getItem('miniswan_poses') || 'null');
+    if (!Array.isArray(arr)) return null;
+    return arr
+      .filter(p => p && typeof p.name === 'string' && Array.isArray(p.joints) && p.joints.length >= 4)
+      .slice(0, 40)
+      .map(p => ({
+        name: String(p.name).slice(0, 40),
+        joints: p.joints.slice(0, 4).map(Number),
+        gripper: Number(p.gripper) || 0
+      }))
+      .filter(p => p.joints.every(Number.isFinite));
+  } catch (e) { return null; }
+}
 
 function showToast(msg) {
   const t = document.getElementById('toast');
@@ -1421,17 +1483,17 @@ function resolveEndpointMode(apiKey) {
   return apiKey.startsWith('AQ.') ? 'VERTEX' : 'AISTUDIO';
 }
 
-function buildGenerateUrl(endpointMode, model, apiKey) {
+function buildGenerateUrl(endpointMode, model) {
   const cleanModel = model.replace(/^models\//, '');
   if (endpointMode === 'VERTEX') {
-    return `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    return `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(cleanModel)}:generateContent`;
   }
-  return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent`;
 }
 
 function populateModelSelect(modelList, preferredModel = null) {
   const sel = document.getElementById('geminiModel');
-  const prev = preferredModel || sel.value || localStorage.getItem('miniswan_gemini_model') || 'gemini-2.5-flash';
+  const prev = preferredModel || sel.value || sessionStorage.getItem('miniswan_gemini_model') || 'gemini-2.5-flash';
   sel.innerHTML = '';
   modelList.forEach(m => {
     const opt = document.createElement('option');
@@ -1500,7 +1562,7 @@ async function fetchModelsForKey(silent = false) {
 
     // 1) Try standard Gemini API (AI Studio) model list if AISTUDIO
     if (mode === 'AISTUDIO') {
-      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models`, { headers: { 'x-goog-api-key': apiKey } });
       const data = await resp.json();
       if (resp.ok && Array.isArray(data.models)) {
         const usable = data.models
@@ -1536,10 +1598,10 @@ async function fetchModelsForKey(silent = false) {
     const verified = [];
     for (const m of candidates) {
       try {
-        const url = buildGenerateUrl('VERTEX', m, apiKey);
+        const url = buildGenerateUrl('VERTEX', m);
         const r = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: 'ok' }] }],
             generationConfig: { maxOutputTokens: 1 }
@@ -1574,28 +1636,23 @@ async function fetchModelsForKey(silent = false) {
 
 function onApiKeyInput() {
   saveGeminiConfig();
-  clearTimeout(keyFetchTimer);
-  const k = document.getElementById('geminiApiKey').value.trim();
-  if (k.length >= 20) {
-    keyFetchTimer = setTimeout(() => fetchModelsForKey(false), 600);
-  }
+  updateGeminiBadge();
 }
 
 function loadGeminiConfig() {
-  const k = localStorage.getItem('miniswan_gemini_key') || '';
-  const m = localStorage.getItem('miniswan_gemini_model') || 'gemini-2.5-flash';
-  const ep = localStorage.getItem('miniswan_gemini_endpoint') || 'AUTO';
+  const k = sessionStorage.getItem('miniswan_gemini_key') || '';
+  const m = sessionStorage.getItem('miniswan_gemini_model') || 'gemini-2.5-flash';
+  const ep = sessionStorage.getItem('miniswan_gemini_endpoint') || 'AUTO';
   document.getElementById('geminiApiKey').value = k;
   document.getElementById('geminiEndpoint').value = ep;
   document.getElementById('geminiModel').value = m;
   updateGeminiBadge();
-  if (k.length >= 20) fetchModelsForKey(true);
 }
 
 function saveGeminiConfig() {
-  localStorage.setItem('miniswan_gemini_key', document.getElementById('geminiApiKey').value.trim());
-  localStorage.setItem('miniswan_gemini_model', document.getElementById('geminiModel').value);
-  localStorage.setItem('miniswan_gemini_endpoint', document.getElementById('geminiEndpoint').value);
+  sessionStorage.setItem('miniswan_gemini_key', document.getElementById('geminiApiKey').value.trim());
+  sessionStorage.setItem('miniswan_gemini_model', document.getElementById('geminiModel').value);
+  sessionStorage.setItem('miniswan_gemini_endpoint', document.getElementById('geminiEndpoint').value);
   updateGeminiBadge();
 }
 
@@ -1683,18 +1740,19 @@ async function callGeminiAPI(userText, base64Jpeg = null) {
     parts.push({ inline_data: { mime_type: 'image/jpeg', data: base64Jpeg } });
   }
   const endpointMode = resolveEndpointMode(apiKey);
-  const url = buildGenerateUrl(endpointMode, model, apiKey);
+  const url = buildGenerateUrl(endpointMode, model);
   let data;
   if (state.wsConnected && state.ws && state.ws.readyState === 1) {
     data = await callBridgeAIProxy({
       type: 'ai_generate',
       url,
+      api_key: apiKey,
       body: { contents: [{ role: 'user', parts }] }
     }, 30000);
   } else {
     const resp = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({ contents: [{ role: 'user', parts }] })
     });
     data = await resp.json();
@@ -1919,25 +1977,27 @@ function renderLearnedPoses() {
   document.getElementById('learnedPoseList').innerHTML = state.learnedPoses.map((p, i) => `
     <div class="list-item">
       <span style="cursor:pointer; flex:1;" onclick="gotoLearnedPose(${i})">
-        <b style="color:#93c5fd;">${p.name}</b>
+        <b style="color:#93c5fd;">${escapeHtml(p.name)}</b>
         <span style="color:var(--muted); font-family:monospace;"> [${p.joints.map(v=>Math.round(v)).join(',')}]</span>
       </span>
       <button class="btn sm" style="padding:2px 6px;" onclick="gotoLearnedPose(${i})">이동</button>
-      <button class="btn sm" style="padding:2px 6px;" onclick="state.learnedPoses.splice(${i},1);renderLearnedPoses()">×</button>
+      <button class="btn sm" style="padding:2px 6px;" onclick="deleteLearnedPose(${i})">×</button>
     </div>
   `).join('');
 }
 function learnCurrentPose() {
   const el = document.getElementById('poseNameInput');
-  const name = el.value.trim() || ('자세_' + (state.learnedPoses.length + 1));
+  const name = (el.value.trim() || ('자세_' + (state.learnedPoses.length + 1))).slice(0, 40);
   state.learnedPoses.push({ name, joints: state.targetDeg.slice(), gripper: state.gripper });
+  saveLearnedPoses();
   el.value = ''; renderLearnedPoses(); showToast(`🎓 '${name}' 저장 완료`);
 }
 function learnFromRealRobot() {
   if (!state.hasRealFeedback && !state.mockConnected) { showToast('먼저 라쿤봇/Mock을 연결하세요'); return; }
   const el = document.getElementById('poseNameInput');
-  const name = el.value.trim() || ('실제자세_' + (state.learnedPoses.length + 1));
+  const name = (el.value.trim() || ('실제자세_' + (state.learnedPoses.length + 1))).slice(0, 40);
   state.learnedPoses.push({ name, joints: state.hwEncDeg.slice(), gripper: state.gripper });
+  saveLearnedPoses();
   el.value = ''; renderLearnedPoses(); showToast(`📡 실제자세 '${name}' 저장`);
 }
 function gotoLearnedPose(i) {
@@ -1945,7 +2005,12 @@ function gotoLearnedPose(i) {
   stopAllBehaviors(false);
   startMotionSequence([{ joints: p.joints, gripper: p.gripper, dur: 0.85 }], 'POSE_SEQ', false);
 }
-function clearLearnedPoses() { state.learnedPoses = []; renderLearnedPoses(); }
+function deleteLearnedPose(i) {
+  state.learnedPoses.splice(i, 1);
+  saveLearnedPoses();
+  renderLearnedPoses();
+}
+function clearLearnedPoses() { state.learnedPoses = []; saveLearnedPoses(); renderLearnedPoses(); }
 
 function startMotionSequence(steps, name, loop = false) {
   state.estop = false; state.activeBehavior = name;
@@ -2210,9 +2275,12 @@ function addLog(kind, msg) {
 
 function updateHWBadge() {
   const b = document.getElementById('hwBadge'), t = document.getElementById('hwBadgeText'), p = document.getElementById('wsState');
-  if (state.wsConnected) {
+  if (state.wsConnected && state.wsAuthOk) {
     b.className = 'status-badge connected'; t.textContent = '라쿤봇 연결됨';
     p.className = 'pill ok'; p.textContent = '연결됨'; document.getElementById('btnWSConnect').textContent = '연결 해제';
+  } else if (state.ws) {
+    b.className = 'status-badge'; t.textContent = '인증 대기';
+    p.className = 'pill info'; p.textContent = '인증 대기'; document.getElementById('btnWSConnect').textContent = '연결 취소';
   } else if (state.mockConnected) {
     b.className = 'status-badge mock'; t.textContent = '가상 라쿤봇 (Mock)';
     p.className = 'pill info'; p.textContent = 'Mock 모드';
@@ -2238,19 +2306,36 @@ function updateHWFeedbackUI(battery, rawJoints, xyz = null) {
 }
 
 function toggleWS() {
-  if (state.wsConnected && state.ws) { state.ws.close(); return; }
+  if (state.ws) { state.ws.close(); return; }
   const url = document.getElementById('wsUrl').value.trim();
+  const token = document.getElementById('wsToken').value.trim();
+  if (!token) { showToast('브리지 실행 시 표시되는 접속 토큰을 입력하세요'); return; }
+  try { sessionStorage.setItem('miniswan_bridge_token', token); } catch (e) {}
   addLog('SYS', `브리지 접속 시도: ${url}`);
   try {
-    const ws = new WebSocket(url); state.ws = ws;
+    const ws = new WebSocket(url); state.ws = ws; state.wsAuthOk = false;
     ws.onopen = () => {
-      state.wsConnected = true; state.mockConnected = false;
+      state.mockConnected = false;
       document.getElementById('chkMock').checked = false;
-      updateHWBadge(); addLog('RX', '라쿤봇 v4 브리지 연결 완료!');
+      addLog('SYS', '브리지 인증 요청 전송');
+      ws.send(JSON.stringify({ type: 'auth', token }));
+      updateHWBadge();
     };
     ws.onmessage = (e) => {
       try {
         const msg = JSON.parse(e.data);
+        if (msg.type === 'auth_ok') {
+          state.wsConnected = true; state.wsAuthOk = true;
+          updateHWBadge(); addLog('RX', '브리지 인증 완료 — 제어 준비');
+          return;
+        }
+        if (msg.type === 'auth_fail') {
+          addLog('ERR', '브리지 인증 실패 — 토큰을 확인하세요');
+          showToast('브리지 인증 실패: 토큰을 확인하세요');
+          try { ws.close(); } catch (_) {}
+          return;
+        }
+        if (!state.wsAuthOk) return;
         if (msg.type === 'telemetry') updateHWFeedbackUI(msg.battery ?? 3, msg.joints ?? [0,0,0,0], msg.xyz ?? null);
         else if (msg.type === 'ai_response' && msg.req_id && state.aiPending[msg.req_id]) {
           const { resolve, reject } = state.aiPending[msg.req_id];
@@ -2268,8 +2353,14 @@ function toggleWS() {
         else addLog('RX', e.data);
       } catch { addLog('RX', e.data); }
     };
-    ws.onerror = () => addLog('ERR', '연결 실패 — PowerShell에서 py raccoon_ws_bridge.py 실행 확인');
-    ws.onclose = () => { state.wsConnected = false; state.hasRealFeedback = false; state.ws = null; updateHWBadge(); };
+    ws.onerror = () => {
+      addLog('ERR', '연결 실패 — PowerShell에서 py raccoon_ws_bridge.py 실행 확인');
+      if (location.protocol === 'https:') {
+        addLog('ERR', 'HTTPS 페이지에서는 브라우저가 로컬 브리지 연결을 차단할 수 있습니다. HTML을 로컬에서 열어 주세요.');
+        showToast('HTTPS에서는 로컬 브리지가 차단될 수 있습니다. 파일을 로컬에서 실행하세요.');
+      }
+    };
+    ws.onclose = () => { state.wsConnected = false; state.wsAuthOk = false; state.hasRealFeedback = false; state.ws = null; updateHWBadge(); };
   } catch (err) { addLog('ERR', err.message); }
 }
 
@@ -2282,7 +2373,7 @@ function toggleMock(on) {
 
 function sendPacket(obj) {
   const str = JSON.stringify(obj);
-  if (state.wsConnected && state.ws && state.ws.readyState === 1) { state.ws.send(str); addLog('TX', str); }
+  if (state.wsConnected && state.wsAuthOk && state.ws && state.ws.readyState === 1) { state.ws.send(str); addLog('TX', str); }
   else if (state.mockConnected) addLog('TX', str);
 }
 function sendQuickCmd(cmd) { sendPacket({ type: cmd }); }
@@ -2310,16 +2401,38 @@ function sendPoseToHardware(force = false) {
 function downloadBridgeScript() {
   const pyCode = `import asyncio
 import inspect
+import ipaddress
 import json
+import os
+import secrets
 import sys
 import threading
 import urllib.request
 import urllib.error
+from urllib.parse import urlparse
 import websockets
 from roboid import *
 
-# MiniSwan Studio v4.4 — Crash-Proof RaccoonBot Bridge + AI Proxy
+# MiniSwan Bridge v4.5 — 토큰 인증 + Crash-Proof RaccoonBot Bridge + AI Proxy
 LIMITS = [(-120, 120), (-90, 30), (-150, 0), (-105, 105)]
+TOKEN = os.environ.get("MINISWAN_TOKEN") or secrets.token_urlsafe(12)
+ALLOWED_AI_HOSTS = {"generativelanguage.googleapis.com", "aiplatform.googleapis.com"}
+ALLOW_ANY_ORIGIN = os.environ.get("MINISWAN_ALLOW_ANY_ORIGIN") == "1"
+
+def origin_allowed(origin):
+    """Allow file://(null), localhost, GitHub Pages, and private LAN origins."""
+    if not origin or origin == "null":
+        return True
+    try:
+        parsed = urlparse(origin)
+        if parsed.scheme not in ("http", "https"):
+            return False
+        host = (parsed.hostname or "").lower()
+        if host in ("localhost", "127.0.0.1", "::1", "kohjt.github.io"):
+            return True
+        return ipaddress.ip_address(host).is_private
+    except Exception:
+        return False
 
 def clamp_joints(j):
     return [max(lo, min(hi, float(v))) for v, (lo, hi) in zip(j, LIMITS)]
@@ -2333,8 +2446,10 @@ try:
 except Exception:
     DEGREE_SIG = "unknown"
 
-print(f"[MiniSwan Bridge v4.4] 라쿤봇 준비 완료! degree_to{DEGREE_SIG}")
-print("[MiniSwan Bridge v4.4] WebSocket 서버 시작: ws://localhost:8765")
+print(f"[MiniSwan Bridge v4.5] 라쿤봇 준비 완료! degree_to{DEGREE_SIG}")
+print(f"[MiniSwan Bridge v4.5] 접속 토큰: {TOKEN}")
+print("[MiniSwan Bridge v4.5] 웹앱의 '브리지 접속 토큰' 칸에 위 값을 입력하세요.")
+print("[MiniSwan Bridge v4.5] WebSocket 서버 시작: ws://localhost:8765")
 
 bot_lock = threading.Lock()
 latest_move = None
@@ -2416,10 +2531,39 @@ threading.Thread(target=move_worker, daemon=True).start()
 
 async def handle_client(websocket):
     global latest_move, active_ws, main_loop
+    origin = None
+    try:
+        origin = websocket.request_headers.get("Origin")
+    except Exception:
+        pass
+    print(f"[MiniSwan Bridge v4.5] 접속 요청 origin={origin or '(none)'} — 토큰 인증 대기")
+    if not ALLOW_ANY_ORIGIN and not origin_allowed(origin):
+        print("[MiniSwan Bridge v4.5] 허용되지 않은 Origin — 연결 거부")
+        try:
+            await websocket.close(code=1008)
+        except Exception:
+            pass
+        return
+    try:
+        raw = await asyncio.wait_for(websocket.recv(), timeout=10)
+        msg = json.loads(raw)
+        if msg.get("type") != "auth" or not secrets.compare_digest(str(msg.get("token", "")), TOKEN):
+            await websocket.send(json.dumps({"type": "auth_fail"}))
+            print("[MiniSwan Bridge v4.5] 인증 실패 — 연결 종료")
+            await websocket.close(code=1008)
+            return
+    except Exception as e:
+        print("[MiniSwan Bridge v4.5] 인증 시간 초과/오류:", e)
+        try:
+            await websocket.close(code=1008)
+        except Exception:
+            pass
+        return
     active_ws = websocket
     main_loop = asyncio.get_running_loop()
-    print("[MiniSwan Bridge v4.4] MiniSwan Studio 웹 앱 접속됨")
-    await websocket.send(json.dumps({"type": "bridge_info", "message": f"v4.4 연결됨 | degree_to{DEGREE_SIG}"}))
+    await websocket.send(json.dumps({"type": "auth_ok"}))
+    print("[MiniSwan Bridge v4.5] 인증 완료 — 제어 연결 수립")
+    await websocket.send(json.dumps({"type": "bridge_info", "message": f"v4.5 연결됨 | degree_to{DEGREE_SIG}"}))
 
     async def send_telemetry():
         try:
@@ -2475,8 +2619,9 @@ async def handle_client(websocket):
                 def do_probe():
                     if ep_mode == "AISTUDIO":
                         try:
-                            u = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
-                            with urllib.request.urlopen(u, timeout=10) as r:
+                            u = "https://generativelanguage.googleapis.com/v1beta/models"
+                            req = urllib.request.Request(u, headers={"x-goog-api-key": api_key})
+                            with urllib.request.urlopen(req, timeout=10) as r:
                                 d = json.loads(r.read().decode("utf-8"))
                             ms = [
                                 {"id": m["name"].replace("models/", ""), "label": m["name"].replace("models/", "")}
@@ -2493,9 +2638,9 @@ async def handle_client(websocket):
                     verified = []
                     last_err = ""
                     for m in candidates:
-                        u = f"https://aiplatform.googleapis.com/v1/publishers/google/models/{m}:generateContent?key={api_key}"
+                        u = f"https://aiplatform.googleapis.com/v1/publishers/google/models/{m}:generateContent"
                         body = json.dumps({"contents": [{"role": "user", "parts": [{"text": "ok"}]}], "generationConfig": {"maxOutputTokens": 1}}).encode("utf-8")
-                        req = urllib.request.Request(u, data=body, headers={"Content-Type": "application/json"})
+                        req = urllib.request.Request(u, data=body, headers={"Content-Type": "application/json", "x-goog-api-key": api_key})
                         try:
                             with urllib.request.urlopen(req, timeout=8) as r:
                                 if r.status == 200:
@@ -2518,10 +2663,18 @@ async def handle_client(websocket):
             elif action == "ai_generate":
                 req_id = cmd.get("req_id")
                 target_url = cmd.get("url", "")
+                api_key = cmd.get("api_key", "")
+                parsed = urlparse(target_url)
+                if parsed.scheme != "https" or parsed.hostname not in ALLOWED_AI_HOSTS:
+                    await websocket.send(json.dumps({"type": "ai_response", "req_id": req_id, "ok": False, "error": "허용되지 않은 AI URL"}))
+                    continue
                 body_bytes = json.dumps(cmd.get("body", {})).encode("utf-8")
 
                 def do_generate():
-                    req = urllib.request.Request(target_url, data=body_bytes, headers={"Content-Type": "application/json"})
+                    headers = {"Content-Type": "application/json"}
+                    if api_key:
+                        headers["x-goog-api-key"] = api_key
+                    req = urllib.request.Request(target_url, data=body_bytes, headers=headers)
                     try:
                         with urllib.request.urlopen(req, timeout=25) as r:
                             return json.loads(r.read().decode("utf-8"))
@@ -2544,12 +2697,12 @@ async def handle_client(websocket):
                 latest_move = (j, speed)
                 move_event.set()
     except websockets.exceptions.ConnectionClosed:
-        print("[MiniSwan Bridge v4.4] 웹 앱 연결 종료됨")
+        print("[MiniSwan Bridge v4.5] 웹 앱 연결 종료됨")
     finally:
         telemetry_task.cancel()
 
 async def main():
-    async with websockets.serve(handle_client, "localhost", 8765):
+    async with websockets.serve(handle_client, "localhost", 8765, max_size=2_000_000):
         await asyncio.Future()
 
 if __name__ == "__main__":
@@ -2684,10 +2837,14 @@ function animate(now) {
   if (state.ctrlPressed) { ctrlReticle.position.copy(vt); ctrlReticle.lookAt(camera.position); }
 
   const sPill = document.getElementById('safetyPill');
+  const outsideSafe = isOutsideSafe(fkT);
   if (state.safetyFlashTimer > 0) {
     state.safetyFlashTimer -= dt;
     container.classList.add('safety-flash'); safeRingMat.color.setHex(0xef4444);
     sPill.className = 'live-pill safety-warn'; sPill.textContent = '🛡️ 가동범위 외 차단!';
+  } else if (outsideSafe) {
+    container.classList.add('safety-flash'); safeRingMat.color.setHex(0xef4444);
+    sPill.className = 'live-pill safety-warn'; sPill.textContent = '🛡️ 가동범위 외 — 이동 제한';
   } else {
     container.classList.remove('safety-flash'); safeRingMat.color.setHex(0x10b981);
     sPill.className = 'live-pill safety-ok'; sPill.textContent = '🛡️ 가동범위 안전';
@@ -2705,6 +2862,10 @@ function animate(now) {
 }
 
 loadGeminiConfig();
+try {
+  const savedToken = sessionStorage.getItem('miniswan_bridge_token');
+  if (savedToken) document.getElementById('wsToken').value = savedToken;
+} catch (e) {}
 renderLearnedPoses();
 syncJointSliders();
 syncIKInputsFromFK();
