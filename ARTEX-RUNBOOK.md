@@ -90,6 +90,28 @@ ARTEX_TAG="vX.Y.Z" \
 - ARTEX 작업 프롬프트: `security-audit/artex/task-prompt.txt`
 - 리소스 제한: `security-audit/artex/compose.override.yml` (2 CPU/4GB, no-new-privileges)
 
+### CLI 자동화 (선택)
+
+UI에서 수동으로 작업을 만들지 않고, 인증→작업 생성→상태 감시→범위 이탈/시간 초과 시
+일시정지→증적 저장을 한 번에 수행할 수 있습니다. Docker/LLM 키가 준비된 뒤:
+
+```bash
+cd ~/physics-labs
+export AUTHORIZED=kohjt:physics-labs
+export ARTEX_ADMIN_PASSWORD='<관리자 비밀번호>'
+export ARTEX_SETUP_TOKEN='<최초 설정 토큰>'   # 이미 초기화했다면 생략
+python3 security-audit/artex/artex-auto.py --minutes 20
+
+# 설정만 검증(네트워크 호출 없음)
+python3 security-audit/artex/artex-auto.py --dry-run
+```
+
+- 증적: `security-audit/artex/reports/task-<id>-<시각>/`에 `report.md`, `findings.json`,
+  `guard-audit.json`, `traffic-hosts.json`, `task.json`, `run.json`
+- 작업 중 대상 외 호스트가 트래픽에 나타나면 **자동 일시정지**하고 종료 코드 3을 반환합니다.
+- `--no-traffic-guard`는 권장하지 않습니다. `--allow-host`는 정말 필요한 호스트만 추가하세요.
+- CLI는 비밀번호/JWT를 디스크에 저장하지 않으며, 루프백 ARTEX API에만 접속합니다.
+
 ## 4. 점검 범위 프롬프트 (ARTEX 작업 지시)
 
 ```text
