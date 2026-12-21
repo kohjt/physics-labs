@@ -161,14 +161,14 @@ footer.app { text-align: center; font-size: 11.5px; color: #94a3b8; padding: 16p
   color: var(--acc); font-variant-numeric: tabular-nums;
 }
 .ctrl-box .ctrl-row select { flex: 1; padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px; font-size: 12.5px; }
-.ctrl-box .quick-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
-.ctrl-box .quick-btns .qbtn {
+.quick-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.quick-btns .qbtn {
   padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 600;
   border: 1.5px solid var(--line); background: #fff; color: var(--sub);
   cursor: pointer; transition: all .12s;
 }
-.ctrl-box .quick-btns .qbtn:hover { border-color: var(--acc); color: var(--acc); }
-.ctrl-box .quick-btns .qbtn.on { border-color: var(--acc); background: var(--acc); color: #fff; }
+.quick-btns .qbtn:hover { border-color: var(--acc); color: var(--acc); }
+.quick-btns .qbtn.on { border-color: var(--acc); background: var(--acc); color: #fff; }
 .action-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .action-bar .btn { flex: 0 1 auto; min-width: 100px; }
 .action-bar .btn.big-btn { min-width: 140px; font-size: 14px; padding: 10px 20px; }

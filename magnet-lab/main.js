@@ -152,9 +152,10 @@ function applyLocation(name, lat, lon) {
 
 function earthInfoText() {
   const e = state.earth;
+  if (!e) return "지구 자기장 정보를 불러오는 중입니다.";
   const d = e.decl;
   const side = Math.abs(d) < 0.5 ? "거의 진북" : d < 0 ? `${Math.abs(d).toFixed(1)}° 서쪽` : `${d.toFixed(1)}° 동쪽`;
-  return `${state.earthName}\n총 자기장 ${e.F.toFixed(1)} μT · 수평 ${e.H.toFixed(1)} μT\n복각(편각) ${d.toFixed(1)}° → 자북은 진북 기준 ${side}\n기복각 ${e.incl.toFixed(1)}° · 모델: ${e.model}`;
+  return `${state.earthName}\n총 자기장 ${e.F.toFixed(1)} μT · 수평 ${e.H.toFixed(1)} μT\n편각 ${d.toFixed(1)}° → 자북은 진북 기준 ${side}\n복각 ${e.incl.toFixed(1)}° · 모델: ${e.model}`;
 }
 
 /* ---------- 필드 파이프라인 ---------- */
@@ -959,7 +960,7 @@ function stepContent(body) {
   }
   if (state.step === 3) {
     observeStep(body, 3,
-      `<b>OUTPUT OFF</b> 상태에서 나침반을 관찰합니다. 지구 자기장만 있을 때 바늘 N극(빨강)은 <b>자북</b> 방향을 가리킵니다 — 오른쪽 패널에서 우리 위치의 자기장 세기와 복각을 확인하세요. 나침반을 드래그해 어디에서나 같은지 보세요.`);
+      `<b>OUTPUT OFF</b> 상태에서 나침반을 관찰합니다. 지구 자기장만 있을 때 바늘 N극(빨강)은 <b>자북</b> 방향을 가리킵니다 — 오른쪽 패널에서 우리 위치의 자기장 세기·편각·복각을 확인하세요. 나침반을 드래그해 어디에서나 같은지 보세요.`);
     return;
   }
   if (state.step === 4) {
@@ -1069,7 +1070,7 @@ function renderReport() {
   if (!el) return;
   el.innerHTML = `<b>보고서 요약 — 전류가 흐를 때의 자기장</b> [9과14-04]<br>
     가설: ${state.hypo === "yes" ? "전류가 흐르면 나침반이 움직인다" : state.hypo === "no" ? "움직이지 않는다" : "(미작성)"}<br>
-    위치(${state.earthName}): 총 ${state.earth.F.toFixed(1)} μT · 수평 ${state.earth.H.toFixed(1)} μT · 복각 ${state.earth.decl.toFixed(1)}°<br>
+    위치(${state.earthName}): 총 ${state.earth.F.toFixed(1)} μT · 수평 ${state.earth.H.toFixed(1)} μT · 편각 ${state.earth.decl.toFixed(1)}° · 복각 ${state.earth.incl.toFixed(1)}°<br>
     기록 ${state.records.length}건 · 퀴즈 ${state.quiz.passed ? "통과" : "미통과"} · 안전: 발열 ${state.heatFlag ? "경험" : "없음"} / 단락 경고 ${state.flags.shortSeen ? "경험(⚠)" : "없음"}<br>
     마지막 관찰: ${state.records.length ? state.records[state.records.length - 1].obs : "(기록 없음)"}<br>
     결론: ${state.conclusion ? state.conclusion : "(미작성)"}`;

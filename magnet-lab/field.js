@@ -198,8 +198,8 @@ function earthField(lat, lon, preset) {
   const Bu = bx * up.x + by * up.y + bz * up.z;
   const H = Math.sqrt(Be * Be + Bn * Bn);
   const F = Math.sqrt(Be * Be + Bn * Bn + Bu * Bu);
-  const decl = Math.atan2(Be, Bn) / D2R;           // 동쪽 양(+) 복각
-  const incl = Math.atan2(-Bu, H) / D2R;           // 기복각(아래쪽 양수)
+  const decl = Math.atan2(Be, Bn) / D2R;           // 동쪽 양(+) 편각
+  const incl = Math.atan2(-Bu, H) / D2R;           // 복각(아래쪽 양수)
   return {
     H: H * 1e6, F: F * 1e6, incl, decl, model: "쌍극자 근사 (복각 ±10° 오차 가능)",
     vec: { x: Be, y: Bn },   // 실험대 좌표(동=+x, 북=+y)의 수평 지구 자기장 [T]

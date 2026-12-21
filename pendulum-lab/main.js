@@ -46,11 +46,16 @@ function renderProps() {
   const box = $("#mode-props");
   if (state.mode === "string") {
     box.innerHTML = `<div class="sup-row"><span>실 길이 L</span><input type="range" id="L-slider" min="0.25" max="2.5" step="0.05" value="${state.L}"><b id="L-out">${state.L.toFixed(2)} m</b></div>
+      <div class="quick-btns" role="group" aria-label="실 길이 빠른 선택">
+        ${[0.25, 0.5, 1.0, 2.0].map(v => `<button type="button" class="qbtn${Math.abs(state.L - v) < 1e-6 ? " on" : ""}" data-l="${v}">${v.toFixed(2)} m</button>`).join("")}
+      </div>
       <div class="sup-row"><span>추 질량 m</span><input type="range" id="pm-slider" min="0.1" max="3" step="0.1" value="${state.m}"><b id="pm-out">${state.m.toFixed(1)} kg</b></div>
       <div class="sup-row"><span>초기 각도 θ₀</span><input type="range" id="th-slider" min="5" max="30" step="1" value="${state.theta0}"><b id="th-out">${state.theta0}°</b></div>`;
-    $("#L-slider").addEventListener("input", ev => { state.L = parseFloat(ev.target.value); $("#L-out").textContent = state.L.toFixed(2) + " m"; state.t = 0; state.swResult = null; updateLive(); });
+    const syncQuickL = () => document.querySelectorAll(".quick-btns .qbtn").forEach(x =>
+      x.classList.toggle("on", Math.abs(parseFloat(x.dataset.l) - state.L) < 1e-6));
+    $("#L-slider").addEventListener("input", ev => { state.L = parseFloat(ev.target.value); $("#L-out").textContent = state.L.toFixed(2) + " m"; state.t = 0; state.swResult = null; syncQuickL(); updateLive(); });
     document.querySelectorAll(".quick-btns .qbtn").forEach(b => b.addEventListener("click", () => {
-      state.L = parseFloat(b.dataset.L);
+      state.L = parseFloat(b.dataset.l);
       $("#L-slider").value = state.L;
       $("#L-out").textContent = state.L.toFixed(2) + " m";
       state.t = 0; state.swResult = null;
