@@ -2434,6 +2434,13 @@ def origin_allowed(origin):
     except Exception:
         return False
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Never follow redirects for AI proxy requests (prevents redirect-based SSRF)."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+SAFE_OPENER = urllib.request.build_opener(NoRedirect)
+
 def clamp_joints(j):
     return [max(lo, min(hi, float(v))) for v, (lo, hi) in zip(j, LIMITS)]
 
@@ -2621,7 +2628,7 @@ async def handle_client(websocket):
                         try:
                             u = "https://generativelanguage.googleapis.com/v1beta/models"
                             req = urllib.request.Request(u, headers={"x-goog-api-key": api_key})
-                            with urllib.request.urlopen(req, timeout=10) as r:
+                            with SAFE_OPENER.open(req, timeout=10) as r:
                                 d = json.loads(r.read().decode("utf-8"))
                             ms = [
                                 {"id": m["name"].replace("models/", ""), "label": m["name"].replace("models/", "")}
@@ -2642,7 +2649,7 @@ async def handle_client(websocket):
                         body = json.dumps({"contents": [{"role": "user", "parts": [{"text": "ok"}]}], "generationConfig": {"maxOutputTokens": 1}}).encode("utf-8")
                         req = urllib.request.Request(u, data=body, headers={"Content-Type": "application/json", "x-goog-api-key": api_key})
                         try:
-                            with urllib.request.urlopen(req, timeout=8) as r:
+                            with SAFE_OPENER.open(req, timeout=8) as r:
                                 if r.status == 200:
                                     verified.append({"id": m, "label": f"{m} (Vertex ✓)"})
                         except urllib.error.HTTPError as e:
@@ -2665,7 +2672,12 @@ async def handle_client(websocket):
                 target_url = cmd.get("url", "")
                 api_key = cmd.get("api_key", "")
                 parsed = urlparse(target_url)
-                if parsed.scheme != "https" or parsed.hostname not in ALLOWED_AI_HOSTS:
+                try:
+                    parsed_port = parsed.port
+                except ValueError:
+                    parsed_port = -1
+                if (parsed.scheme != "https" or parsed.hostname not in ALLOWED_AI_HOSTS
+                        or parsed_port not in (None, 443) or parsed.username or parsed.password):
                     await websocket.send(json.dumps({"type": "ai_response", "req_id": req_id, "ok": False, "error": "허용되지 않은 AI URL"}))
                     continue
                 body_bytes = json.dumps(cmd.get("body", {})).encode("utf-8")
@@ -2676,7 +2688,7 @@ async def handle_client(websocket):
                         headers["x-goog-api-key"] = api_key
                     req = urllib.request.Request(target_url, data=body_bytes, headers=headers)
                     try:
-                        with urllib.request.urlopen(req, timeout=25) as r:
+                        with SAFE_OPENER.open(req, timeout=25) as r:
                             return json.loads(r.read().decode("utf-8"))
                     except urllib.error.HTTPError as e:
                         err_txt = e.read().decode("utf-8", errors="ignore")
@@ -2700,6 +2712,8 @@ async def handle_client(websocket):
         print("[MiniSwan Bridge v4.5] 웹 앱 연결 종료됨")
     finally:
         telemetry_task.cancel()
+        if active_ws is websocket:
+            active_ws = None
 
 async def main():
     async with websockets.serve(handle_client, "localhost", 8765, max_size=2_000_000):
