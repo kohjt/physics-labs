@@ -73,6 +73,23 @@ docker compose logs artex | grep -F '[auth]'   # 최초 설정 토큰 확인
 - 작업 전에 **guard/intercept 규칙**을 설정합니다(파괴적 명령, 파일 반출, 범위 밖 URL 차단).
 - LLM 비용·동시성(worker 1~2)을 낮게 설정합니다.
 
+준비된 런처는 UI/DB만 시작하고 **점검 작업은 시작하지 않습니다**. Docker·LLM 키가 있는
+격리 VM에서만 실행하세요.
+
+```bash
+cd ~/physics-labs
+AUTHORIZED=kohjt:physics-labs \
+ARTEX_DIR="$HOME/artex-global" \
+ARTEX_TAG="vX.Y.Z" \
+./security-audit/artex/run-isolated.sh up
+# 종료:  ... run-isolated.sh down
+# 볼륨 삭제: ... run-isolated.sh down-v   (DELETE 입력)
+```
+
+- 스코프: `security-audit/artex/scope.txt`
+- ARTEX 작업 프롬프트: `security-audit/artex/task-prompt.txt`
+- 리소스 제한: `security-audit/artex/compose.override.yml` (2 CPU/4GB, no-new-privileges)
+
 ## 4. 점검 범위 프롬프트 (ARTEX 작업 지시)
 
 ```text

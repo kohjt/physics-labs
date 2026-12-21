@@ -1,0 +1,16 @@
+Authorized defensive assessment. Owner: kohjt. Target scope is EXACTLY:
+https://kohjt.github.io/physics-labs/ and its subpaths.
+
+Do NOT contact or test any other host, including github.com, api.github.com,
+raw.githubusercontent.com, phet.colorado.edu, googleapis.com, or any other
+kohjt.github.io project. Do not use the local robot bridge (ws://localhost:8765).
+
+Rules:
+- Read-only HTTP GET/HEAD only. No POST/PUT/DELETE, no login/credential attacks,
+  no brute force, no heavy fuzzing, no DoS, no data exfiltration.
+- Maximum 2 requests/second and 2 workers. Stop on sustained 429/5xx.
+- Focus: static asset exposure, CSP and security headers, XSS sinks, client-side
+  secrets, open redirects, dependency/supply-chain clues, and security policy gaps.
+- Report each finding with URL, request/response evidence, reproducibility, impact,
+  and a defensive remediation. Do not exploit beyond a minimal proof of concept.
+- If an out-of-scope host or destructive action is about to occur, stop immediately.

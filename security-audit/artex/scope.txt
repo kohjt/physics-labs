@@ -1,0 +1,11 @@
+# Authorized scope — physics-labs
+# Owner: kohjt (GitHub) · approval: owner, full assessment (2026-12-21)
+TARGET=https://kohjt.github.io/physics-labs/
+INCLUDE_SUBPATHS=yes
+METHODS=GET,HEAD
+MAX_RPS=2
+WORKERS=2
+EXCLUDE_HOSTS=github.com,api.github.com,raw.githubusercontent.com,phet.colorado.edu,generativelanguage.googleapis.com,aiplatform.googleapis.com
+EXCLUDE_PATHS=/physics-labs/../ (other kohjt.github.io projects), ws://localhost:8765
+FORBIDDEN=DoS,brute-force,credential-attack,data-modification,data-exfiltration,destructive-commands
+STOP_ON=out-of-scope-host,429,5xx-burst,destructive-tool,cost-limit

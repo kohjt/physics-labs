@@ -1,0 +1,11 @@
+# Resource caps layered on top of artex-global/docker-compose.yml.
+services:
+  artex:
+    cpus: "2.0"
+    mem_limit: 4g
+    pids_limit: 512
+    security_opt:
+      - no-new-privileges:true
+  postgres:
+    cpus: "1.0"
+    mem_limit: 1g
