@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Electric Field & Wave Lab</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #f87171;
+      --success: #4ade80;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    aside {
+      width: 340px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    h1 {
+      font-size: 1.1rem;
+      margin: 0;
+      color: var(--accent);
+    }
+    .subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .control-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .control-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    button, select {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.83rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { border-color: var(--accent); background: #172554; }
+    button.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      font-weight: 600;
+      width: 100%;
+    }
+    button.primary:hover { background: #0369a1; }
+    button.danger:hover { border-color: var(--danger); color: var(--danger); }
+    button.active {
+      background: #1d4ed8;
+      border-color: var(--accent);
+    }
+    label.inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      gap: 8px;
+    }
+    label.inline input[type="range"] {
+      width: 120px;
+      accent-color: var(--accent);
+    }
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: auto;
+      max-height: 180px;
+      background: #0f172a;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+    th, td {
+      padding: 4px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    th {
+      background: #1e293b;
+      position: sticky;
+      top: 0;
+      color: var(--muted);
+    }
+    td input {
+      width: 52px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      text-align: center;
+      font-size: 0.78rem;
+      padding: 2px;
+      border-radius: 3px;
+    }
+    td input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #1e293b;
+    }
+    .status {
+      margin-top: auto;
+      font-size: 0.8rem;
+      color: var(--success);
+      padding: 8px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .plots {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      min-height: 400px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      min-height: 360px;
+      background: #0b1120;
+      border-radius: 4px;
+      cursor: crosshair;
+    }
+    @media (max-width: 980px) {
+      body { flex-direction: column; height: auto; overflow: auto; }
+      aside { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+      .plots { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div>
+      <h1>⚡ Electric Field Lab</h1>
+      <div class="subtitle">2D/3D 정전기장 · Poisson SOR · 2D 파동 방정식</div>
+    </div>
+
+    <div class="btn-row">
+      <button id="addChargeBtn">+ Add Charge</button>
+      <button id="removeChargeBtn" class="danger">- Remove Charge</button>
+    </div>
+
+    <button id="computeBtn" class="primary">Compute &amp; Plot</button>
+
+    <div class="control-box">
+      <div class="control-title">시각화 (컨투어 · 색상)</div>
+      <label class="inline">
+        <span>Colormap</span>
+        <select id="colormapSelect">
+          <option value="viridis" selected>Viridis</option>
+          <option value="jet">Jet</option>
+          <option value="plasma">Plasma</option>
+          <option value="inferno">Inferno</option>
+          <option value="gray">Grayscale</option>
+        </select>
+      </label>
+      <label class="inline">
+        <span>Show Contours</span>
+        <input type="checkbox" id="showContours" checked />
+      </label>
+      <label class="inline">
+        <span>Contour Levels (<span id="contourCountVal">14</span>)</span>
+        <input type="range" id="contourCount" min="4" max="30" step="2" value="14" />
+      </label>
+      <label class="inline">
+        <span>Color Scale (<span id="colorScaleVal">100</span>%)</span>
+        <input type="range" id="colorScale" min="15" max="100" step="5" value="100" />
+      </label>
+    </div>
+
+    <label class="inline">
+      <span>Grid resolution</span>
+      <select id="gridSizeSelect">
+        <option value="40">40 × 40</option>
+        <option value="60" selected>60 × 60</option>
+        <option value="100">100 × 100</option>
+        <option value="160">160 × 160</option>
+      </select>
+    </label>
+
+    <div class="btn-row">
+      <button id="poissonBtn">Poisson FD (SOR)</button>
+      <button id="waveBtn">Wave Eq Demo</button>
+    </div>
+
+    <button id="recordBtn">● Record Demo Video (.webm)</button>
+
+    <div>
+      <div class="subtitle" style="margin-bottom:4px; font-weight:600; color:#e2e8f0;">
+        Charges (표 편집 또는 2D 캔버스에서 드래그)
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>x</th><th>y</th><th>q</th><th>mov</th>
+            </tr>
+          </thead>
+          <tbody id="chargesBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="status" id="statusLabel">Ready.</div>
+  </aside>
+
+  <main>
+    <div class="tabs">
+      <button id="tabField" class="active">Electric Field</button>
+      <button id="tabPoisson">Poisson FD</button>
+      <button id="tabWave">2D Wave Equation</button>
+    </div>
+
+    <div class="plots">
+      <div class="card">
+        <div class="card-header">
+          <span id="leftTitle">2D Electric Field &amp; Equipotentials</span>
+          <span>전하 드래그 가능</span>
+        </div>
+        <canvas id="canvas2D" width="600" height="600"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span id="rightTitle">3D Potential Surface (clamped to [-5, 5])</span>
+          <span>드래그하여 회전</span>
+        </div>
+        <canvas id="canvas3D" width="600" height="600"></canvas>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const state = {
+      domain: { xmin: -4, xmax: 4, ymin: -4, ymax: 4, Nx: 60, Ny: 60 },
+      charges: [
+        { x: 0,   y:  0.5, q:  1.0, mov: 0 },
+        { x: 0,   y: -0.5, q: -1.0, mov: 0 },
+        { x: 1.2, y:  0.0, q:  0.5, mov: 1 }
+      ],
+      Phi: null, Ex: null, Ey: null,
+      poissonV: null,
+      poissonRange: null,
+      mode: 'field', // 'field' | 'poisson' | 'wave'
+      colormap: 'viridis',
+      showContours: true,
+      contourCount: 14,
+      colorScale: 1.0, // 0.15 ~ 1.0
+      view: { azimuth: 0.7, elevation: 0.55 },
+      dragChargeIdx: -1,
+      drag3D: false,
+      lastMouse: { x: 0, y: 0 },
+      waveAnimId: null
+    };
+
+    const canvas2D = document.getElementById('canvas2D');
+    const ctx2D = canvas2D.getContext('2d');
+    const canvas3D = document.getElementById('canvas3D');
+    const ctx3D = canvas3D.getContext('2d');
+    const statusLabel = document.getElementById('statusLabel');
+    const chargesBody = document.getElementById('chargesBody');
+
+    function setStatus(msg) {
+      statusLabel.textContent = msg;
+    }
+
+    // Colormaps
+    function getColormapFn(name) {
+      if (name === 'jet') {
+        return t => {
+          t = Math.max(0, Math.min(1, t));
+          return [
+            Math.round(255 * Math.min(1, Math.max(0, 1.5 - Math.abs(4 * t - 3)))),
+            Math.round(255 * Math.min(1, Math.max(0, 1.5 - Math.abs(4 * t - 2)))),
+            Math.round(255 * Math.min(1, Math.max(0, 1.5 - Math.abs(4 * t - 1))))
+          ];
+        };
+      }
+      if (name === 'plasma') {
+        return t => {
+          t = Math.max(0, Math.min(1, t));
+          return [
+            Math.round(255 * Math.min(1, Math.max(0, 0.05 + 0.95 * Math.pow(t, 0.55)))),
+            Math.round(255 * Math.min(1, Math.max(0, 0.03 + 0.85 * Math.pow(t, 1.8)))),
+            Math.round(255 * Math.min(1, Math.max(0, 0.53 + 0.45 * Math.sin(Math.PI * t) - 0.5 * t)))
+          ];
+        };
+      }
+      if (name === 'inferno') {
+        return t => {
+          t = Math.max(0, Math.min(1, t));
+          return [
+            Math.round(255 * Math.min(1, Math.max(0, Math.pow(t, 0.5)))),
+            Math.round(255 * Math.min(1, Math.max(0, Math.pow(t, 1.6) * 0.95))),
+            Math.round(255 * Math.min(1, Math.max(0, 0.1 + 0.7 * Math.sin(Math.PI * t) * (1 - 0.4 * t))))
+          ];
+        };
+      }
+      if (name === 'gray') {
+        return t => {
+          t = Math.max(0, Math.min(1, t));
+          const v = Math.round(255 * t);
+          return [v, v, v];
+        };
+      }
+      // viridis (default)
+      return t => {
+        t = Math.max(0, Math.min(1, t));
+        return [
+          Math.round(255 * Math.min(1, Math.max(0, 0.267 + t * (1.2 - t * 0.5)))),
+          Math.round(255 * Math.min(1, Math.max(0, 0.004 + Math.sin(t * Math.PI * 0.9) * 0.9))),
+          Math.round(255 * Math.min(1, Math.max(0, 0.329 + Math.sin(t * Math.PI * 1.15) * 0.45 - t * 0.15)))
+        ];
+      };
+    }
+
+    function renderChargesTable() {
+      chargesBody.innerHTML = '';
+      state.charges.forEach((c, idx) => {
+        const tr = document.createElement('tr');
+        ['x', 'y', 'q', 'mov'].forEach(key => {
+          const td = document.createElement('td');
+          const inp = document.createElement('input');
+          inp.type = 'number';
+          inp.step = key === 'mov' ? '1' : '0.1';
+          inp.value = c[key];
+          inp.addEventListener('change', () => {
+            const v = parseFloat(inp.value);
+            state.charges[idx][key] = Number.isFinite(v) ? v : 0;
+            if (state.mode === 'field') {
+              computeField();
+              renderAll();
+            } else if (state.mode === 'poisson') {
+              solvePoissonSOR();
+              renderAll();
+            }
+          });
+          td.appendChild(inp);
+          tr.appendChild(td);
+        });
+        chargesBody.appendChild(tr);
+      });
+    }
+
+    function computeField() {
+      const { xmin, xmax, ymin, ymax, Nx, Ny } = state.domain;
+      const Phi = new Float64Array(Nx * Ny);
+      const Ex = new Float64Array(Nx * Ny);
+      const Ey = new Float64Array(Nx * Ny);
+      const eps = 1e-2;
+
+      for (let iy = 0; iy < Ny; iy++) {
+        const y = ymin + (ymax - ymin) * (iy / (Ny - 1));
+        for (let ix = 0; ix < Nx; ix++) {
+          const x = xmin + (xmax - xmin) * (ix / (Nx - 1));
+          let p = 0, ex = 0, ey = 0;
+          for (let k = 0; k < state.charges.length; k++) {
+            const ch = state.charges[k];
+            const dx = x - ch.x;
+            const dy = y - ch.y;
+            const r2 = dx * dx + dy * dy + eps;
+            const r = Math.sqrt(r2);
+            p += ch.q / r;
+            const f = ch.q / (r2 * r);
+            ex += f * dx;
+            ey += f * dy;
+          }
+          const idx = iy * Nx + ix;
+          Phi[idx] = p;
+          Ex[idx] = ex;
+          Ey[idx] = ey;
+        }
+      }
+      state.Phi = Phi;
+      state.Ex = Ex;
+      state.Ey = Ey;
+    }
+
+    function evalE(x, y) {
+      let ex = 0, ey = 0;
+      for (let k = 0; k < state.charges.length; k++) {
+        const ch = state.charges[k];
+        const dx = x - ch.x;
+        const dy = y - ch.y;
+        const r2 = dx * dx + dy * dy;
+        if (ch.q < 0 && r2 < 0.015) return { ex, ey, hitNeg: true };
+        const r = Math.sqrt(r2 + 1e-6);
+        const f = ch.q / (r2 * r + 1e-6);
+        ex += f * dx;
+        ey += f * dy;
+      }
+      return { ex, ey, hitNeg: false };
+    }
+
+    function worldToCanvas2D(x, y) {
+      const { xmin, xmax, ymin, ymax } = state.domain;
+      return [
+        ((x - xmin) / (xmax - xmin)) * canvas2D.width,
+        ((ymax - y) / (ymax - ymin)) * canvas2D.height
+      ];
+    }
+
+    function canvas2DToWorld(cx, cy) {
+      const { xmin, xmax, ymin, ymax } = state.domain;
+      return [
+        xmin + (cx / canvas2D.width) * (xmax - xmin),
+        ymax - (cy / canvas2D.height) * (ymax - ymin)
+      ];
+    }
+
+    function getActiveRange() {
+      let baseMin = -5, baseMax = 5;
+      if (state.mode === 'poisson' && state.poissonRange) {
+        baseMin = state.poissonRange.min;
+        baseMax = state.poissonRange.max;
+      }
+      const mid = (baseMin + baseMax) * 0.5;
+      const half = ((baseMax - baseMin) * 0.5) * state.colorScale;
+      return { minV: mid - half, maxV: mid + half };
+    }
+
+    function drawContours(data, Nx, Ny, minV, maxV, levels) {
+      const w = canvas2D.width, h = canvas2D.height;
+      const cellW = w / (Nx - 1);
+      const cellH = h / (Ny - 1);
+
+      ctx2D.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx2D.lineWidth = 0.9;
+      ctx2D.beginPath();
+
+      for (let l = 1; l < levels; l++) {
+        const level = minV + (maxV - minV) * (l / levels);
+        for (let iy = 0; iy < Ny - 1; iy++) {
+          const y0 = h - iy * cellH;
+          const y1 = h - (iy + 1) * cellH;
+          for (let ix = 0; ix < Nx - 1; ix++) {
+            const x0 = ix * cellW;
+            const x1 = (ix + 1) * cellW;
+
+            const v0 = data[iy * Nx + ix];
+            const v1 = data[iy * Nx + (ix + 1)];
+            const v2 = data[(iy + 1) * Nx + (ix + 1)];
+            const v3 = data[(iy + 1) * Nx + ix];
+
+            const pts = [];
+            if ((v0 < level) !== (v1 < level)) {
+              const t = (level - v0) / (v1 - v0);
+              pts.push([x0 + t * cellW, y0]);
+            }
+            if ((v1 < level) !== (v2 < level)) {
+              const t = (level - v1) / (v2 - v1);
+              pts.push([x1, y0 - t * cellH]);
+            }
+            if ((v2 < level) !== (v3 < level)) {
+              const t = (level - v2) / (v3 - v2);
+              pts.push([x1 - t * cellW, y1]);
+            }
+            if ((v3 < level) !== (v0 < level)) {
+              const t = (level - v3) / (v0 - v3);
+              pts.push([x0, y1 + t * cellH]);
+            }
+
+            if (pts.length >= 2) {
+              ctx2D.moveTo(pts[0][0], pts[0][1]);
+              ctx2D.lineTo(pts[1][0], pts[1][1]);
+              if (pts.length === 4) {
+                ctx2D.moveTo(pts[2][0], pts[2][1]);
+                ctx2D.lineTo(pts[3][0], pts[3][1]);
+              }
+            }
+          }
+        }
+      }
+      ctx2D.stroke();
+    }
+
+    function plot2D() {
+      const { Nx, Ny, xmin, xmax, ymin, ymax } = state.domain;
+      const w = canvas2D.width, h = canvas2D.height;
+      const data = state.mode === 'poisson' && state.poissonV ? state.poissonV : state.Phi;
+      if (!data) return;
+
+      const { minV, maxV } = getActiveRange();
+      const cmapFn = getColormapFn(state.colormap);
+
+      // Heatmap
+      const off = document.createElement('canvas');
+      off.width = Nx; off.height = Ny;
+      const octx = off.getContext('2d');
+      const img = octx.createImageData(Nx, Ny);
+
+      for (let iy = 0; iy < Ny; iy++) {
+        const py = Ny - 1 - iy;
+        for (let ix = 0; ix < Nx; ix++) {
+          const val = Math.max(minV, Math.min(maxV, data[iy * Nx + ix]));
+          const t = (val - minV) / (maxV - minV);
+          const [r, g, b] = cmapFn(t);
+          const p = (py * Nx + ix) * 4;
+          img.data[p] = r; img.data[p + 1] = g; img.data[p + 2] = b; img.data[p + 3] = 255;
+        }
+      }
+      octx.putImageData(img, 0, 0);
+      ctx2D.imageSmoothingEnabled = true;
+      ctx2D.drawImage(off, 0, 0, w, h);
+
+      // Contours
+      if (state.showContours) {
+        drawContours(data, Nx, Ny, minV, maxV, state.contourCount);
+      }
+
+      if (state.mode === 'field') {
+        // Quiver plot
+        const skip = Math.max(1, Math.floor(Nx / 18));
+        ctx2D.strokeStyle = 'rgba(20, 20, 30, 0.5)';
+        ctx2D.lineWidth = 1.2;
+        for (let iy = 0; iy < Ny; iy += skip) {
+          const y = ymin + (ymax - ymin) * (iy / (Ny - 1));
+          for (let ix = 0; ix < Nx; ix += skip) {
+            const x = xmin + (xmax - xmin) * (ix / (Nx - 1));
+            const idx = iy * Nx + ix;
+            const ex = state.Ex[idx], ey = state.Ey[idx];
+            const mag = Math.hypot(ex, ey) + 1e-9;
+            const len = 0.2;
+            const [x1, y1] = worldToCanvas2D(x, y);
+            const [x2, y2] = worldToCanvas2D(x + (ex / mag) * len, y + (ey / mag) * len);
+            ctx2D.beginPath();
+            ctx2D.moveTo(x1, y1);
+            ctx2D.lineTo(x2, y2);
+            ctx2D.stroke();
+          }
+        }
+
+        // Field lines (RK2)
+        const ds = 0.05, maxSteps = 220, r0 = 0.12, nLines = 12;
+        ctx2D.strokeStyle = 'rgba(248, 250, 252, 0.85)';
+        ctx2D.lineWidth = 1.2;
+
+        state.charges.forEach(ch => {
+          if (ch.q <= 0) return;
+          for (let i = 0; i < nLines; i++) {
+            const th = (2 * Math.PI * i) / nLines;
+            let px = ch.x + r0 * Math.cos(th);
+            let py = ch.y + r0 * Math.sin(th);
+            ctx2D.beginPath();
+            let started = false;
+            for (let s = 0; s < maxSteps; s++) {
+              if (px < xmin || px > xmax || py < ymin || py > ymax) break;
+              const [cx, cy] = worldToCanvas2D(px, py);
+              if (!started) { ctx2D.moveTo(cx, cy); started = true; }
+              else ctx2D.lineTo(cx, cy);
+
+              const e1 = evalE(px, py);
+              if (e1.hitNeg) break;
+              const m1 = Math.hypot(e1.ex, e1.ey);
+              if (m1 < 1e-9) break;
+
+              const mx = px + 0.5 * ds * (e1.ex / m1);
+              const my = py + 0.5 * ds * (e1.ey / m1);
+              const e2 = evalE(mx, my);
+              if (e2.hitNeg) break;
+              const m2 = Math.hypot(e2.ex, e2.ey);
+              if (m2 < 1e-9) break;
+
+              px += ds * (e2.ex / m2);
+              py += ds * (e2.ey / m2);
+            }
+            ctx2D.stroke();
+          }
+        });
+      }
+
+      // Draw charges
+      state.charges.forEach(ch => {
+        const [cx, cy] = worldToCanvas2D(ch.x, ch.y);
+        ctx2D.beginPath();
+        ctx2D.arc(cx, cy, 8, 0, Math.PI * 2);
+        ctx2D.fillStyle = ch.q >= 0 ? '#ef4444' : '#3b82f6';
+        ctx2D.fill();
+        ctx2D.lineWidth = 2;
+        ctx2D.strokeStyle = '#ffffff';
+        ctx2D.stroke();
+        ctx2D.fillStyle = '#ffffff';
+        ctx2D.font = 'bold 11px sans-serif';
+        ctx2D.textAlign = 'center';
+        ctx2D.textBaseline = 'middle';
+        ctx2D.fillText(ch.q >= 0 ? '+' : '−', cx, cy + 0.5);
+      });
+    }
+
+    function plotWave2D(u, nx, ny, minV, maxV) {
+      const w = canvas2D.width, h = canvas2D.height;
+      const off = document.createElement('canvas');
+      off.width = nx; off.height = ny;
+      const octx = off.getContext('2d');
+      const img = octx.createImageData(nx, ny);
+      const cmapFn = getColormapFn(state.colormap);
+      for (let iy = 0; iy < ny; iy++) {
+        const py = ny - 1 - iy;
+        for (let ix = 0; ix < nx; ix++) {
+          const val = Math.max(minV, Math.min(maxV, u[iy * nx + ix]));
+          const t = (val - minV) / (maxV - minV);
+          const [r, g, b] = cmapFn(t);
+          const p = (py * nx + ix) * 4;
+          img.data[p] = r; img.data[p + 1] = g; img.data[p + 2] = b; img.data[p + 3] = 255;
+        }
+      }
+      octx.putImageData(img, 0, 0);
+      ctx2D.imageSmoothingEnabled = true;
+      ctx2D.drawImage(off, 0, 0, w, h);
+      if (state.showContours) drawContours(u, nx, ny, minV, maxV, state.contourCount);
+    }
+
+    function plot3DSurface(grid, Nx, Ny, zMin, zMax, cmapFn) {
+      const w = canvas3D.width, h = canvas3D.height;
+      ctx3D.clearRect(0, 0, w, h);
+
+      const az = state.view.azimuth;
+      const el = state.view.elevation;
+      const cosA = Math.cos(az), sinA = Math.sin(az);
+      const cosE = Math.cos(el), sinE = Math.sin(el);
+
+      const stride = Math.max(1, Math.floor(Nx / 32));
+      const sx = Math.floor(Nx / stride);
+      const sy = Math.floor(Ny / stride);
+
+      function project(nx, ny, nz) {
+        const rx = nx * cosA - ny * sinA;
+        const ry = nx * sinA + ny * cosA;
+        const px = rx;
+        const py = ry * sinE - nz * cosE;
+        const depth = ry * cosE + nz * sinE;
+        const scale = Math.min(w, h) * 0.42;
+        return [w / 2 + px * scale, h / 2 + py * scale, depth];
+      }
+
+      const quads = [];
+      for (let iy = 0; iy < sy - 1; iy++) {
+        for (let ix = 0; ix < sx - 1; ix++) {
+          const i0 = (iy * stride) * Nx + (ix * stride);
+          const i1 = (iy * stride) * Nx + ((ix + 1) * stride);
+          const i2 = ((iy + 1) * stride) * Nx + ((ix + 1) * stride);
+          const i3 = ((iy + 1) * stride) * Nx + (ix * stride);
+
+          const z0 = Math.max(zMin, Math.min(zMax, grid[i0]));
+          const z1 = Math.max(zMin, Math.min(zMax, grid[i1]));
+          const z2 = Math.max(zMin, Math.min(zMax, grid[i2]));
+          const z3 = Math.max(zMin, Math.min(zMax, grid[i3]));
+          const avgZ = (z0 + z1 + z2 + z3) * 0.25;
+          const t = (avgZ - zMin) / (zMax - zMin);
+
+          const pts = [
+            project((ix / (sx - 1)) * 2 - 1, (iy / (sy - 1)) * 2 - 1, ((z0 - (zMin + zMax) * 0.5) / (zMax - zMin)) * 1.5),
+            project(((ix + 1) / (sx - 1)) * 2 - 1, (iy / (sy - 1)) * 2 - 1, ((z1 - (zMin + zMax) * 0.5) / (zMax - zMin)) * 1.5),
+            project(((ix + 1) / (sx - 1)) * 2 - 1, ((iy + 1) / (sy - 1)) * 2 - 1, ((z2 - (zMin + zMax) * 0.5) / (zMax - zMin)) * 1.5),
+            project((ix / (sx - 1)) * 2 - 1, ((iy + 1) / (sy - 1)) * 2 - 1, ((z3 - (zMin + zMax) * 0.5) / (zMax - zMin)) * 1.5)
+          ];
+          const avgDepth = (pts[0][2] + pts[1][2] + pts[2][2] + pts[3][2]) * 0.25;
+          quads.push({ pts, depth: avgDepth, t });
+        }
+      }
+
+      quads.sort((a, b) => a.depth - b.depth);
+      for (const q of quads) {
+        const [r, g, b] = cmapFn(q.t);
+        ctx3D.fillStyle = `rgb(${r},${g},${b})`;
+        ctx3D.beginPath();
+        ctx3D.moveTo(q.pts[0][0], q.pts[0][1]);
+        ctx3D.lineTo(q.pts[1][0], q.pts[1][1]);
+        ctx3D.lineTo(q.pts[2][0], q.pts[2][1]);
+        ctx3D.lineTo(q.pts[3][0], q.pts[3][1]);
+        ctx3D.closePath();
+        ctx3D.fill();
+      }
+    }
+
+    function solvePoissonSOR() {
+      const { xmin, xmax, ymin, ymax, Nx, Ny } = state.domain;
+      const dx = (xmax - xmin) / (Nx - 1);
+      const dy = (ymax - ymin) / (Ny - 1);
+      const rho = new Float64Array(Nx * Ny);
+
+      state.charges.forEach(ch => {
+        const j = Math.round((ch.x - xmin) / dx);
+        const i = Math.round((ch.y - ymin) / dy);
+        if (i > 0 && i < Ny - 1 && j > 0 && j < Nx - 1) {
+          rho[i * Nx + j] += ch.q / (dx * dy);
+        }
+      });
+
+      const V = new Float64Array(Nx * Ny);
+      const ax = 1 / (dx * dx), ay = 1 / (dy * dy);
+      const ap = 2 * (ax + ay);
+      const omega = 1.8;
+
+      for (let it = 0; it < 1500; it++) {
+        let maxDiff = 0;
+        for (let color = 0; color < 2; color++) {
+          for (let i = 1; i < Ny - 1; i++) {
+            for (let j = 1; j < Nx - 1; j++) {
+              if ((i + j) % 2 !== color) continue;
+              const idx = i * Nx + j;
+              const rhs = (ax * (V[idx + 1] + V[idx - 1]) + ay * (V[idx + Nx] + V[idx - Nx]) + rho[idx]) / ap;
+              const next = (1 - omega) * V[idx] + omega * rhs;
+              const d = Math.abs(next - V[idx]);
+              if (d > maxDiff) maxDiff = d;
+              V[idx] = next;
+            }
+          }
+        }
+        if (it % 25 === 0 && maxDiff < 1e-5) break;
+      }
+
+      let vMin = Infinity, vMax = -Infinity;
+      for (let k = 0; k < V.length; k++) {
+        if (V[k] < vMin) vMin = V[k];
+        if (V[k] > vMax) vMax = V[k];
+      }
+      if (vMax - vMin < 1e-9) { vMin = -1; vMax = 1; }
+      state.poissonV = V;
+      state.poissonRange = { min: vMin, max: vMax };
+    }
+
+    function startWaveDemo() {
+      stopWaveDemo();
+      const nx = 50, ny = 50;
+      const dx = 2 / (nx - 1), dy = 2 / (ny - 1);
+      const c = 1.0, dt = 0.4 * Math.min(dx, dy) / c;
+      let u = new Float64Array(nx * ny);
+      let uold = new Float64Array(nx * ny);
+      let unew = new Float64Array(nx * ny);
+
+      for (let i = 0; i < ny; i++) {
+        const y = -1 + i * dy;
+        for (let j = 0; j < nx; j++) {
+          const x = -1 + j * dx;
+          const val = Math.exp(-40 * (x * x + y * y));
+          u[i * nx + j] = val;
+          uold[i * nx + j] = val;
+        }
+      }
+
+      const c2dt2 = c * c * dt * dt;
+      function step() {
+        if (state.mode !== 'wave') return;
+        for (let s = 0; s < 2; s++) {
+          for (let i = 1; i < ny - 1; i++) {
+            for (let j = 1; j < nx - 1; j++) {
+              const idx = i * nx + j;
+              const lap = (u[idx + 1] + u[idx - 1] - 2 * u[idx]) / (dx * dx) +
+                          (u[idx + nx] + u[idx - nx] - 2 * u[idx]) / (dy * dy);
+              unew[idx] = 2 * u[idx] - uold[idx] + c2dt2 * lap;
+            }
+          }
+          const tmp = uold; uold = u; u = unew; unew = tmp;
+        }
+        plotWave2D(u, nx, ny, -0.8, 0.8);
+        plot3DSurface(u, nx, ny, -0.8, 0.8, getColormapFn(state.colormap));
+        state.waveAnimId = requestAnimationFrame(step);
+      }
+      step();
+    }
+
+    function stopWaveDemo() {
+      if (state.waveAnimId) {
+        cancelAnimationFrame(state.waveAnimId);
+        state.waveAnimId = null;
+      }
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.getElementById('tabField').classList.toggle('active', mode === 'field');
+      document.getElementById('tabPoisson').classList.toggle('active', mode === 'poisson');
+      document.getElementById('tabWave').classList.toggle('active', mode === 'wave');
+      if (mode !== 'wave') stopWaveDemo();
+      renderAll();
+    }
+
+    function renderAll() {
+      const { Nx, Ny } = state.domain;
+      const cmapFn = getColormapFn(state.colormap);
+      const { minV, maxV } = getActiveRange();
+
+      if (state.mode === 'field') {
+        document.getElementById('leftTitle').textContent = '2D Electric Field & Equipotentials';
+        document.getElementById('rightTitle').textContent = '3D Potential Surface';
+        plot2D();
+        if (state.Phi) plot3DSurface(state.Phi, Nx, Ny, minV, maxV, cmapFn);
+      } else if (state.mode === 'poisson') {
+        document.getElementById('leftTitle').textContent = '2D Poisson FD Potential';
+        document.getElementById('rightTitle').textContent = '3D Poisson FD Solution (∇²V = −ρ)';
+        plot2D();
+        if (state.poissonV) plot3DSurface(state.poissonV, Nx, Ny, minV, maxV, cmapFn);
+      } else if (state.mode === 'wave') {
+        document.getElementById('leftTitle').textContent = '2D Wave Equation (실행 중)';
+        document.getElementById('rightTitle').textContent = '2D Wave Equation 3D Surface';
+        startWaveDemo();
+      }
+    }
+
+    // Event bindings
+    document.getElementById('addChargeBtn').onclick = () => {
+      state.charges.push({ x: 2, y: 0, q: 0.5, mov: 0 });
+      renderChargesTable();
+      computeField();
+      setMode('field');
+      setStatus('Charge added.');
+    };
+    document.getElementById('removeChargeBtn').onclick = () => {
+      if (state.charges.length > 0) {
+        state.charges.pop();
+        renderChargesTable();
+        computeField();
+        setMode('field');
+        setStatus('Charge removed.');
+      }
+    };
+    document.getElementById('computeBtn').onclick = () => {
+      computeField();
+      setMode('field');
+      setStatus('Plots updated.');
+    };
+    document.getElementById('colormapSelect').onchange = e => {
+      state.colormap = e.target.value;
+      renderAll();
+    };
+    document.getElementById('showContours').onchange = e => {
+      state.showContours = e.target.checked;
+      renderAll();
+    };
+    document.getElementById('contourCount').oninput = e => {
+      state.contourCount = parseInt(e.target.value, 10);
+      document.getElementById('contourCountVal').textContent = state.contourCount;
+      renderAll();
+    };
+    document.getElementById('colorScale').oninput = e => {
+      const pct = parseInt(e.target.value, 10);
+      state.colorScale = pct / 100;
+      document.getElementById('colorScaleVal').textContent = pct;
+      renderAll();
+    };
+    document.getElementById('gridSizeSelect').onchange = e => {
+      const v = parseInt(e.target.value, 10);
+      state.domain.Nx = v; state.domain.Ny = v;
+      computeField();
+      if (state.mode === 'poisson') solvePoissonSOR();
+      renderAll();
+      setStatus(`Grid set to ${v}×${v}.`);
+    };
+    document.getElementById('poissonBtn').onclick = () => {
+      setStatus('Solving Poisson equation (SOR)...');
+      setTimeout(() => {
+        solvePoissonSOR();
+        setMode('poisson');
+        setStatus('Poisson FD complete. (Color Scale 슬라이더로 대비 조절 가능)');
+      }, 10);
+    };
+    document.getElementById('waveBtn').onclick = () => {
+      setMode('wave');
+      setStatus('Running 2D wave equation demo.');
+    };
+    document.getElementById('tabField').onclick = () => setMode('field');
+    document.getElementById('tabPoisson').onclick = () => {
+      if (!state.poissonV) solvePoissonSOR();
+      setMode('poisson');
+    };
+    document.getElementById('tabWave').onclick = () => setMode('wave');
+
+    // Record demo video via MediaRecorder
+    document.getElementById('recordBtn').onclick = () => {
+      if (!canvas3D.captureStream || typeof MediaRecorder === 'undefined') {
+        setStatus('이 브라우저에서는 WebM 녹화를 지원하지 않습니다.');
+        return;
+      }
+      let stream, recorder;
+      try {
+        stream = canvas3D.captureStream(24);
+        recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      } catch (err) {
+        setStatus('녹화를 시작할 수 없습니다: ' + (err.message || err));
+        return;
+      }
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'electric_demo.webm';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        setStatus('Video downloaded: electric_demo.webm');
+      };
+
+      const orig = state.charges.map(c => ({ ...c }));
+      let frame = 0;
+      const totalFrames = 60;
+      setMode('field');
+      setStatus('Recording 60 frames...');
+      recorder.start();
+
+      function tick() {
+        if (frame >= totalFrames) {
+          recorder.stop();
+          state.charges = orig;
+          computeField();
+          renderAll();
+          return;
+        }
+        const t = (2 * Math.PI * frame) / totalFrames;
+        if (state.charges.length > 0) {
+          const last = state.charges[state.charges.length - 1];
+          last.x = 1.5 * Math.cos(t);
+          last.y = 0.8 * Math.sin(t);
+        }
+        computeField();
+        renderAll();
+        frame++;
+        requestAnimationFrame(tick);
+      }
+      tick();
+    };
+
+    // Drag charges on 2D canvas
+    canvas2D.addEventListener('mousedown', e => {
+      if (state.mode !== 'field') return;
+      const rect = canvas2D.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) * (canvas2D.width / rect.width);
+      const cy = (e.clientY - rect.top) * (canvas2D.height / rect.height);
+      const [wx, wy] = canvas2DToWorld(cx, cy);
+      let best = -1, minD = 0.35;
+      state.charges.forEach((ch, idx) => {
+        const d = Math.hypot(ch.x - wx, ch.y - wy);
+        if (d < minD) { minD = d; best = idx; }
+      });
+      state.dragChargeIdx = best;
+    });
+    window.addEventListener('mousemove', e => {
+      if (state.dragChargeIdx >= 0) {
+        const rect = canvas2D.getBoundingClientRect();
+        const cx = (e.clientX - rect.left) * (canvas2D.width / rect.width);
+        const cy = (e.clientY - rect.top) * (canvas2D.height / rect.height);
+        const [wx, wy] = canvas2DToWorld(cx, cy);
+        const ch = state.charges[state.dragChargeIdx];
+        ch.x = Math.max(state.domain.xmin, Math.min(state.domain.xmax, wx));
+        ch.y = Math.max(state.domain.ymin, Math.min(state.domain.ymax, wy));
+        renderChargesTable();
+        computeField();
+        renderAll();
+      }
+      if (state.drag3D) {
+        const dx = e.clientX - state.lastMouse.x;
+        const dy = e.clientY - state.lastMouse.y;
+        state.view.azimuth += dx * 0.01;
+        state.view.elevation = Math.max(0.1, Math.min(1.45, state.view.elevation + dy * 0.01));
+        state.lastMouse = { x: e.clientX, y: e.clientY };
+        if (state.mode !== 'wave') renderAll();
+      }
+    });
+    window.addEventListener('mouseup', () => {
+      state.dragChargeIdx = -1;
+      state.drag3D = false;
+    });
+
+    // Rotate 3D surface
+    canvas3D.addEventListener('mousedown', e => {
+      state.drag3D = true;
+      state.lastMouse = { x: e.clientX, y: e.clientY };
+    });
+
+    // Init
+    renderChargesTable();
+    computeField();
+    renderAll();
+  </script>
+</body>
+</html>

@@ -418,6 +418,7 @@ const EXT_APPS = [
   { app: "neuron-lab", icon: "🧠", name: "신경 회로 실험실", desc: "호지킨-헉슬리 모델 — 막을 회로로(KCL), 활동전위·역치·불응기, 이온 채널 게이트 m·h·n" },
   { app: "quantum-lab", icon: "⚛️", name: "양자 클라우드 플랫폼", desc: "QUAFU-K — 양자 회로 편집·상태벡터 시뮬레이터, D-Wave(어닐링)·IonQ·Rigetti 멀티 백엔드 연동과 SDK 코드 생성" },
   { app: "humanoid-lab", icon: "🤖", name: "휴머노이드 평형 복구 RL", desc: "MiniSwan RL — Unitree G1 외력 교란 복구 정책을 ES/ARS로 실시간 학습, 안정성 텔레메트리와 3D 시각화" },
+  { app: "electric-field-lab", icon: "⚡", name: "전기장·파동 실험실", desc: "전하 배치·드래그, 2D 전기장·등전위선, Poisson FD(SOR), 2D 파동 방정식과 3D 포텐셜 표면" },
   { app: "robotarm-lab", icon: "🦾", name: "로봇팔 스튜디오", desc: "MiniSwan Studio — 4축 직교좌표 IK·엔코더 비교, Gemini 텍스트/영상 제어, 율동·모방학습·RL 복구" },
 ];
 
