@@ -43,6 +43,7 @@
 - GitHub Pages(HTTPS)에서는 브라우저 정책상 `ws://localhost` 연결이 차단될 수 있어, 실제 로봇 제어는 HTML을 로컬에서 열어 사용
 - ARTEX 실제 공격 에이전트의 격리 실행 절차는 [ARTEX-RUNBOOK.md](ARTEX-RUNBOOK.md) 참고
 - 격리 실행은 `security-audit/artex/run-isolated.sh`, 작업 자동화는 `security-audit/artex/artex-auto.py`
+- 점검 기준·심각도·결과 DB 표준은 [SECURITY-AUDIT-STANDARD.md](SECURITY-AUDIT-STANDARD.md) · [DOCX](SECURITY-AUDIT-STANDARD.docx)
 
 ## 📄 라이선스 / 용도
 

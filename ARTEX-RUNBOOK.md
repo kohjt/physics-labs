@@ -3,6 +3,8 @@
 > **대상**: `https://kohjt.github.io/physics-labs/`
 > **소유자**: 저장소/사이트 소유자(kohjt)
 > **승인**: 소유자 본인, 전체 점검 승인 (2026-12-21)
+> **점검 기준**: [SECURITY-AUDIT-STANDARD.md](SECURITY-AUDIT-STANDARD.md)
+>
 > **목적**: 허가된 정적 사이트에 대한 방어적 보안 검증. 이 문서는 **절차서**이며,
 > 아래 명령을 자동으로 실행하지 않습니다. 실행에는 Docker와 LLM API 키가 필요합니다.
 
@@ -108,6 +110,9 @@ python3 security-audit/artex/artex-auto.py --dry-run
 
 - 증적: `security-audit/artex/reports/task-<id>-<시각>/`에 `report.md`, `findings.json`,
   `guard-audit.json`, `traffic-hosts.json`, `task.json`, `run.json`
+- 결과 DB: 기본 `security-audit/artex/audit.sqlite3` (`--db`로 변경, `--no-db`로 비활성)
+- DB 조회: `python3 security-audit/artex/artex-auto.py --list-runs`
+  · `--show-run <id>`
 - 작업 중 대상 외 호스트가 트래픽에 나타나면 **자동 일시정지**하고 종료 코드 3을 반환합니다.
 - `--no-traffic-guard`는 권장하지 않습니다. `--allow-host`는 정말 필요한 호스트만 추가하세요.
 - CLI는 비밀번호/JWT를 디스크에 저장하지 않으며, 루프백 ARTEX API에만 접속합니다.

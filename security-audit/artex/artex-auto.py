@@ -16,8 +16,10 @@ from __future__ import annotations
 
 import argparse
 import getpass
+import hashlib
 import json
 import os
+import sqlite3
 import sys
 import time
 import urllib.error
@@ -79,6 +81,170 @@ class Api:
 
     def post(self, path, body=None, raw=False):
         return self._request("POST", path, body=body if body is not None else {}, raw=raw)
+
+
+
+class Db:
+    """Portable SQLite store for authorized audit runs.
+
+    Artifacts stay on disk; this database records runs, normalized findings,
+    scope events, and artifact hashes. It never receives passwords or JWTs.
+    """
+
+    SCHEMA = """
+    CREATE TABLE IF NOT EXISTS runs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      target TEXT NOT NULL,
+      task_id TEXT,
+      base_url TEXT,
+      started_at TEXT,
+      finished_at TEXT,
+      status TEXT,
+      stop_reason TEXT,
+      minutes_limit REAL,
+      authorized_by TEXT,
+      task_json TEXT
+    );
+    CREATE TABLE IF NOT EXISTS findings (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      run_id INTEGER NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+      source TEXT NOT NULL DEFAULT 'artex',
+      rule_id TEXT,
+      severity TEXT,
+      title TEXT,
+      file TEXT,
+      line INTEGER,
+      evidence TEXT,
+      remediation TEXT,
+      confidence TEXT,
+      raw_json TEXT,
+      created_at TEXT
+    );
+    CREATE TABLE IF NOT EXISTS scope_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      run_id INTEGER NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+      host TEXT,
+      observed_at TEXT,
+      action TEXT,
+      detail TEXT
+    );
+    CREATE TABLE IF NOT EXISTS artifacts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      run_id INTEGER NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+      kind TEXT,
+      path TEXT,
+      sha256 TEXT,
+      bytes INTEGER,
+      created_at TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_findings_run ON findings(run_id);
+    CREATE INDEX IF NOT EXISTS idx_scope_run ON scope_events(run_id);
+    CREATE INDEX IF NOT EXISTS idx_artifacts_run ON artifacts(run_id);
+    """
+
+    def __init__(self, path: str):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.conn = sqlite3.connect(str(self.path))
+        self.conn.row_factory = sqlite3.Row
+        self.conn.execute("PRAGMA foreign_keys = ON")
+        self.conn.execute("PRAGMA journal_mode = WAL")
+        self.conn.executescript(self.SCHEMA)
+        self.conn.commit()
+
+    def start_run(self, meta: dict) -> int:
+        cur = self.conn.execute(
+            "INSERT INTO runs(target, task_id, base_url, started_at, status, minutes_limit, authorized_by) VALUES(?,?,?,?,?,?,?)",
+            (meta.get("target"), str(meta.get("task_id")), meta.get("base_url"), meta.get("started_at"),
+             "running", meta.get("minutes_limit"), meta.get("authorization")),
+        )
+        self.conn.commit()
+        return int(cur.lastrowid)
+
+    def finish_run(self, run_id: int, status: str, stop_reason: str, task_json=None):
+        self.conn.execute(
+            "UPDATE runs SET finished_at=?, status=?, stop_reason=?, task_json=? WHERE id=?",
+            (iso_now(), status, stop_reason, json.dumps(task_json, ensure_ascii=False) if task_json else None, run_id),
+        )
+        self.conn.commit()
+
+    def add_scope_event(self, run_id: int, host: str, action: str, detail: str = ""):
+        self.conn.execute(
+            "INSERT INTO scope_events(run_id, host, observed_at, action, detail) VALUES(?,?,?,?,?)",
+            (run_id, host, iso_now(), action, detail[:1000]),
+        )
+        self.conn.commit()
+
+    def add_artifact(self, run_id: int, kind: str, path: Path):
+        try:
+            data = path.read_bytes()
+            digest = hashlib.sha256(data).hexdigest()
+            self.conn.execute(
+                "INSERT INTO artifacts(run_id, kind, path, sha256, bytes, created_at) VALUES(?,?,?,?,?,?)",
+                (run_id, kind, str(path), digest, len(data), iso_now()),
+            )
+            self.conn.commit()
+        except Exception:
+            pass
+
+    @staticmethod
+    def _pick(obj, *keys):
+        for key in keys:
+            if isinstance(obj, dict) and obj.get(key) not in (None, ""):
+                return obj[key]
+        return None
+
+    def add_findings(self, run_id: int, payload):
+        items = payload
+        if isinstance(payload, dict):
+            items = payload.get("items") or payload.get("findings") or []
+        if not isinstance(items, list):
+            items = []
+        count = 0
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            severity = str(self._pick(item, "severity", "risk", "level") or "info").lower()
+            title = str(self._pick(item, "title", "name", "summary", "description") or "ARTEX finding")[:500]
+            rule_id = str(self._pick(item, "rule_id", "finding_type", "category", "type", "id") or "")[:160]
+            file = str(self._pick(item, "file", "path", "url", "asset", "host", "endpoint") or "")[:1000]
+            line = self._pick(item, "line", "line_number")
+            try:
+                line = int(line) if line is not None else None
+            except Exception:
+                line = None
+            evidence = self._pick(item, "evidence", "detail", "request", "response", "description")
+            evidence = json.dumps(evidence, ensure_ascii=False)[:4000] if isinstance(evidence, (dict, list)) else str(evidence or "")[:4000]
+            remediation = self._pick(item, "remediation", "recommendation", "fix", "solution")
+            remediation = str(remediation or "")[:2000]
+            confidence = str(self._pick(item, "confidence", "certainty") or "")[:40] or None
+            self.conn.execute(
+                "INSERT INTO findings(run_id, source, rule_id, severity, title, file, line, evidence, remediation, confidence, raw_json, created_at) "
+                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                (run_id, "artex", rule_id, severity, title, file, line, evidence, remediation, confidence,
+                 json.dumps(item, ensure_ascii=False)[:20000], iso_now()),
+            )
+            count += 1
+        self.conn.commit()
+        return count
+
+    def list_runs(self, limit: int = 20):
+        rows = self.conn.execute(
+            "SELECT r.id, r.target, r.task_id, r.status, r.stop_reason, r.started_at, r.finished_at, "
+            "(SELECT COUNT(*) FROM findings f WHERE f.run_id=r.id) AS findings "
+            "FROM runs r ORDER BY r.id DESC LIMIT ?", (limit,)
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def show_run(self, run_id: int):
+        run = self.conn.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone()
+        if not run:
+            return None
+        out = dict(run)
+        out["findings"] = [dict(r) for r in self.conn.execute("SELECT * FROM findings WHERE run_id=? ORDER BY id", (run_id,))]
+        out["scope_events"] = [dict(r) for r in self.conn.execute("SELECT * FROM scope_events WHERE run_id=? ORDER BY id", (run_id,))]
+        out["artifacts"] = [dict(r) for r in self.conn.execute("SELECT * FROM artifacts WHERE run_id=? ORDER BY id", (run_id,))]
+        return out
 
 
 def log(msg: str):
@@ -203,7 +369,7 @@ def save(path: Path, text: str):
     path.write_text(text, encoding="utf-8")
 
 
-def export_evidence(api: Api, task_id: str, out_dir: Path, run_meta: dict):
+def export_evidence(api: Api, task_id: str, out_dir: Path, run_meta: dict, db=None, db_run_id=None):
     out_dir.mkdir(parents=True, exist_ok=True)
     task = None
     try:
@@ -218,6 +384,7 @@ def export_evidence(api: Api, task_id: str, out_dir: Path, run_meta: dict):
     except Exception as exc:
         log(f"WARN: report export failed: {exc}")
 
+    findings = None
     try:
         findings = api.get(f"/api/exploration/findings?task={urllib.parse.quote(task_id)}")
         save(out_dir / "findings.json", json.dumps(findings, ensure_ascii=False, indent=2))
@@ -245,11 +412,27 @@ def export_evidence(api: Api, task_id: str, out_dir: Path, run_meta: dict):
             "goals_total": task.get("goals_total"),
             "goals_met": task.get("goals_met"),
         }
+    run_meta["db_run_id"] = db_run_id
     save(out_dir / "run.json", json.dumps(run_meta, ensure_ascii=False, indent=2))
+    if db and db_run_id is not None:
+        try:
+            if findings is not None:
+                db.add_findings(db_run_id, findings)
+            for filename, kind in [
+                ("report.md", "report"), ("findings.json", "findings"),
+                ("guard-audit.json", "guard-audit"), ("traffic-hosts.json", "traffic-hosts"),
+                ("task.json", "task"), ("run.json", "run"),
+            ]:
+                path = out_dir / filename
+                if path.exists():
+                    db.add_artifact(db_run_id, kind, path)
+            log(f"database row run_id={db_run_id} updated: {db.path}")
+        except Exception as exc:
+            log(f"WARN: database write failed: {exc}")
     log(f"evidence saved: {out_dir}")
 
 
-def monitor(api: Api, task_id: str, args, allow: set[str], out_dir: Path):
+def monitor(api: Api, task_id: str, args, allow: set[str], out_dir: Path, db=None, db_run_id=None):
     started = time.time()
     deadline = started + max(60, args.minutes * 60)
     last_hosts_check = 0.0
@@ -293,6 +476,9 @@ def monitor(api: Api, task_id: str, args, allow: set[str], out_dir: Path):
                         bad = [h for h in traffic_hosts(api) if h not in allow]
                         if bad:
                             log(f"SCOPE VIOLATION (final check): unexpected traffic hosts: {bad}")
+                            if db and db_run_id is not None:
+                                for host in bad:
+                                    db.add_scope_event(db_run_id, host, "detected", "final traffic check")
                             stop_reason = "scope"
                             exit_code = 3
                             break
@@ -315,6 +501,9 @@ def monitor(api: Api, task_id: str, args, allow: set[str], out_dir: Path):
                     if bad:
                         log(f"SCOPE VIOLATION: unexpected traffic hosts: {bad}")
                         pause(api, task_id)
+                        if db and db_run_id is not None:
+                            for host in bad:
+                                db.add_scope_event(db_run_id, host, "pause", "unexpected traffic host")
                         stop_reason = "scope"
                         exit_code = 3
                         break
@@ -333,7 +522,12 @@ def monitor(api: Api, task_id: str, args, allow: set[str], out_dir: Path):
         "duration_seconds": round(time.time() - started, 1),
         "stop_reason": stop_reason,
     })
-    export_evidence(api, task_id, out_dir, run_meta)
+    export_evidence(api, task_id, out_dir, run_meta, db, db_run_id)
+    if db and db_run_id is not None:
+        try:
+            db.finish_run(db_run_id, run_meta.get("task", {}).get("status") or stop_reason, stop_reason, run_meta.get("task"))
+        except Exception as exc:
+            log(f"WARN: database finish failed: {exc}")
     return exit_code
 
 
@@ -348,8 +542,26 @@ def main():
     parser.add_argument("--no-traffic-guard", action="store_true", help="disable unexpected-host pause (not recommended)")
     parser.add_argument("--seed-first", action="store_true", help="start a seed intent immediately (faster, less planning)")
     parser.add_argument("--dry-run", action="store_true", help="validate configuration and print the plan only")
+    parser.add_argument("--db", default="security-audit/artex/audit.sqlite3", help="SQLite result database")
+    parser.add_argument("--no-db", action="store_true", help="do not write the SQLite database")
+    parser.add_argument("--list-runs", action="store_true", help="list recent database runs and exit")
+    parser.add_argument("--show-run", type=int, default=None, help="print one database run and exit")
     parser.add_argument("--allow-remote", action="store_true", help="allow a non-loopback ARTEX base URL (not recommended)")
     args = parser.parse_args()
+
+    if args.list_runs or args.show_run is not None:
+        try:
+            db = Db(args.db)
+        except Exception as exc:
+            raise SystemExit(f"cannot open database {args.db}: {exc}")
+        if args.list_runs:
+            print(json.dumps(db.list_runs(50), ensure_ascii=False, indent=2))
+            return 0
+        run = db.show_run(args.show_run)
+        if not run:
+            raise SystemExit(f"run {args.show_run} not found")
+        print(json.dumps(run, ensure_ascii=False, indent=2))
+        return 0
 
     require_authorization()
     if not is_loopback(args.base_url) and not args.allow_remote:
@@ -395,9 +607,24 @@ def main():
         task_id = str(task["id"])
         log(f"created task {task_id} ({task.get('status')}); scope guard active")
 
+    db = None
+    db_run_id = None
+    if not args.no_db:
+        try:
+            db = Db(args.db)
+            db_run_id = db.start_run({
+                "target": DEFAULT_TARGET, "task_id": task_id, "base_url": args.base_url,
+                "started_at": iso_now(), "minutes_limit": args.minutes, "authorization": AUTHORIZATION,
+            })
+            log(f"database: {args.db} (run_id={db_run_id})")
+        except Exception as exc:
+            log(f"WARN: database disabled for this run: {exc}")
+            db = None
+            db_run_id = None
+
     timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     out_dir = Path(args.out) / f"task-{task_id}-{timestamp}"
-    return monitor(api, task_id, args, allow, out_dir)
+    return monitor(api, task_id, args, allow, out_dir, db, db_run_id)
 
 
 if __name__ == "__main__":

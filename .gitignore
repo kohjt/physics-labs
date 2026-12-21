@@ -4,5 +4,11 @@
 !README.md
 !SECURITY.md
 !ARTEX-RUNBOOK.md
+!SECURITY-AUDIT-STANDARD.md
+!SECURITY-AUDIT-STANDARD.docx
+__pycache__/
+security-audit/artex/audit.sqlite3*
+security-audit/artex/reports/
+security-audit/artex/*.zip
 Thumbs.db
 desktop.ini
