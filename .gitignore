@@ -3,5 +3,6 @@
 *.md
 !README.md
 !SECURITY.md
+!ARTEX-RUNBOOK.md
 Thumbs.db
 desktop.ini

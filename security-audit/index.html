@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob:; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RepoGuard — GitHub 저장소 보안 점검</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark" aria-hidden="true">🛡️</span>
+      <span>
+        <b>RepoGuard</b>
+        <small>GitHub 저장소 보안 점검</small>
+      </span>
+    </a>
+    <nav class="top-nav">
+      <a href="../index.html">실험실 홈</a>
+      <a href="https://github.com/kohjt/physics-labs" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">STATIC REPOSITORY REVIEW</div>
+      <h1>GitHub 저장소를<br>읽기 전용으로 점검합니다.</h1>
+      <p>
+        저장소의 HTML·JS·설정·워크플로를 받아 비밀키 노출, XSS sink, CSP, 외부 스크립트,
+        CI/CD 권한, 공급망 위험을 정적 분석합니다. 코드를 실행하거나 수정하지 않습니다.
+      </p>
+      <div class="badges">
+        <span class="badge">읽기 전용</span>
+        <span class="badge">코드 실행 없음</span>
+        <span class="badge">토큰은 GitHub에만</span>
+        <span class="badge">ARTEX 방어 가이드 기반</span>
+      </div>
+    </div>
+
+    <form id="scan-form" class="scan-card" novalidate>
+      <label class="field">
+        <span>GitHub 저장소</span>
+        <input id="repo-input" type="text" inputmode="url" autocomplete="off" spellcheck="false"
+               placeholder="owner/repo 또는 https://github.com/owner/repo" required>
+      </label>
+
+      <div class="examples" aria-label="예시 저장소">
+        <button type="button" class="chip" data-repo="kohjt/physics-labs">kohjt/physics-labs</button>
+        <button type="button" class="chip" data-repo="kohjt/artex-global">kohjt/artex-global</button>
+        <button type="button" class="chip" data-repo="Autumn-27/ARTEX">Autumn-27/ARTEX</button>
+      </div>
+
+      <details class="advanced">
+        <summary>고급 설정 (브랜치·비공개 저장소 토큰)</summary>
+        <label class="field">
+          <span>브랜치 <em>비우면 기본 브랜치</em></span>
+          <input id="branch-input" type="text" autocomplete="off" spellcheck="false" placeholder="main">
+        </label>
+        <label class="field">
+          <span>GitHub 토큰 <em>비공개 저장소만</em></span>
+          <input id="token-input" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_... 또는 ghp_...">
+        </label>
+        <p class="tiny">
+          토큰은 이 페이지 메모리에서 GitHub API 호출에만 사용하며 저장·전송하지 않습니다.
+          필요한 최소 권한(공개: 없음, 비공개: repo read)만 사용하세요.
+        </p>
+      </details>
+
+      <div class="actions">
+        <button id="scan-btn" class="primary" type="submit">점검 시작</button>
+        <button id="cancel-btn" class="secondary" type="button" hidden>중단</button>
+      </div>
+      <p id="form-note" class="tiny">공개 저장소는 토큰 없이 점검할 수 있습니다. GitHub API 레이트리밋이 적용됩니다.</p>
+    </form>
+  </section>
+
+  <div id="status" class="status" hidden>
+    <div class="status-line"><span id="status-text">준비 중…</span><span id="status-count"></span></div>
+    <div class="progress"><i id="progress-bar"></i></div>
+  </div>
+  <div id="error" class="error" role="alert" hidden></div>
+
+  <section id="summary" hidden>
+    <div class="summary-grid">
+      <div class="score-card">
+        <div id="score-ring" class="score-ring" role="img" aria-label="보안 점수">
+          <div class="score-inner">
+            <strong id="score-value">—</strong>
+            <span id="score-grade">—</span>
+          </div>
+        </div>
+        <p class="tiny">휴리스틱 점수 · 반복 항목은 3회까지만 감점</p>
+      </div>
+      <div class="metric"><span>치명</span><b id="count-critical">0</b></div>
+      <div class="metric"><span>높음</span><b id="count-high">0</b></div>
+      <div class="metric"><span>중간</span><b id="count-medium">0</b></div>
+      <div class="metric"><span>낮음</span><b id="count-low">0</b></div>
+      <div class="metric"><span>정보</span><b id="count-info">0</b></div>
+    </div>
+    <div id="repo-meta" class="repo-meta"></div>
+  </section>
+
+  <section id="results" hidden>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="findings" role="tab">발견 항목</button>
+      <button class="tab" data-tab="checklist" role="tab">체크리스트</button>
+      <button class="tab" data-tab="report" role="tab">리포트</button>
+      <button class="tab" data-tab="limits" role="tab">한계</button>
+    </div>
+
+    <div id="panel-findings" class="panel active" role="tabpanel">
+      <div class="toolbar">
+        <div id="sev-filter" class="sev-filter">
+          <button class="filter active" data-sev="all">전체</button>
+          <button class="filter" data-sev="critical">치명</button>
+          <button class="filter" data-sev="high">높음</button>
+          <button class="filter" data-sev="medium">중간</button>
+          <button class="filter" data-sev="low">낮음</button>
+          <button class="filter" data-sev="info">정보</button>
+        </div>
+        <select id="category-filter" aria-label="범주 필터"><option value="all">모든 범주</option></select>
+        <input id="search-input" type="search" placeholder="파일·규칙 검색" aria-label="검색">
+      </div>
+      <div id="finding-list" class="finding-list"></div>
+      <p id="finding-note" class="tiny"></p>
+    </div>
+
+    <div id="panel-checklist" class="panel" role="tabpanel">
+      <div id="checklist" class="checklist"></div>
+    </div>
+
+    <div id="panel-report" class="panel" role="tabpanel">
+      <div class="toolbar">
+        <button id="copy-report" class="secondary" type="button">Markdown 복사</button>
+        <button id="download-report" class="secondary" type="button">.md 다운로드</button>
+      </div>
+      <pre id="report-text" class="report-text"></pre>
+    </div>
+
+    <div id="panel-limits" class="panel" role="tabpanel">
+      <div class="limits">
+        <h2>이 점검이 하지 않는 것</h2>
+        <ul>
+          <li>코드를 실행하거나 취약점을 실제로 공격·악용하지 않습니다. 정적 패턴 분석입니다.</li>
+          <li>Git 기록 전체·삭제된 파일·비공개 설정·브랜치 보호·Secret Scanning은 GitHub API로 확인하지 않습니다.</li>
+          <li>의존성 CVE를 자동 조회하지 않습니다. package.json/락파일 존재와 버전은 수동 확인 항목으로 표시합니다.</li>
+          <li>배포 서버의 실제 HTTP 보안 헤더(TLS, HSTS, X-Frame-Options)는 저장소만으로 알 수 없습니다.</li>
+          <li>비공개 저장소는 사용자가 제공한 토큰의 권한 범위 안에서만 읽습니다. 토큰은 저장하지 않습니다.</li>
+          <li>공개 저장소는 GitHub API 레이트리밋(시간당 60회)과 raw 파일 서버 정책의 영향을 받습니다.</li>
+        </ul>
+        <h2>판정 기준</h2>
+        <p class="small">
+          발견 항목은 참고용 휴리스틱입니다. 파일명·문맥에 따라 오탐/누락이 있을 수 있으므로,
+          실제 조치 전 코드와 배포 설정을 함께 확인하세요. 점수는 치명 30·높음 15·중간 7·낮음 2점을
+          차감하되 같은 규칙은 3회까지만 반영합니다.
+        </p>
+        <h2>참고</h2>
+        <p class="small">
+          규칙은 ARTEX 글로벌판의 방어 가이드(공격 표면·비밀 관리·API/송신·n-day·탐지)와
+          SECURITY 정책, 일반적인 웹 하드닝 관행을 참고했습니다. 공격 에이전트를 실행하지 않습니다.
+        </p>
+        <p class="small">
+          실제 ARTEX 에이전트의 격리 실행 절차: 
+          <a href="https://github.com/kohjt/physics-labs/blob/master/ARTEX-RUNBOOK.md" target="_blank" rel="noopener noreferrer">ARTEX-RUNBOOK.md ↗</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div>RepoGuard · GitHub 저장소 정적 보안 점검 · 결과는 참고용입니다.</div>
+  <div><a href="../index.html">physics-labs</a> · <a href="https://github.com/kohjt/physics-labs/security/policy" target="_blank" rel="noopener noreferrer">보안 정책 ↗</a></div>
+</footer>
+
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
