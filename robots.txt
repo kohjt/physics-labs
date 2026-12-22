@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /security-audit/
+Disallow: /SECURITY-AUDIT-STANDARD.md
+Disallow: /SECURITY-AUDIT-STANDARD.docx
+Disallow: /ARTEX-RUNBOOK.md
