@@ -19,13 +19,16 @@
   main { max-width: 1100px; margin: 0 auto; padding: 26px 18px 40px; }
   h2 { font-size: 17px; margin: 22px 0 12px; color: #7c2d12; border-left: 4px solid #b0a684; padding-left: 10px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
-  a.card { background: #fff; border: 1px solid #e2e0d8; border-radius: 10px; padding: 12px 14px;
+  .card { background: #fff; border: 1px solid #e2e0d8; border-radius: 10px; padding: 12px 14px;
     text-decoration: none; color: #1e293b; transition: .15s; display: block; }
-  a.card:hover { border-color: #1d4ed8; box-shadow: 0 3px 10px rgba(29,78,216,.12); transform: translateY(-2px); }
-  a.card b { font-size: 13.5px; display: block; margin-bottom: 4px; }
-  a.card span { font-size: 11px; color: #64748b; line-height: 1.45; display: block; }
+  .card:hover { border-color: #1d4ed8; box-shadow: 0 3px 10px rgba(29,78,216,.12); transform: translateY(-2px); }
+  .card b { font-size: 13.5px; display: block; margin-bottom: 4px; }
+  .card span { font-size: 11px; color: #64748b; line-height: 1.45; display: block; }
   .portal { background: #eef2ff; border-color: #c7d2fe; }
   .portal b { color: #1d4ed8; font-size: 15px; }
+  .card .main { display: block; color: inherit; text-decoration: none; }
+  .card .dl { display: inline-block; margin-top: 6px; font-size: 10.5px; color: #1d4ed8; font-weight: bold; text-decoration: none; }
+  a.card .dl:hover { text-decoration: underline; }
   footer { text-align: center; font-size: 11.5px; color: #94a3b8; padding: 18px; }
 </style>
 </head>
@@ -50,21 +53,41 @@
 
   <h2>🌀 역학 · 열 · 확률</h2>
   <div class="grid">
-    <a class="card" href="motion-lab/index.html"><b>🏎️ 힘과 가속도</b><span>10단계 · 테이프 타이머·MBL</span></a>
+    <div class="card">
+      <a class="main" href="motion-lab/index.html"><b>🏎️ 힘과 가속도</b>
+      <span>10단계 · 테이프 타이머·MBL</span></a>
+      <a class="dl" href="motion-lab/motion-lab.zip" download>⬇ zip (motion-lab.zip)</a>
+    </div>
     <a class="card" href="fall-lab/index.html"><b>🍎 낙하 · 에너지 보존</b><span>g = 2h/t² 오차 통계</span></a>
     <a class="card" href="circular-lab/index.html"><b>🎠 원운동 · 구심력</b><span>F = mv²/r · 실 끊기</span></a>
     <a class="card" href="friction-lab/index.html"><b>🛷 마찰력</b><span>수평·경사면 · 임계각</span></a>
     <a class="card" href="collision-lab/index.html"><b>🎱 충돌 · 운동량</b><span>회복계수 e · 충격량</span></a>
     <a class="card" href="pendulum-lab/index.html"><b>⏱ 진자</b><span>단진자 T = 2π√(L/g) · 용수철</span></a>
-    <a class="card" href="kettle-lab/index.html"><b>🫖 열역학 제1법칙</b><span>ΔU = Q − W · 기화잠열</span></a>
+    <div class="card">
+      <a class="main" href="kettle-lab/index.html"><b>🫖 열역학 제1법칙</b>
+      <span>ΔU = Q − W · 기화잠열</span></a>
+      <a class="dl" href="kettle-lab/kettle_1st.zip" download>⬇ zip (kettle_1st.zip)</a>
+    </div>
     <a class="card" href="thermal-lab/index.html"><b>🔥 열량계</b><span>융해열 · 열의 일당량</span></a>
-    <a class="card" href="gas-lab/index.html"><b>💨 기체</b><span>보일·샤를 · PV = nRT</span></a>
+    <div class="card">
+      <a class="main" href="gas-lab/index.html"><b>💨 기체</b>
+      <span>보일·샤를 · PV = nRT</span></a>
+      <a class="dl" href="gas-lab/gas_law.zip" download>⬇ zip (gas_law.zip)</a>
+    </div>
     <a class="card" href="buoyancy-lab/index.html"><b>🌊 부력</b><span>아르키메데스 · ρ 비교</span></a>
     <a class="card" href="specheat-lab/index.html"><b>🌡️ 비열</b><span>Q = m·c·ΔT · 열평형</span></a>
     <a class="card" href="insulation-lab/index.html"><b>🧊 단열 · R값</b><span>푸리에 법칙 · 냉각 곡선</span></a>
     <a class="card" href="measure-lab/index.html"><b>📐 측정 · 오차</b><span>최소제곱법 · 신뢰구간</span></a>
-    <a class="card" href="yut-lab/index.html"><b>🎲 윷놀이 확률</b><span>B(4, 2/3) · 수렴</span></a>
-    <a class="card" href="coin-lab/index.html"><b>🪙 동전 확률</b><span>이항분포 B(N, ½)</span></a>
+    <div class="card">
+      <a class="main" href="yut-lab/index.html"><b>🎲 윷놀이 확률</b>
+      <span>B(4, 2/3) · 수렴</span></a>
+      <a class="dl" href="yut-lab/yut-lab.zip" download>⬇ zip (yut-lab.zip)</a>
+    </div>
+    <div class="card">
+      <a class="main" href="coin-lab/index.html"><b>🪙 동전 확률</b>
+      <span>이항분포 B(N, ½)</span></a>
+      <a class="dl" href="coin-lab/coin-lab.zip" download>⬇ zip (coin-lab.zip)</a>
+    </div>
   </div>
 
   <h2>⚡ 전기 · 자기 · 회로</h2>
@@ -72,7 +95,11 @@
     <a class="card" href="ohm-lab/index.html"><b>⚡ 옴의 법칙</b><span>직렬·병렬 · V-I 그래프</span></a>
     <a class="card" href="magnet-lab/index.html"><b>🧲 자기장</b><span>10단계 · 비오–사바르</span></a>
     <a class="card" href="induction-lab/index.html"><b>🌀 전자기 유도</b><span>10단계 · 패러데이·렌츠</span></a>
-    <a class="card" href="rc-lab/index.html"><b>⏱ RC·RLC 회로</b><span>시상수 τ · 보데 곡선</span></a>
+    <div class="card">
+      <a class="main" href="rc-lab/index.html"><b>⏱ RC·RLC 회로</b>
+      <span>시상수 τ · 보데 곡선</span></a>
+      <a class="dl" href="rc-lab/RC-lab.zip" download>⬇ zip (RC-lab.zip)</a> <a class="dl" href="rc-lab/RLC-lab.zip" download>⬇ zip (RLC-lab.zip)</a>
+    </div>
     <a class="card" href="capacitor-lab/index.html"><b>🔋 축전기</b><span>C = ε₀A/d · 연결/분리</span></a>
     <a class="card" href="equip-lab/index.html"><b>🗺️ 등전위선</b><span>전기력선 ⟂ 등전위선</span></a>
     <a class="card" href="bridge-lab/index.html"><b>⚖️ 휘트스톤 브리지</b><span>미지 저항 · 내부 저항</span></a>
@@ -87,7 +114,11 @@
 
   <h2>🌈 파동 · 광학 · 온도</h2>
   <div class="grid">
-    <a class="card" href="optics-lab/index.html"><b>🔭 광학</b><span>10단계 · 렌즈·거울 + 이중슬릿</span></a>
+    <div class="card">
+      <a class="main" href="optics-lab/index.html"><b>🔭 광학</b>
+      <span>10단계 · 렌즈·거울 + 이중슬릿</span></a>
+      <a class="dl" href="optics-lab/optics_lab.zip" download>⬇ zip (optics_lab.zip)</a>
+    </div>
     <a class="card" href="standing-lab/index.html"><b>〰️ 정상파 · 공명</b><span>마디·배 · 파속 v = √(T/µ)</span></a>
     <a class="card" href="doppler-lab/index.html"><b>🚗 도플러 효과</b><span>파동면 · 마하 원뿔</span></a>
     <a class="card" href="thinfilm-lab/index.html"><b>🫧 비누막 간섭</b><span>박막 Δ = 2nd + λ/2</span></a>
@@ -98,14 +129,30 @@
 
   <h2>⚛️ 현대 물리 · 심화</h2>
   <div class="grid">
-    <a class="card" href="photo-lab/index.html"><b>💡 광전효과</b><span>K_max = hν − φ · 기울기 h</span></a>
+    <div class="card">
+      <a class="main" href="photo-lab/index.html"><b>💡 광전효과</b>
+      <span>K_max = hν − φ · 기울기 h</span></a>
+      <a class="dl" href="photo-lab/photoelectric.zip" download>⬇ zip (photoelectric.zip)</a>
+    </div>
     <a class="card" href="emratio-lab/index.html"><b>🧪 음극선 · e/m</b><span>전자 비전하 측정</span></a>
     <a class="card" href="frank-lab/index.html"><b>💡 프랑크-헤르츠</b><span>에너지 준위 · 585 nm 발광</span></a>
     <a class="card" href="qslit-lab/index.html"><b>🔬 전자 이중 슬릿</b><span>물질파 · 관측 시 소멸</span></a>
     <a class="card" href="spectrum-lab/index.html"><b>🌈 수소 스펙트럼</b><span>발머 계열 · 리드버그</span></a>
-    <a class="card" href="entropy-lab/index.html"><b>🔀 엔트로피</b><span>S = k_B·ln W · 맥스웰 도깨비</span></a>
-    <a class="card" href="heatengine-lab/index.html"><b>🔥 열기관</b><span>카르노·오토·브레이턴 · 산키</span></a>
-    <a class="card" href="secondlaw-lab/index.html"><b>⚖️ 제2법칙</b><span>엔트로피로 본 가능·불가능</span></a>
+    <div class="card">
+      <a class="main" href="entropy-lab/index.html"><b>🔀 엔트로피</b>
+      <span>S = k_B·ln W · 맥스웰 도깨비</span></a>
+      <a class="dl" href="entropy-lab/entropy.zip" download>⬇ zip (entropy.zip)</a>
+    </div>
+    <div class="card">
+      <a class="main" href="heatengine-lab/index.html"><b>🔥 열기관</b>
+      <span>카르노·오토·브레이턴 · 산키</span></a>
+      <a class="dl" href="heatengine-lab/heatengine.zip" download>⬇ zip (heatengine.zip)</a>
+    </div>
+    <div class="card">
+      <a class="main" href="secondlaw-lab/index.html"><b>⚖️ 제2법칙</b>
+      <span>엔트로피로 본 가능·불가능</span></a>
+      <a class="dl" href="secondlaw-lab/heat_2nd.zip" download>⬇ zip (heat_2nd.zip)</a>
+    </div>
     <a class="card" href="neuron-lab/index.html"><b>🧠 신경 회로</b><span>호지킨-헉슬리 활동전위</span></a>
     <a class="card" href="quantum-lab/index.html"><b>⚛️ 양자 클라우드</b><span>회로 편집 · D-Wave·IonQ·Rigetti 연동</span></a>
   </div>
