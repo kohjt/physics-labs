@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>영률 실험실 — 금속 와이어 신장 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🧵 영률 실험실 — 응력·변형률과 탄성</h1>
+    <p>Y = (F/A)/(ΔL/L) = 응력/변형률 · 응력–변형률 기울기 = 영률 · F–ΔL 기울기 = Y·A/L₀</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>⚙️ 실험 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-title">재료</div>
+        <div class="quick-btns">
+          <button class="qbtn on" data-m="steel">강철</button>
+          <button class="qbtn" data-m="copper">구리</button>
+          <button class="qbtn" data-m="brass">황동</button>
+          <button class="qbtn" data-m="alum">알루미늄</button>
+          <button class="qbtn" data-m="rubber">고무</button>
+        </div>
+        <div class="ctrl-row"><label>추 무게 F</label><input type="range" id="f-slider" class="nicer" min="10" max="500" step="10" value="100"><span class="val" id="f-out">100 N</span></div>
+        <div class="ctrl-row"><label>와이어 지름 d</label><input type="range" id="d-slider" class="nicer" min="0.2" max="3" step="0.1" value="1"><span class="val" id="d-out">1.0 mm</span></div>
+        <div class="ctrl-row"><label>와이어 길이 L₀</label><input type="range" id="l-slider" class="nicer" min="0.5" max="5" step="0.1" value="2"><span class="val" id="l-out">2.0 m</span></div>
+      </div>
+
+      <h3>📊 측정 결과</h3>
+      <div class="meter" id="young-out"></div>
+
+      <h3>영률 설명</h3>
+      <div class="meter">
+        <b>응력</b> σ = F/A (단위 Pa) — 단면적당 힘. <b>변형률</b> ε = ΔL/L₀ (무차원) — 길이 변화 비율.<br><br>
+        <b>영률 (영의 계수)</b>: Y = σ/ε — 재료의 <b>뻣뻣함</b>을 나타내는 고유 상수. 값이 클수록 잘 늘어나지 않는다.<br><br>
+        <b>후크 법칙 (탄성 구간)</b>: σ = Y·ε — 응력과 변형률이 비례. 그래프가 <b>직선</b>이고 <b>기울기 = 영률</b>.<br><br>
+        <b>측정 실험 방법</b><br>
+        ① 와이어 지름 d를 마이크로미터로 재서 A = πd²/4 계산<br>
+        ② 추를 하나씩 매달며 F와 ΔL을 측정<br>
+        ③ F–ΔL 그래프가 직선이면 기울기 = Y·A/L₀ → <b>Y = 기울기 × L₀ / A</b><br>
+        ④ 또는 σ–ε 그래프를 그려 기울기에서 Y를 직접 읽는다<br><br>
+        <b>재료 값 (대략)</b>: 강철 200 GPa · 구리 110 GPa · 황동 100 GPa · 알루미늄 70 GPa · 고무 0.05 GPa(50 MPa)<br><br>
+        <b>항복점</b>: 변형률 0.2%를 넘으면 소성 변형(영구 변형)이 시작된다. 그 이상 힘을 주면 원래 길이로 돌아오지 않는다 — 실험에서는 탄성 구간 안에서만 측정해야 한다.<br><br>
+        <b>주의</b>: 와이어 지름이 2배가 되면 단면적은 4배 → 같은 힘에서 신장이 1/4로 줄어든다 (A ∝ d²).
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  Y = (F/A)/(ΔL/L) · 응력–변형률 기울기 = 영률 · F–ΔL 기울기 = Y·A/L₀ · A = πd²/4
+</footer>
+
+<script src="youngs.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

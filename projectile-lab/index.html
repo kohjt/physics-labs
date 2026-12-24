@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>포사체 운동 실험실 — 발사각·속도별 궤적 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🎯 포사체 운동 실험실 — 도달거리·최고 높이</h1>
+    <p>R = v₀²sin2θ/g · H = v₀²sin²θ/(2g) · 45°에서 최대 도달거리 · 보각 θ와 90−θ는 같은 거리</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>⚙️ 발사 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-row"><label>초기 속도 v₀</label><input type="range" id="v-slider" class="nicer" min="5" max="40" step="1" value="20"><span class="val" id="v-out">20 m/s</span></div>
+        <div class="ctrl-row"><label>발사각 θ</label><input type="range" id="th-slider" class="nicer" min="5" max="85" step="1" value="45"><span class="val" id="th-out">45°</span></div>
+        <div class="quick-btns">
+          <button class="qbtn" id="fire-btn">🚀 발사</button>
+          <button class="qbtn on" id="comp-btn">보각 궤적 표시</button>
+        </div>
+      </div>
+
+      <h3>📊 측정 결과</h3>
+      <div class="meter" id="proj-out"></div>
+
+      <h3>포사체 운동 설명</h3>
+      <div class="meter">
+        <b>포사체 운동</b>: 수평 방향은 등속(v₀x = v₀cosθ), 연직 방향은 등가속도(−g)인 <b>합성 운동</b>.<br>
+        · x = v₀cosθ·t · y = v₀sinθ·t − ½gt²<br><br>
+        <b>도달거리</b>: R = v₀²sin2θ/g — <b>45°일 때 최대</b> (sin2θ = 1).<br><br>
+        <b>최고 높이</b>: H = v₀²sin²θ/(2g) — 각도가 클수록 높아짐.<br><br>
+        <b>보각 관계</b>: θ와 90−θ는 sin2θ가 같아 <b>도달거리가 같다</b>. 단, 높은 각도는 더 높이 더 오래 날고, 낮은 각도는 낮고 빠르게 날아간다.<br><br>
+        <b>측정 실험 방법</b>: 발사 속도를 일정하게 두고 각도만 바꾸며 R을 측정 → R–sin2θ 그래프는 직선, <b>기울기 = v₀²/g</b>에서 v₀를 구한다. 반대로 각도를 고정하고 속도만 바꾸면 R–v₀² 그래프 기울기 = sin2θ/g.<br><br>
+        <b>주의</b>: 실제 실험에서는 공기저항 때문에 최적 각도가 45°보다 조금 작아지고(무거운 공일수록 45°에 가까움), 발사 높이가 지면과 다르면 수평 도달거리 식을 보정해야 한다.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  R = v₀²sin2θ/g (45° 최대) · H = v₀²sin²θ/(2g) · 보각 θ·90−θ 동일 거리 · R–sin2θ 기울기 = v₀²/g
+</footer>
+
+<script src="projectile.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

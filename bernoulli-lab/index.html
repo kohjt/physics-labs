@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>베르누이·토리첼리 실험실 — 물탱크 분출 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>💧 베르누이·토리첼리 실험실</h1>
+    <p>v = √(2gh) · 수평 거리 x = v·√(2(H−h)/g) · 최대 거리는 h = H/2 · 베르누이 P + ½ρv² + ρgy = 일정</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>⚙️ 실험 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-row"><label>수면 높이 H</label><input type="range" id="H-slider" class="nicer" min="0.4" max="1.5" step="0.05" value="1"><span class="val" id="H-out">1.00 m</span></div>
+        <div class="ctrl-row"><label>구멍 높이 h</label><input type="range" id="h-slider" class="nicer" min="0.05" max="0.95" step="0.01" value="0.5"><span class="val" id="h-out">0.50 m</span></div>
+      </div>
+
+      <h3>📊 측정 결과</h3>
+      <div class="meter" id="ber-out"></div>
+
+      <h3>베르누이·토리첼리 설명</h3>
+      <div class="meter">
+        <b>베르누이 방정식</b>: P + ½ρv² + ρgy = 일정 — 유체의 압력·운동·위치 에너지 합이 보존된다 (유선을 따라, 비압축·비점성).<br><br>
+        <b>토리첼리 정리</b>: 큰 물탱크 옆 구멍에서 물이 나오는 속도<br>
+        · 수면과 구멍의 압력이 모두 대기압 → ½ρv² = ρgh → <b>v = √(2gh)</b><br>
+        · g = 9.8, h = 구멍이 수면보다 <b>아래로</b> 깊은 거리<br><br>
+        <b>분출 거리</b>: 구멍에서 수평으로 나온 물은 포사체 운동<br>
+        · 수평: x = v·t · 연직: 낙하 높이 H−h → t = √(2(H−h)/g)<br>
+        · x = √(2gh)·√(2(H−h)/g) = 2√(h(H−h))<br>
+        · <b>h = H/2일 때 최대</b> (x_max = H)<br><br>
+        <b>측정 실험 방법</b><br>
+        ① 구멍 높이를 바꿔가며 수평 도달거리 x를 측정<br>
+        ② h = H/2에서 최대가 되는지 확인<br>
+        ③ v = x/√(2(H−h)/g)로 분출 속도를 역산해 v = √(2gh)와 비교<br><br>
+        <b>연속 방정식</b>: A₁v₁ = A₂v₂ — 관이 좁아지면 속도가 빨라진다 (베르누이와 함께 쓰면 압력이 낮아짐 — 분무기·카브레타·비행기 날개 양력의 원리).<br><br>
+        <b>주의</b>: 실제로는 점성·표면장력·구멍 모양 때문에 속도가 약간 작고, 물탱크 수면이 내려가면 h가 줄어 속도가 변한다. 실험은 수면이 거의 일정한 큰 탱크에서 짧은 시간 측정한다.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  v = √(2gh) · x = 2√(h(H−h)) · h = H/2 최대거리 · A₁v₁ = A₂v₂ (연속 방정식)
+</footer>
+
+<script src="bernoulli.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

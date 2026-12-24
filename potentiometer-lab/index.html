@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>전위차계 실험실 — 기전력 비교 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🎚️ 전위차계 실험실 — 미지 기전력 측정</h1>
+    <p>V = V₀·l/l₀ · 평형 l_x = l₀·E_x/V₀ · 평형 시 검류계 0 (전류를 빼내지 않고 측정)</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>⚙️ 실험 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-row"><label>구동 전지 V₀</label><input type="range" id="v0-slider" class="nicer" min="1" max="6" step="0.5" value="2"><span class="val" id="v0-out">2.0 V</span></div>
+        <div class="ctrl-row"><label>미지 기전력 E_x</label><input type="range" id="ex-slider" class="nicer" min="0.2" max="2" step="0.05" value="1.2"><span class="val" id="ex-out">1.20 V</span></div>
+        <div class="ctrl-row"><label>접점 위치 l</label><input type="range" id="l-slider" class="nicer" min="0" max="1" step="0.005" value="0.6"><span class="val" id="l-out">0.60 m</span></div>
+      </div>
+
+      <h3>📊 측정 결과</h3>
+      <div class="meter" id="pot-out"></div>
+
+      <h3>전위차계 설명</h3>
+      <div class="meter">
+        <b>전위차계</b>: 균일한 저항선에 일정 전류를 흘리면 <b>접점 위치에 비례하는 전압</b>이 생긴다.<br>
+        · 접점 전압 V = V₀·l/l₀ (l: 접점까지 길이, l₀: 전체 길이)<br><br>
+        <b>측정 원리</b><br>
+        ① 구동 전지 V₀로 저항선에 전류를 흘린다<br>
+        ② 미지 전지 E_x를 검류계를 통해 접점에 연결<br>
+        ③ 접점을 움직여 <b>검류계가 0</b>이 되는 위치 l_x를 찾는다<br>
+        ④ 이때 두 전압이 같다: V₀·l_x/l₀ = E_x → <b>E_x = V₀·l_x/l₀</b><br><br>
+        <b>왜 정확한가?</b> 평형 상태에서는 미지 전지에서 <b>전류가 흐르지 않는다</b> → 전지의 내부저항에 의한 전압 강하가 없어 <b>진짜 기전력</b>을 측정한다. 일반 전압계는 전류를 빼내므로 내부저항 때문에 낮게 읽힌다.<br><br>
+        <b>활용</b>: 표준전지(웨스턴 셀)와 미지 전지를 비교해 미지 기전력을 정밀 측정. 오늘날은 디지털 전압계(높은 내부저항)가 대신하지만, 원리는 열전대·pH 미터 보정에 남아 있다.<br><br>
+        <b>주의</b>: l_x가 저항선 범위를 넘으면(즉 E_x &gt; V₀) 평형점이 없다 — 구동 전지 전압을 미지 전지보다 크게 잡아야 한다.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  V = V₀·l/l₀ · 평형 l_x = l₀·E_x/V₀ · 평형 시 전류 0 → 내부저항 영향 없음
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

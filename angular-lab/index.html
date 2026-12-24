@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>회전관성·각운동량 실험실 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>💫 회전관성·각운동량 실험실</h1>
+    <p>τ = Iα (회전관성 측정) · L = Iω (각운동량 보존) · I = ½mr²</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>⚙️ 모드</h3>
+      <div class="ctrl-box">
+        <div class="quick-btns">
+          <button class="qbtn on" data-mode="torque">① 토크·회전관성</button>
+          <button class="qbtn" data-mode="angmom">② 각운동량 보존</button>
+        </div>
+      </div>
+
+      <div id="panel-torque">
+        <h3>⚙️ 원판·토크 조건</h3>
+        <div class="ctrl-box">
+          <div class="ctrl-row"><label>원판 질량 m</label><input type="range" id="m-slider" class="nicer" min="0.5" max="5" step="0.1" value="2"><span class="val" id="m-out">2.0 kg</span></div>
+          <div class="ctrl-row"><label>원판 반경 r</label><input type="range" id="r-slider" class="nicer" min="0.05" max="0.5" step="0.01" value="0.3"><span class="val" id="r-out">0.30 m</span></div>
+          <div class="ctrl-row"><label>토크 τ</label><input type="range" id="tau-slider" class="nicer" min="0.2" max="5" step="0.1" value="1"><span class="val" id="tau-out">1.0 N·m</span></div>
+        </div>
+      </div>
+
+      <div id="panel-angmom" style="display:none">
+        <h3>⚙️ 각운동량 조건</h3>
+        <div class="ctrl-box">
+          <div class="ctrl-row"><label>초기 ω₁</label><input type="range" id="w1-slider" class="nicer" min="1" max="15" step="0.5" value="6"><span class="val" id="w1-out">6.0 rad/s</span></div>
+          <div class="ctrl-row"><label>초기 반경 (팔 편)</label><input type="range" id="r1-slider" class="nicer" min="0.05" max="0.5" step="0.01" value="0.35"><span class="val" id="r1-out">0.35 m</span></div>
+          <div class="ctrl-row"><label>나중 반경 (팔 접음)</label><input type="range" id="r2-slider" class="nicer" min="0.05" max="0.5" step="0.01" value="0.18"><span class="val" id="r2-out">0.18 m</span></div>
+        </div>
+      </div>
+
+      <h3>📊 측정 결과</h3>
+      <div class="meter" id="ang-out"></div>
+
+      <h3>설명</h3>
+      <div class="meter">
+        <b>회전관성 I</b>: 회전하기 어려운 정도 — 질량과 <b>축으로부터의 거리²</b>에 비례. 원판 I = ½mr², 막대(중심) I = mL²/12.<br><br>
+        <b>회전 뉴턴 법칙</b>: τ = Iα — 같은 토크에서 I가 크면 α가 작다.<br>
+        · 측정법: 추를 매달아 도르래에 감은 실로 토크 τ = Tr을 주고 α를 측정 → <b>I = τ/α</b><br>
+        · τ–α 그래프의 <b>기울기 = I</b><br><br>
+        <b>각운동량</b>: L = Iω. 외부 토크가 없으면 <b>보존</b>된다: I₁ω₁ = I₂ω₂.<br>
+        · 피겨 스케이터가 팔을 접으면 I가 줄어 ω가 커진다 (빨리 돈다)<br>
+        · 다이빙 감아돌기, 고양이 착지, 행성 공전(케플러 제2법칙)도 같은 원리<br><br>
+        <b>에너지</b>: 회전 KE = ½Iω². 팔을 당길 때 Iω는 보존되지만 I가 줄어 ω가 커지므로 ½Iω²는 증가한다 — 근육이 한 일이 회전 에너지로 전환된다.<br><br>
+        <b>주의</b>: 각운동량은 <b>벡터</b>다. 회전축 방향이 바뀌면 방향도 보존되어야 하므로 자이로스코프처럼 축이 저항한다.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  τ = Iα (기울기 = I) · L = Iω = 일정 · I = ½mr² · 회전 KE = ½Iω²
+</footer>
+
+<script src="angular.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

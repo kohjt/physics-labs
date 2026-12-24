@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>열팽창 실험실 — 금속 막대 가열 신장 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🌡️ 열팽창 실험실 — ΔL = α·L₀·ΔT</h1>
+    <p>선팽창 계수 α로 재료 비교 · ΔL–ΔT 기울기 = α·L₀ · 면적 β = 2α · 부피 γ = 3α</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>⚙️ 실험 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-title">재료</div>
+        <div class="quick-btns">
+          <button class="qbtn" data-m="invar">인바</button>
+          <button class="qbtn" data-m="glass">유리</button>
+          <button class="qbtn on" data-m="steel">강철</button>
+          <button class="qbtn" data-m="copper">구리</button>
+          <button class="qbtn" data-m="brass">황동</button>
+          <button class="qbtn" data-m="alum">알루미늄</button>
+        </div>
+        <div class="ctrl-row"><label>온도 변화 ΔT</label><input type="range" id="dt-slider" class="nicer" min="10" max="200" step="5" value="60"><span class="val" id="dt-out">60 K</span></div>
+        <div class="ctrl-row"><label>막대 길이 L₀</label><input type="range" id="l-slider" class="nicer" min="0.2" max="2" step="0.1" value="1"><span class="val" id="l-out">1.0 m</span></div>
+      </div>
+
+      <h3>📊 측정 결과</h3>
+      <div class="meter" id="te-out"></div>
+
+      <h3>열팽창 설명</h3>
+      <div class="meter">
+        <b>열팽창</b>: 물체가 뜨거워지면 원자 진동이 커져 평균 간격이 늘어나 길이가 늘어난다.<br>
+        · 선팽창: ΔL = α·L₀·ΔT (α: 선팽창 계수, 1/K)<br>
+        · 면적 팽창 β ≈ 2α · 부피 팽창 γ ≈ 3α (등방성 고체)<br><br>
+        <b>측정 실험 방법</b><br>
+        ① 금속 막대를 가열하며 ΔT와 ΔL을 측정 (마이크로미터·다이얼 게이지)<br>
+        ② ΔL–ΔT 그래프가 직선 → <b>기울기 = α·L₀</b> → α = 기울기/L₀<br>
+        ③ 여러 재료를 비교해 α 순서를 확인<br><br>
+        <b>α 값 (×10⁻⁶/K)</b>: 인바 1.2 · 유리 9 · 강철 12 · 구리 17 · 황동 19 · 알루미늄 23<br>
+        인바(니켈-철 합금)는 α가 거의 0이라 정밀 기기·시계 진자에 쓴다.<br><br>
+        <b>실생활 응용</b><br>
+        · 다리·철로의 신축 이음새 (여름에 늘어나면 좌굴 → 틈을 둔다)<br>
+        · 철도 레일 이음매, 전선 처짐(겨울에 팽팽)<br>
+        · 바이메탈: α가 다른 두 금속을 붙이면 가열 시 휘어짐 → 온도 조절기·전기 다리미·토스터기 스위치<br>
+        · 온도계·덜걱거리는 뚜껑(금속 뚜껑을 뜨거운 물에 담그면 열려 열림)<br><br>
+        <b>주의</b>: ΔL은 매우 작다(mm 단위) — 마이크로미터나 광학 지레로 측정해야 한다.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  ΔL = α·L₀·ΔT · ΔL–ΔT 기울기 = α·L₀ · β = 2α · γ = 3α · 바이메탈 원리
+</footer>
+
+<script src="thermexpand.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

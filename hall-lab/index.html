@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>홀 효과 실험실 — 캐리어 밀도·부호 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🧿 홀 효과 실험실 — 홀 전압과 캐리어</h1>
+    <p>V_H = I·B/(n·e·t) · R_H = 1/(n·e) · 부호로 전자/정공 판별 · V_H–B 기울기에서 n</p>
+  </div>
+</header>
+
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap">
+      <canvas id="bench" width="960" height="560"></canvas>
+    </div>
+
+    <aside class="panel" id="controls">
+      <h3>⚙️ 실험 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-title">시료</div>
+        <div class="quick-btns">
+          <button class="qbtn" data-m="cu">구리(금속)</button>
+          <button class="qbtn on" data-m="si-n">n형 Si</button>
+          <button class="qbtn" data-m="si-p">p형 Si</button>
+          <button class="qbtn" data-m="inas">InAs</button>
+        </div>
+        <div class="ctrl-row"><label>전류 I</label><input type="range" id="i-slider" class="nicer" min="10" max="200" step="5" value="50"><span class="val" id="i-out">50 mA</span></div>
+        <div class="ctrl-row"><label>자기장 B</label><input type="range" id="b-slider" class="nicer" min="0" max="2" step="0.05" value="0.5"><span class="val" id="b-out">0.50 T</span></div>
+        <div class="ctrl-row"><label>시료 두께 t</label><input type="range" id="t-slider" class="nicer" min="0.1" max="2" step="0.1" value="0.5"><span class="val" id="t-out">0.5 mm</span></div>
+      </div>
+
+      <h3>📊 측정 결과</h3>
+      <div class="meter" id="hall-out"></div>
+
+      <h3>홀 효과 설명</h3>
+      <div class="meter">
+        <b>홀 효과</b>: 전류가 흐르는 도체(반도체) 판에 전류와 수직으로 자기장을 걸면, 전하 운반체가 <b>로렌츠 힘</b>(F = qv×B)을 받아 판의 한쪽으로 몰려 <b>횡방향 전압(홀 전압)</b>이 생긴다.<br><br>
+        <b>홀 전압</b>: V_H = I·B/(n·e·t)<br>
+        · n: 캐리어 밀도(단위부피당 전하 운반체 수) · e: 기본전하 · t: 자기장 방향 두께<br>
+        · 자기장 B에 <b>비례</b>, 전류 I에 <b>비례</b>, 두께 t에 <b>반비례</b><br><br>
+        <b>부호로 캐리어 판별 (핵심!)</b><br>
+        · <b>음전하(전자)</b> 운반체: 이동 방향은 전류와 반대, 로렌츠 힘은 한쪽 → 홀 전압 부호가 어느 한쪽<br>
+        · <b>양전하(정공)</b>: 반대 방향으로 힘 → <b>홀 전압 부호가 반대!</b><br>
+        → 홀 전압의 부호를 보면 그 물질이 n형(전자)인지 p형(정공)인지 알 수 있다.<br><br>
+        <b>홀 계수</b>: R_H = 1/(n·e) — 전자의 경우 음수. n이 작을수록 |R_H|가 커진다.<br><br>
+        <b>측정 실험 방법</b><br>
+        ① 일정 전류에서 B를 바꿔가며 V_H 측정<br>
+        ② V_H–B 그래프가 직선 → <b>기울기 = I/(n·e·t)</b> → n 계산<br>
+        ③ V_H의 부호로 캐리어 종류 확인<br><br>
+        <b>재료 값</b>: 구리 같은 금속은 n ≈ 10²⁹ m⁻³으로 커서 V_H가 µV급(측정 어려움) · 반도체는 n ≈ 10²²로 작아 mV급(측정 쉬움) — 그래서 반도체 특성 연구·홀 센서(자기장 측정)에 널리 쓴다.<br><br>
+        <b>응용</b>: 자기장 센서(스마트폰 나침반·전기차 모터 위치 센서), 전류 센서, 반도체 도핑 농도 측정.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app">
+  V_H = I·B/(n·e·t) · 부호로 전자·정공 판별 · R_H = 1/(n·e) · V_H–B 기울기 = I/(n·e·t)
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

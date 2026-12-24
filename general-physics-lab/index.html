@@ -142,7 +142,13 @@
     a { color: inherit; text-decoration: none; }
     footer { border-top: 1px solid #ccc; }
   }
-</style>
+
+    .simcell { text-align: center; }
+    .simlink { display: inline-block; padding: 3px 9px; border-radius: 6px; background: #eef2ff;
+      border: 1px solid #c7d2fe; color: #1d4ed8; font-size: 11.5px; font-weight: bold; text-decoration: none; white-space: nowrap; }
+    .simlink:hover { background: #1d4ed8; color: #fff; }
+    .nosim { color: #cbd5e1; font-size: 12px; }
+  </style>
 </head>
 <body>
 
@@ -191,20 +197,20 @@
     <h3>1.1 역학 · 계측 (12)</h3>
     <div class="table-wrap">
       <table>
-        <thead><tr><th style="width:23%">실험</th><th style="width:42%">핵심 원리 · 식</th><th>측정값 · 처리 포인트</th></tr></thead>
+        <thead><tr><th style="width:22%">실험</th><th style="width:36%">핵심 원리 · 식</th><th>측정값 · 처리 포인트</th><th style="width:11%">시뮬레이션</th></tr></thead>
         <tbody>
-          <tr><td>길이 · 곡률반경 측정</td><td>버니어 캘리퍼·마이크로미터의 최소눈금, 구면계 <code>R = a²/(6h) + h/2</code></td><td>길이, 지름, h, a · 영점오차 보정, 유효숫자 일치</td></tr>
-          <tr><td>자유낙하</td><td><code>h = ½gt²</code> → <code>g = 2h/t²</code></td><td>낙하거리 h, 시간 t · <b>h–t²</b> 그래프 기울기 = g/2</td></tr>
-          <tr><td>포사체 운동</td><td><code>R = v₀²sin2θ/g</code>, <code>H = v₀²sin²θ/(2g)</code></td><td>도달거리 R, 발사각 θ · <b>R–sin2θ</b> 기울기 = v₀²/g</td></tr>
-          <tr><td>힘과 가속도</td><td><code>F = ma</code></td><td>힘 F, 가속도 a · <b>F–a</b> 기울기 = 질량 m</td></tr>
-          <tr><td>마찰력</td><td><code>f = μN</code>, 경사면 <code>μ = tanθ</code></td><td>최대정지마찰력, 임계각 · <b>f–N</b> 기울기 = μ</td></tr>
-          <tr><td>단진자</td><td><code>T = 2π√(L/g)</code></td><td>추 길이 L, 주기 T · <b>T²–L</b> 기울기 = 4π²/g</td></tr>
-          <tr><td>용수철 진동</td><td><code>T = 2π√(m/k)</code>, <code>F = −kx</code></td><td>질량 m, 주기 T · <b>T²–m</b> 기울기 = 4π²/k</td></tr>
-          <tr><td>구심력</td><td><code>F = mv²/r = mω²r</code></td><td>회전반경 r, 속도 v, 힘 F · <b>F–v²</b> 기울기 = m/r</td></tr>
-          <tr><td>회전관성</td><td><code>τ = Iα</code></td><td>토크 τ, 각가속도 α · <b>τ–α</b> 기울기 = I</td></tr>
-          <tr><td>각운동량 보존</td><td><code>I₁ω₁ = I₂ω₂</code></td><td>회전 전후 각속도 · I 변화에 따른 ω 비교</td></tr>
-          <tr><td>충돌 · 운동량</td><td><code>m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′</code>, <code>e = −(v₁′−v₂′)/(v₁−v₂)</code></td><td>충돌 전후 속도 · 운동량·운동에너지 비교, e 계산</td></tr>
-          <tr><td>영률</td><td><code>Y = (F/A)/(ΔL/L)</code></td><td>힘 F, 늘어난 길이 ΔL · <b>F–ΔL</b> 기울기에서 Y</td></tr>
+          <tr><td>길이 · 곡률반경 측정</td><td>버니어 캘리퍼·마이크로미터의 최소눈금, 구면계 <code>R = a²/(6h) + h/2</code></td><td>길이, 지름, h, a · 영점오차 보정, 유효숫자 일치</td><td class="simcell"><a class="simlink" href="../measure-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>자유낙하</td><td><code>h = ½gt²</code> → <code>g = 2h/t²</code></td><td>낙하거리 h, 시간 t · <b>h–t²</b> 그래프 기울기 = g/2</td><td class="simcell"><a class="simlink" href="../fall-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>포사체 운동</td><td><code>R = v₀²sin2θ/g</code>, <code>H = v₀²sin²θ/(2g)</code></td><td>도달거리 R, 발사각 θ · <b>R–sin2θ</b> 기울기 = v₀²/g</td><td class="simcell"><a class="simlink" href="../projectile-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>힘과 가속도</td><td><code>F = ma</code></td><td>힘 F, 가속도 a · <b>F–a</b> 기울기 = 질량 m</td><td class="simcell"><a class="simlink" href="../motion-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>마찰력</td><td><code>f = μN</code>, 경사면 <code>μ = tanθ</code></td><td>최대정지마찰력, 임계각 · <b>f–N</b> 기울기 = μ</td><td class="simcell"><a class="simlink" href="../friction-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>단진자</td><td><code>T = 2π√(L/g)</code></td><td>추 길이 L, 주기 T · <b>T²–L</b> 기울기 = 4π²/g</td><td class="simcell"><a class="simlink" href="../pendulum-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>용수철 진동</td><td><code>T = 2π√(m/k)</code>, <code>F = −kx</code></td><td>질량 m, 주기 T · <b>T²–m</b> 기울기 = 4π²/k</td><td class="simcell"><a class="simlink" href="../pendulum-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>구심력</td><td><code>F = mv²/r = mω²r</code></td><td>회전반경 r, 속도 v, 힘 F · <b>F–v²</b> 기울기 = m/r</td><td class="simcell"><a class="simlink" href="../circular-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>회전관성</td><td><code>τ = Iα</code></td><td>토크 τ, 각가속도 α · <b>τ–α</b> 기울기 = I</td><td class="simcell"><a class="simlink" href="../angular-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>각운동량 보존</td><td><code>I₁ω₁ = I₂ω₂</code></td><td>회전 전후 각속도 · I 변화에 따른 ω 비교</td><td class="simcell"><a class="simlink" href="../angular-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>충돌 · 운동량</td><td><code>m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′</code>, <code>e = −(v₁′−v₂′)/(v₁−v₂)</code></td><td>충돌 전후 속도 · 운동량·운동에너지 비교, e 계산</td><td class="simcell"><a class="simlink" href="../collision-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>영률</td><td><code>Y = (F/A)/(ΔL/L)</code></td><td>힘 F, 늘어난 길이 ΔL · <b>F–ΔL</b> 기울기에서 Y</td><td class="simcell"><a class="simlink" href="../youngs-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -212,14 +218,14 @@
     <h3>1.2 열 · 유체 (6)</h3>
     <div class="table-wrap">
       <table>
-        <thead><tr><th style="width:23%">실험</th><th style="width:42%">핵심 원리 · 식</th><th>측정값 · 처리 포인트</th></tr></thead>
+        <thead><tr><th style="width:22%">실험</th><th style="width:36%">핵심 원리 · 식</th><th>측정값 · 처리 포인트</th><th style="width:11%">시뮬레이션</th></tr></thead>
         <tbody>
-          <tr><td>열팽창</td><td><code>ΔL = αL₀ΔT</code></td><td>온도 변화 ΔT, 길이 변화 ΔL · <b>ΔL–ΔT</b> 기울기에서 α</td></tr>
-          <tr><td>비열</td><td><code>Q = mcΔT</code>, 열평형 <code>Q₁ + Q₂ = 0</code></td><td>질량, 온도 변화 · 열량계 열용량 보정 포함</td></tr>
-          <tr><td>열전도</td><td><code>Q/t = kAΔT/L</code></td><td>온도 기울기, 전달 열량 · <b>Q/t–ΔT</b> 기울기에서 k</td></tr>
-          <tr><td>기체 법칙</td><td><code>PV = nRT</code></td><td>압력 P, 부피 V, 온도 T · <b>P–1/V</b> 또는 <b>V–T</b> 그래프</td></tr>
-          <tr><td>부력</td><td><code>F_b = ρVg</code></td><td>겉보기 무게 차, 잠긴 부피 · <b>F_b–V</b> 기울기 = ρg</td></tr>
-          <tr><td>베르누이 · 토리첼리</td><td><code>P + ½ρv² + ρgy = const</code>, <code>v = √(2gh)</code></td><td>수위 h, 분출 속도·거리 · 이상유체 가정 명시</td></tr>
+          <tr><td>열팽창</td><td><code>ΔL = αL₀ΔT</code></td><td>온도 변화 ΔT, 길이 변화 ΔL · <b>ΔL–ΔT</b> 기울기에서 α</td><td class="simcell"><a class="simlink" href="../thermexpand-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>비열</td><td><code>Q = mcΔT</code>, 열평형 <code>Q₁ + Q₂ = 0</code></td><td>질량, 온도 변화 · 열량계 열용량 보정 포함</td><td class="simcell"><a class="simlink" href="../specheat-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>열전도</td><td><code>Q/t = kAΔT/L</code></td><td>온도 기울기, 전달 열량 · <b>Q/t–ΔT</b> 기울기에서 k</td><td class="simcell"><a class="simlink" href="../insulation-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>기체 법칙</td><td><code>PV = nRT</code></td><td>압력 P, 부피 V, 온도 T · <b>P–1/V</b> 또는 <b>V–T</b> 그래프</td><td class="simcell"><a class="simlink" href="../gas-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>부력</td><td><code>F_b = ρVg</code></td><td>겉보기 무게 차, 잠긴 부피 · <b>F_b–V</b> 기울기 = ρg</td><td class="simcell"><a class="simlink" href="../buoyancy-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>베르누이 · 토리첼리</td><td><code>P + ½ρv² + ρgy = const</code>, <code>v = √(2gh)</code></td><td>수위 h, 분출 속도·거리 · 이상유체 가정 명시</td><td class="simcell"><a class="simlink" href="../bernoulli-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -227,23 +233,23 @@
     <h3>1.3 전기 · 자기 (15)</h3>
     <div class="table-wrap">
       <table>
-        <thead><tr><th style="width:23%">실험</th><th style="width:42%">핵심 원리 · 식</th><th>측정값 · 처리 포인트</th></tr></thead>
+        <thead><tr><th style="width:22%">실험</th><th style="width:36%">핵심 원리 · 식</th><th>측정값 · 처리 포인트</th><th style="width:11%">시뮬레이션</th></tr></thead>
         <tbody>
-          <tr><td>옴의 법칙</td><td><code>V = IR</code></td><td>전압 V, 전류 I · <b>V–I</b> 기울기 = 저항 R</td></tr>
-          <tr><td>저항 연결</td><td><code>R_s = ΣR</code>, <code>1/R_p = Σ1/R</code></td><td>각 저항, 합성저항 · 이론값과 오차율 비교</td></tr>
-          <tr><td>키르히호프 법칙</td><td><code>ΣI = 0</code>, <code>ΣV = 0</code></td><td>분기 전류, 루프 전압 · 연립방정식으로 해석</td></tr>
-          <tr><td>휘트스톤 브리지</td><td><code>R_x = R₂R₃/R₁</code> (평형 시)</td><td>평형점, 저항비 · 검류계 영점 판정</td></tr>
-          <tr><td>전위차계</td><td>전압 분배 <code>V_x = V₀·l_x/l₀</code></td><td>평형 길이 · 기전력 비교</td></tr>
-          <tr><td>RC 회로</td><td><code>τ = RC</code>, <code>V = V₀e^(−t/τ)</code></td><td>시간 t, 전압 V · <b>ln(V₀/V)–t</b> 기울기 = 1/τ</td></tr>
-          <tr><td>RL 회로</td><td><code>τ = L/R</code>, <code>I = I₀(1−e^(−t/τ))</code></td><td>전류 상승 곡선 · 시상수 τ 추출</td></tr>
-          <tr><td>축전기</td><td><code>C = Q/V</code>, 평행판 <code>C = ε₀A/d</code></td><td>전압, 전하, 극판 간격 · <b>C–1/d</b> 기울기에서 ε₀</td></tr>
-          <tr><td>전류 저울</td><td><code>F = BIL sinθ</code></td><td>도선 길이, 전류, 힘 · <b>F–I</b> 기울기에서 B</td></tr>
-          <tr><td>솔레노이드 자기장</td><td><code>B = μ₀nI</code></td><td>권선 밀도 n, 전류 I · <b>B–I</b> 기울기 = μ₀n</td></tr>
-          <tr><td>전자기 유도</td><td><code>ε = −dΦ/dt</code></td><td>자속 변화, 유도 기전력 · 렌츠 법칙 방향 확인</td></tr>
-          <tr><td>변압기</td><td><code>V₂/V₁ = N₂/N₁</code></td><td>1·2차 전압, 권선수 · 이상 변압기 가정과 손실 논의</td></tr>
-          <tr><td>오실로스코프</td><td><code>V_pp</code>, <code>T</code>, <code>f = 1/T</code></td><td>V/div, time/div · 파형 주기·진폭 읽기</td></tr>
-          <tr><td>홀 효과</td><td><code>V_H = IB/(net)</code></td><td>홀 전압, 자기장, 전류 · <b>V_H–B</b> 기울기에서 n</td></tr>
-          <tr><td>전자 비전하 e/m</td><td><code>e/m = 2V/(B²r²)</code></td><td>가속전압, 자기장, 궤도반경 · r 측정 불확도 주의</td></tr>
+          <tr><td>옴의 법칙</td><td><code>V = IR</code></td><td>전압 V, 전류 I · <b>V–I</b> 기울기 = 저항 R</td><td class="simcell"><a class="simlink" href="../ohm-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>저항 연결</td><td><code>R_s = ΣR</code>, <code>1/R_p = Σ1/R</code></td><td>각 저항, 합성저항 · 이론값과 오차율 비교</td><td class="simcell"><a class="simlink" href="../ohm-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>키르히호프 법칙</td><td><code>ΣI = 0</code>, <code>ΣV = 0</code></td><td>분기 전류, 루프 전압 · 연립방정식으로 해석</td><td class="simcell"><a class="simlink" href="../kirchhoff-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>휘트스톤 브리지</td><td><code>R_x = R₂R₃/R₁</code> (평형 시)</td><td>평형점, 저항비 · 검류계 영점 판정</td><td class="simcell"><a class="simlink" href="../bridge-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>전위차계</td><td>전압 분배 <code>V_x = V₀·l_x/l₀</code></td><td>평형 길이 · 기전력 비교</td><td class="simcell"><a class="simlink" href="../potentiometer-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>RC 회로</td><td><code>τ = RC</code>, <code>V = V₀e^(−t/τ)</code></td><td>시간 t, 전압 V · <b>ln(V₀/V)–t</b> 기울기 = 1/τ</td><td class="simcell"><a class="simlink" href="../rc-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>RL 회로</td><td><code>τ = L/R</code>, <code>I = I₀(1−e^(−t/τ))</code></td><td>전류 상승 곡선 · 시상수 τ 추출</td><td class="simcell"><a class="simlink" href="../rc-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>축전기</td><td><code>C = Q/V</code>, 평행판 <code>C = ε₀A/d</code></td><td>전압, 전하, 극판 간격 · <b>C–1/d</b> 기울기에서 ε₀</td><td class="simcell"><a class="simlink" href="../capacitor-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>전류 저울</td><td><code>F = BIL sinθ</code></td><td>도선 길이, 전류, 힘 · <b>F–I</b> 기울기에서 B</td><td class="simcell"><a class="simlink" href="../wireforce-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>솔레노이드 자기장</td><td><code>B = μ₀nI</code></td><td>권선 밀도 n, 전류 I · <b>B–I</b> 기울기 = μ₀n</td><td class="simcell"><a class="simlink" href="../magnet-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>전자기 유도</td><td><code>ε = −dΦ/dt</code></td><td>자속 변화, 유도 기전력 · 렌츠 법칙 방향 확인</td><td class="simcell"><a class="simlink" href="../induction-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>변압기</td><td><code>V₂/V₁ = N₂/N₁</code></td><td>1·2차 전압, 권선수 · 이상 변압기 가정과 손실 논의</td><td class="simcell"><a class="simlink" href="../transformer-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>오실로스코프</td><td><code>V_pp</code>, <code>T</code>, <code>f = 1/T</code></td><td>V/div, time/div · 파형 주기·진폭 읽기</td><td class="simcell"><a class="simlink" href="../scope-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>홀 효과</td><td><code>V_H = IB/(net)</code></td><td>홀 전압, 자기장, 전류 · <b>V_H–B</b> 기울기에서 n</td><td class="simcell"><a class="simlink" href="../hall-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>전자 비전하 e/m</td><td><code>e/m = 2V/(B²r²)</code></td><td>가속전압, 자기장, 궤도반경 · r 측정 불확도 주의</td><td class="simcell"><a class="simlink" href="../emratio-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -251,17 +257,17 @@
     <h3>1.4 파동 · 광학 (9)</h3>
     <div class="table-wrap">
       <table>
-        <thead><tr><th style="width:23%">실험</th><th style="width:42%">핵심 원리 · 식</th><th>측정값 · 처리 포인트</th></tr></thead>
+        <thead><tr><th style="width:22%">실험</th><th style="width:36%">핵심 원리 · 식</th><th>측정값 · 처리 포인트</th><th style="width:11%">시뮬레이션</th></tr></thead>
         <tbody>
-          <tr><td>줄의 정상파</td><td><code>f_n = (n/2L)√(T/μ)</code></td><td>줄 길이 L, 장력 T, 고유진동수 · <b>f_n–n</b> 기울기</td></tr>
-          <tr><td>공명관</td><td><code>v = fλ</code>, 끝보정 <code>e ≈ 0.6r</code></td><td>공명 길이, 진동수 · <b>L–λ/4</b> 처리와 끝보정</td></tr>
-          <tr><td>빛의 반사 · 굴절</td><td><code>n₁sinθ₁ = n₂sinθ₂</code></td><td>입사각, 굴절각 · <b>sinθ₁–sinθ₂</b> 기울기 = n₂/n₁</td></tr>
-          <tr><td>렌즈 초점거리</td><td><code>1/f = 1/s + 1/s′</code></td><td>물체거리 s, 상거리 s′ · <b>1/s′–1/s</b> 절편 = 1/f</td></tr>
-          <tr><td>편광</td><td><code>I = I₀cos²θ</code></td><td>편광판 각도, 광량 · <b>I–cos²θ</b> 선형성 확인</td></tr>
-          <tr><td>이중슬릿 간섭</td><td><code>Δy = λL/d</code></td><td>무늬 간격 Δy, 슬릿–스크린 거리 L · <b>Δy–L</b> 기울기 = λ/d</td></tr>
-          <tr><td>회절격자</td><td><code>d sinθ = mλ</code></td><td>회절각 θ, 차수 m · <b>sinθ–m</b> 기울기 = λ/d</td></tr>
-          <tr><td>단일슬릿 회절</td><td><code>a sinθ = mλ</code> (최소)</td><td>최소 위치, 슬릿 폭 · 중앙 극대 폭으로 a 추정</td></tr>
-          <tr><td>수소 스펙트럼</td><td><code>1/λ = R(1/n₁² − 1/n₂²)</code></td><td>분광계 각도·파장 · 발머 계열 배정</td></tr>
+          <tr><td>줄의 정상파</td><td><code>f_n = (n/2L)√(T/μ)</code></td><td>줄 길이 L, 장력 T, 고유진동수 · <b>f_n–n</b> 기울기</td><td class="simcell"><a class="simlink" href="../standing-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>공명관</td><td><code>v = fλ</code>, 끝보정 <code>e ≈ 0.6r</code></td><td>공명 길이, 진동수 · <b>L–λ/4</b> 처리와 끝보정</td><td class="simcell"><a class="simlink" href="../standing-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>빛의 반사 · 굴절</td><td><code>n₁sinθ₁ = n₂sinθ₂</code></td><td>입사각, 굴절각 · <b>sinθ₁–sinθ₂</b> 기울기 = n₂/n₁</td><td class="simcell"><a class="simlink" href="../optics-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>렌즈 초점거리</td><td><code>1/f = 1/s + 1/s′</code></td><td>물체거리 s, 상거리 s′ · <b>1/s′–1/s</b> 절편 = 1/f</td><td class="simcell"><a class="simlink" href="../optics-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>편광</td><td><code>I = I₀cos²θ</code></td><td>편광판 각도, 광량 · <b>I–cos²θ</b> 선형성 확인</td><td class="simcell"><a class="simlink" href="../polar-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>이중슬릿 간섭</td><td><code>Δy = λL/d</code></td><td>무늬 간격 Δy, 슬릿–스크린 거리 L · <b>Δy–L</b> 기울기 = λ/d</td><td class="simcell"><a class="simlink" href="../optics-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>회절격자</td><td><code>d sinθ = mλ</code></td><td>회절각 θ, 차수 m · <b>sinθ–m</b> 기울기 = λ/d</td><td class="simcell"><a class="simlink" href="../optics-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>단일슬릿 회절</td><td><code>a sinθ = mλ</code> (최소)</td><td>최소 위치, 슬릿 폭 · 중앙 극대 폭으로 a 추정</td><td class="simcell"><a class="simlink" href="../optics-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>수소 스펙트럼</td><td><code>1/λ = R(1/n₁² − 1/n₂²)</code></td><td>분광계 각도·파장 · 발머 계열 배정</td><td class="simcell"><a class="simlink" href="../spectrum-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -269,11 +275,11 @@
     <h3>1.5 현대물리 (3)</h3>
     <div class="table-wrap">
       <table>
-        <thead><tr><th style="width:23%">실험</th><th style="width:42%">핵심 원리 · 식</th><th>측정값 · 처리 포인트</th></tr></thead>
+        <thead><tr><th style="width:22%">실험</th><th style="width:36%">핵심 원리 · 식</th><th>측정값 · 처리 포인트</th><th style="width:11%">시뮬레이션</th></tr></thead>
         <tbody>
-          <tr><td>광전효과</td><td><code>eV_s = hf − φ</code>, <code>K_max = hf − φ</code></td><td>저지전압 V_s, 진동수 f · <b>V_s–f</b> 기울기 = h/e</td></tr>
-          <tr><td>프랑크-헤르츠</td><td>전자 충돌의 양자화된 에너지 전이</td><td>가속전압–전류 곡선 · 피크 간격에서 여기 에너지</td></tr>
-          <tr><td>밀리컨 기름방울</td><td>평형 시 <code>q = mgd/V</code></td><td>방울 속도, 전압 · 전하량의 양자화 확인</td></tr>
+          <tr><td>광전효과</td><td><code>eV_s = hf − φ</code>, <code>K_max = hf − φ</code></td><td>저지전압 V_s, 진동수 f · <b>V_s–f</b> 기울기 = h/e</td><td class="simcell"><a class="simlink" href="../photo-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>프랑크-헤르츠</td><td>전자 충돌의 양자화된 에너지 전이</td><td>가속전압–전류 곡선 · 피크 간격에서 여기 에너지</td><td class="simcell"><a class="simlink" href="../frank-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
+          <tr><td>밀리컨 기름방울</td><td>평형 시 <code>q = mgd/V</code></td><td>방울 속도, 전압 · 전하량의 양자화 확인</td><td class="simcell"><a class="simlink" href="../millikan-lab/index.html" target="_blank" rel="noopener">🔬 열기</a></td></tr>
         </tbody>
       </table>
     </div>
