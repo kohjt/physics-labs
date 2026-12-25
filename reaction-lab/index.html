@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>손 반응 시간 실험실 — 자유낙하 이용 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>✋ 손 반응 시간 실험실 — 자유낙하 이용</h1>
+    <p>일반물리학실험Ⅰ #2 · t = √(2h/g) · 평균·표준편차 · 여러 번 재서 평균</p>
+  </div>
+</header>
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap"><canvas id="bench" width="960" height="560"></canvas></div>
+    <aside class="panel" id="controls">
+      <h3>⚙️ 측정</h3>
+      <div class="ctrl-box">
+        <div class="quick-btns">
+          <button class="qbtn on" id="start-btn">▶ 시작 (0.9초 뒤 낙하)</button>
+          <button class="qbtn" id="reset-btn">↺ 기록 지우기</button>
+        </div>
+        <p class="hint" style="font-size:11.5px;color:#64748b;margin-top:8px">시작을 누르면 잠시 후 자가 떨어집니다. 떨어지는 순간 <b>화면 아무 곳이나 클릭</b>하세요.</p>
+      </div>
+      <h3>📊 측정 결과</h3>
+      <div class="meter" id="rt-out"></div>
+      <h3>반응 시간 설명</h3>
+      <div class="meter">
+        <b>원리</b>: 실험자가 자를 놓는 순간을 보고 손으로 잡는다. 그 사이 자는 자유낙하하므로, 낙하 거리 h로 반응시간을 구한다.<br>
+        h = ½gt² → <b>t = √(2h/g)</b><br><br>
+        <b>측정 방법</b><br>
+        ① 한 사람이 자 위쪽을 잡고, 다른 사람이 자 아래에 손을 준비<br>
+        ② 예고 없이 자를 놓는다<br>
+        ③ 잡은 위치의 눈금으로 h를 읽는다 (손가락 윗면 기준)<br>
+        ④ t = √(2h/g)로 반응시간 계산<br>
+        ⑤ 10회 이상 반복 → 평균과 표준편차<br><br>
+        <b>참고 값</b>: 사람의 시각 반응시간은 약 <b>200~250 ms</b>.<br>
+        · 자 낙하 거리 20 cm → 0.20 s<br>
+        · 10 cm → 0.14 s · 30 cm → 0.25 s<br><br>
+        <b>오차 요인</b><br>
+        · 예고 없이 놓아야 예측 반응을 막을 수 있다 (예측하면 100 ms 이하로 단축)<br>
+        · 소리 신호보다 빛 신호의 반응시간이 약간 길다<br>
+        · 연습 효과: 반복하면 반응시간이 줄어든다 → 평균이 안정될 때까지 연습 후 측정<br>
+        · 손가락 두께·자를 잡는 위치로 인한 계통오차 → 항상 같은 방법으로 읽는다
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="app">t = √(2h/g) · 평균 반응시간 200~250 ms · 예고 없이 놓기 · 여러 번 측정해 평균</footer>
+<script src="main.js"></script>
+</body>
+</html>

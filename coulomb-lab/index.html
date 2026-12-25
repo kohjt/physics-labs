@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>쿨롱 법칙 실험실 — 전기력 측정 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>⚡ 쿨롱 법칙 실험실 — 전기력 F = kq₁q₂/r²</h1>
+    <p>일반물리학실험Ⅱ #17 · 역제곱 법칙 · F–r 그래프 · 미지 전하 역산</p>
+  </div>
+</header>
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap"><canvas id="bench" width="960" height="560"></canvas></div>
+    <aside class="panel" id="controls">
+      <h3>⚙️ 실험 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-row"><label>전하 q₁</label><input type="range" id="q1-slider" class="nicer" min="-5" max="5" step="0.1" value="2"><span class="val" id="q1-out">2.0 ×10⁻⁸ C</span></div>
+        <div class="ctrl-row"><label>전하 q₂</label><input type="range" id="q2-slider" class="nicer" min="-5" max="5" step="0.1" value="2"><span class="val" id="q2-out">2.0 ×10⁻⁸ C</span></div>
+        <div class="ctrl-row"><label>거리 r</label><input type="range" id="r-slider" class="nicer" min="3" max="30" step="1" value="10"><span class="val" id="r-out">10 cm</span></div>
+      </div>
+      <h3>📊 측정 결과</h3>
+      <div class="meter" id="cou-out"></div>
+      <h3>쿨롱 법칙 설명</h3>
+      <div class="meter">
+        <b>쿨롱 법칙</b>: 두 점전하 사이의 전기력<br>
+        F = k·|q₁q₂|/r², k = 1/(4πε₀) = 8.99×10⁹ N·m²/C²<br><br>
+        <b>성질</b><br>
+        · <b>역제곱</b>: 거리 2배 → 힘 1/4, 3배 → 1/9<br>
+        · 전하량의 곱에 비례<br>
+        · 같은 부호 → 반발, 다른 부호 → 인력<br>
+        · 작용·반작용 (두 힘의 크기 같음)<br><br>
+        <b>측정 실험 방법 (비틀림 저울·전자 저울)</b><br>
+        ① 두 금속구를 접촉시켜 전하를 나눠 갖게 하고(q/2씩)<br>
+        ② 거리 r을 바꿔가며 두 구 사이 힘 F를 측정 (비틀림각 또는 저울)<br>
+        ③ F–1/r² 그래프가 직선임을 확인 → 기울기에서 k·q₁q₂<br>
+        ④ q₂ = F·r²/(k·q₁)로 미지 전하를 구한다<br><br>
+        <b>주의</b><br>
+        · 실제 실험은 힘이 아주 작아(µN~mN) 정밀 저울이 필요하고, 습도·정전기 유도가 오차를 만든다<br>
+        · 두 구가 접촉하면 전하가 균등 분배(q/2)되므로 "전하량을 절반으로" 만드는 데 이용<br>
+        · 전하가 공기 중에서 서서히 새어나가 시간이 지나면 힘이 줄어든다 — 측정은 빠르게
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="app">F = kq₁q₂/r² · 역제곱 · k = 8.99×10⁹ · q₂ = Fr²/(kq₁)</footer>
+<script src="main.js"></script>
+</body>
+</html>

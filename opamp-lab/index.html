@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>연산증폭기 실험실 — 반전·비반전·적분·미분 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🔺 연산증폭기 실험실 — 741 OP앰프 회로</h1>
+    <p>일반물리학실험Ⅱ #22 · 반전 −R_f/R_in · 비반전 1+R_f/R₁ · 전류-전압 변환 · 적분·미분 회로</p>
+  </div>
+</header>
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap"><canvas id="bench" width="960" height="560"></canvas></div>
+    <aside class="panel" id="controls">
+      <h3>⚙️ 회로 선택</h3>
+      <div class="ctrl-box">
+        <div class="quick-btns">
+          <button class="qbtn on" data-mode="inv">반전 증폭</button>
+          <button class="qbtn" data-mode="noninv">비반전 증폭</button>
+          <button class="qbtn" data-mode="ti">전류-전압</button>
+          <button class="qbtn" data-mode="int">적분 회로</button>
+          <button class="qbtn" data-mode="diff">미분 회로</button>
+        </div>
+      </div>
+      <h3>⚙️ 소자·입력</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-row"><label>R_f</label><input type="range" id="rf-slider" class="nicer" min="1" max="100" step="1" value="47"><span class="val" id="rf-out">47 kΩ</span></div>
+        <div class="ctrl-row"><label>R_in (R₁)</label><input type="range" id="rin-slider" class="nicer" min="1" max="100" step="1" value="10"><span class="val" id="rin-out">10 kΩ</span></div>
+        <div class="ctrl-row"><label>입력 전압</label><input type="range" id="vin-slider" class="nicer" min="0.05" max="1" step="0.05" value="0.5"><span class="val" id="vin-out">0.50 V</span></div>
+        <div class="ctrl-row" id="f-row" style="display:none"><label>주파수</label><input type="range" id="f-slider" class="nicer" min="10" max="5000" step="10" value="100"><span class="val" id="f-out">100 Hz</span></div>
+      </div>
+      <h3>📊 측정 결과</h3>
+      <div class="meter" id="op-out"></div>
+      <h3>연산증폭기 설명</h3>
+      <div class="meter">
+        <b>이상 OP앰프의 두 규칙</b><br>
+        ① 입력 전류 = 0 (입력 임피던스 ∞)<br>
+        ② 두 입력 단자의 전압이 같다 (가상 단락, negative feedback일 때)<br>
+        이 두 규칙만으로 모든 회로의 이득을 유도한다.<br><br>
+        <b>① 반전 증폭기</b>: V_out = −(R_f/R_in)·V_in — 부호 반전, 이득은 저항비로 결정<br>
+        <b>② 비반전 증폭기</b>: V_out = (1 + R_f/R₁)·V_in — 위상 같음, 이득 ≥ 1<br>
+        <b>③ 전류-전압 변환기</b>: V_out = −I_in·R_f — 전류를 전압으로 (광다이오드 증폭기)<br>
+        <b>④ 적분 회로</b>: V_out = −(1/RC)∫V_in dt — 낮은 주파수에서 이득 큼 (1/(2πfRC))<br>
+        <b>⑤ 미분 회로</b>: V_out = −RC·dV_in/dt — 높은 주파수에서 이득 큼 (2πfRC)<br><br>
+        <b>측정 시 주의</b><br>
+        · 741은 ±15 V 이중 전원 필요, 출력은 ±13 V 이상 포화된다<br>
+        · 실제 OP앰프는 유한한 이득(10⁵)·입력 오프셋·슬루율 때문에 이상식과 차이가 난다<br>
+        · 가상 단락은 <b>부귀환</b>일 때만 성립 (귀환 없으면 비교기로 동작)
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="app">반전 −R_f/R_in · 비반전 1+R_f/R₁ · 적분 1/(2πfRC) · 미분 2πfRC · 가상 단락</footer>
+<script src="main.js"></script>
+</body>
+</html>

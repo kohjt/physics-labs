@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>자기 히스테리시스 실험실 — B-H 곡선 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🧲 자기 히스테리시스 실험실 — B-H 곡선</h1>
+    <p>일반물리학실험Ⅱ #23 · 잔류자기 B_R · 보자력 H_C · 곡선 면적 = 손실 · 무른/경질 자성체</p>
+  </div>
+</header>
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap"><canvas id="bench" width="960" height="560"></canvas></div>
+    <aside class="panel" id="controls">
+      <h3>⚙️ 시료 선택</h3>
+      <div class="ctrl-box">
+        <div class="quick-btns">
+          <button class="qbtn" data-m="soft">연철</button>
+          <button class="qbtn on" data-m="silicon">규소강</button>
+          <button class="qbtn" data-m="hard">경질 자성체</button>
+        </div>
+        <div class="ctrl-row"><label>최대 자기장 H_max</label><input type="range" id="h-slider" class="nicer" min="100" max="1500" step="50" value="300"><span class="val" id="h-out">300 A/m</span></div>
+      </div>
+      <h3>📊 측정 결과</h3>
+      <div class="meter" id="hy-out"></div>
+      <h3>히스테리시스 설명</h3>
+      <div class="meter">
+        <b>자기 히스테리시스</b>: 강자성체는 자기장 H를 걸었다가 0으로 되돌려도 자화(B)가 따라가지 않고 <b>지연</b>되어 고리 모양(B-H 곡선)을 그린다.<br><br>
+        <b>핵심 값</b><br>
+        · <b>잔류자기 B_R</b>: H = 0일 때 남아 있는 자기장 → 영구자석의 세기<br>
+        · <b>보자력 H_C</b>: B = 0으로 만들기 위해 필요한 역방향 자기장 → 자화를 지우는 난이도<br>
+        · <b>곡선 면적</b> = 한 번 왕복할 때 열로 손실되는 에너지 (히스테리시스 손실)<br><br>
+        <b>무른 자성체 vs 경질 자성체</b><br>
+        · 무른(연철·규소강): B_R·H_C 작음, 좁은 곡선 → 손실 작음 → <b>변압기·모터 철심</b><br>
+        · 경질(알니코·페라이트): B_R·H_C 큼, 넓은 곡선 → 한 번 자화하면 유지 → <b>영구자석·기억매체</b><br><br>
+        <b>측정 실험 방법 (교재)</b><br>
+        ① 변압기 철심에 1차·2차 코일을 감는다<br>
+        ② 1차에 저항 R을 직렬로 넣고 R 양단 전압으로 H ∝ I를 측정<br>
+        ③ 2차 전압을 적분(RC 적분 회로 또는 적분 증폭기)해 B를 얻는다<br>
+        ④ 오실로스코프 X-Y 모드로 H–B를 그리면 히스테리시스 곡선<br>
+        ⑤ 곡선에서 B_R(가로 절편의 세로값)·H_C(세로 절편의 가로값) 읽기<br><br>
+        <b>주의</b><br>
+        · 포화 영역까지 자화시켜야 곡선이 완전히 닫힌다<br>
+        · 손실은 주파수에 비례 — 고주파 변압기에는 손실이 작은 페라이트를 쓴다<br>
+        · 적분 회로의 RC 시간상수가 신호 주기보다 충분히 커야 왜곡이 없다
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="app">B_R = 잔류자기 · H_C = 보자력 · 곡선 면적 = 손실 · 무른 자성체(철심) ↔ 경질 자성체(영구자석)</footer>
+<script src="main.js"></script>
+</body>
+</html>

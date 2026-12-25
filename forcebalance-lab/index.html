@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>힘의 평형 실험실 — 세 힘의 벡터 합 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>⚖️ 힘의 평형 실험실 — ΣF = 0</h1>
+    <p>일반물리학실험Ⅰ #4 · 평형력 F₃ = −(F₁+F₂) · 성분 분해 · 닫힌 삼각형</p>
+  </div>
+</header>
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap"><canvas id="bench" width="960" height="560"></canvas></div>
+    <aside class="panel" id="controls">
+      <h3>⚙️ 힘 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-row"><label>F₁ 크기</label><input type="range" id="f1-slider" class="nicer" min="0.5" max="8" step="0.1" value="3"><span class="val" id="f1-out">3.0 N</span></div>
+        <div class="ctrl-row"><label>F₁ 방향</label><input type="range" id="a1-slider" class="nicer" min="0" max="359" step="1" value="0"><span class="val" id="a1-out">0°</span></div>
+        <div class="ctrl-row"><label>F₂ 크기</label><input type="range" id="f2-slider" class="nicer" min="0.5" max="8" step="0.1" value="4"><span class="val" id="f2-out">4.0 N</span></div>
+        <div class="ctrl-row"><label>F₂ 방향</label><input type="range" id="a2-slider" class="nicer" min="0" max="359" step="1" value="90"><span class="val" id="a2-out">90°</span></div>
+      </div>
+      <h3>📊 측정 결과</h3>
+      <div class="meter" id="fb-out"></div>
+      <h3>힘의 평형 설명</h3>
+      <div class="meter">
+        <b>평형 조건</b>: 물체에 작용하는 모든 힘의 벡터 합이 0 → ΣF = 0 (ΣFx = 0, ΣFy = 0).<br><br>
+        <b>세 힘의 평형</b><br>
+        F₁ + F₂ + F₃ = 0 → <b>F₃ = −(F₁ + F₂)</b><br>
+        즉 평형력 F₃는 F₁과 F₂의 합력과 <b>크기가 같고 방향이 반대</b>.<br><br>
+        <b>측정 실험 방법 (힘의 합성판)</b><br>
+        ① 원형 각도판 중앙에 고리를 걸고 세 방향으로 실을 당긴다<br>
+        ② 각 실에 추를 매달아 힘의 크기(= 무게 mg)를 정한다<br>
+        ③ 세 힘이 평형을 이루는 각도를 기록<br>
+        ④ 두 힘을 성분 분해해 계산한 평형력과 실험값을 비교<br>
+        ⑤ 각도를 바꿔가며 크기·방향 관계를 확인<br><br>
+        <b>닫힌 삼각형</b>: 세 힘 벡터를 머리-꼬리로 이으면 닫힌 삼각형이 된다 — 이것이 평형의 기하학적 의미.<br><br>
+        <b>오차 요인</b><br>
+        · 도르래 마찰 (추의 무게가 일부 손실)<br>
+        · 실의 방향을 정확히 맞추기 어려움<br>
+        · 고리 무게를 힘에 포함하지 않는 실수 — 반드시 고리·실 무게 보정<br>
+        · 각도판과 실의 평행 여부 (좌우로 기울면 오차)
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="app">ΣF = 0 · F₃ = −(F₁+F₂) · 성분 분해 ΣFx=ΣFy=0 · 닫힌 삼각형</footer>
+<script src="main.js"></script>
+</body>
+</html>

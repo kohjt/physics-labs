@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>잡음 분석 실험실 — FFT 스펙트럼 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>📊 잡음 분석 실험실 — FFT 주파수 분해</h1>
+    <p>일반물리학실험Ⅰ #13 · DFT/FFT · f_k = k·f_s/N · 나이퀴스트 f_s/2 · 분해능 Δf = 1/T</p>
+  </div>
+</header>
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap"><canvas id="bench" width="960" height="560"></canvas></div>
+    <aside class="panel" id="controls">
+      <h3>⚙️ 신호 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-row"><label>성분 1 주파수</label><input type="range" id="f1-slider" class="nicer" min="10" max="450" step="5" value="100"><span class="val" id="f1-out">100 Hz</span></div>
+        <div class="ctrl-row"><label>성분 1 진폭</label><input type="range" id="a1-slider" class="nicer" min="0.1" max="1.5" step="0.1" value="1"><span class="val" id="a1-out">1.0</span></div>
+        <div class="ctrl-row"><label>성분 2 주파수</label><input type="range" id="f2-slider" class="nicer" min="10" max="450" step="5" value="250"><span class="val" id="f2-out">250 Hz</span></div>
+        <div class="ctrl-row"><label>성분 2 진폭</label><input type="range" id="a2-slider" class="nicer" min="0" max="1.5" step="0.1" value="0.5"><span class="val" id="a2-out">0.5</span></div>
+        <div class="ctrl-row"><label>잡음 크기</label><input type="range" id="n-slider" class="nicer" min="0" max="0.8" step="0.05" value="0.15"><span class="val" id="n-out">0.15</span></div>
+      </div>
+      <h3>📊 분석 결과</h3>
+      <div class="meter" id="nf-out"></div>
+      <h3>잡음 분석(FFT) 설명</h3>
+      <div class="meter">
+        <b>왜 필요한가?</b> 시간 파형만 보면 여러 주파수가 섞인 신호(소음·음성·진동)를 구별할 수 없다. <b>푸리에 변환</b>으로 시간 영역을 주파수 영역으로 바꾸면 구성 성분이 드러난다.<br><br>
+        <b>DFT (이산 푸리에 변환)</b><br>
+        X_k = Σ x_n·e^{−i2πkn/N}, k = 0 … N−1<br>
+        · k번째 성분의 주파수: f_k = k·f_s/N<br>
+        · 분해능 Δf = f_s/N = 1/T (측정 시간 T = N/f_s)<br>
+        · N을 2배로 하면 분해능 2배, 계산량 4배 → <b>FFT</b>는 계산을 N log N으로 줄인 알고리즘<br><br>
+        <b>나이퀴스트 정리</b>: 샘플링 주파수 f_s의 절반(f_s/2)까지만 정확히 측정 가능. 그보다 높은 성분은 낮은 주파수로 <b>접혀(aliasing)</b> 잘못 나타난다.<br><br>
+        <b>실험 방법 (교재 부록)</b><br>
+        ① 마이크·센서로 신호를 디지털화 (샘플링)<br>
+        ② N개 샘플에 윈도 함수(해닝·해밍) 적용 — 끝단 불연속으로 생기는 가짜 성분 감소<br>
+        ③ FFT 수행 → 진폭 스펙트럼<br>
+        ④ 피크 위치에서 성분 주파수, 높이에서 세기<br>
+        ⑤ 잡음 바닥과 피크의 비 = <b>SNR</b><br><br>
+        <b>주의</b><br>
+        · 샘플 수가 적으면 분해능이 나쁘다 (Δf 큼)<br>
+        · 창 함수를 안 쓰면 스펙트럼 누설(leakage)이 생긴다<br>
+        · 두 성분이 Δf보다 가까우면 하나로 보인다
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="app">DFT X_k = Σx_n e^{−i2πkn/N} · f_k = k·f_s/N · Δf = 1/T · 나이퀴스트 f_s/2</footer>
+<script src="main.js"></script>
+</body>
+</html>

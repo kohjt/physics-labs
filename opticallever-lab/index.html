@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>광학 지레 실험실 — 얇은 판 두께 측정 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🔭 광학 지레 실험실 — 얇은 판 두께</h1>
+    <p>일반물리학실험Ⅰ #3 · 거울 회전 θ → 반사광 2θ · Δx = b·tan 2θ · d = Δx·L/(4b)</p>
+  </div>
+</header>
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap"><canvas id="bench" width="960" height="560"></canvas></div>
+    <aside class="panel" id="controls">
+      <h3>⚙️ 실험 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-row"><label>판 두께 d</label><input type="range" id="d-slider" class="nicer" min="0.01" max="1" step="0.01" value="0.05"><span class="val" id="d-out">0.05 mm</span></div>
+        <div class="ctrl-row"><label>지레 다리 간격 L</label><input type="range" id="l-slider" class="nicer" min="20" max="100" step="5" value="50"><span class="val" id="l-out">50 mm</span></div>
+        <div class="ctrl-row"><label>눈금 거리 b</label><input type="range" id="b-slider" class="nicer" min="0.3" max="2" step="0.1" value="1"><span class="val" id="b-out">1.00 m</span></div>
+      </div>
+      <h3>📊 측정 결과</h3>
+      <div class="meter" id="ol-out"></div>
+      <h3>광학 지레 설명</h3>
+      <div class="meter">
+        <b>광학 지레</b>: 거울의 아주 작은 회전을 먼 곳의 큰 변위로 바꿔 측정하는 장치 — 17세기부터 얇은 판·미세 변형 측정에 사용.<br><br>
+        <b>증폭 원리</b><br>
+        · 거울이 θ 기울면 반사광은 <b>2θ</b> 회전 (반사 법칙: 입사각 = 반사각)<br>
+        · 거리 b에 놓인 눈금에서 변위 Δx = b·tan(2θ) ≈ 2bθ<br>
+        · θ가 0.01°라도 b = 1 m면 Δx ≈ 0.35 mm — 눈으로 읽을 수 있다<br><br>
+        <b>두께 측정 원리</b><br>
+        · 지레는 세 다리로 시료 위에 얹힌다 (다리 간격 L)<br>
+        · 시료가 두껍거나 한쪽이 들리면 거울이 기운다: tanθ ≈ 2d/L<br>
+        · Δx와 θ의 관계로부터 <b>d = Δx·L/(4b)</b><br><br>
+        <b>측정 절차</b><br>
+        ① 평평한 기준판 위에 지레를 놓고 눈금 영점을 읽는다<br>
+        ② 시료를 다리 아래에 넣는다<br>
+        ③ 눈금의 이동량 Δx를 읽는다<br>
+        ④ b, L을 재서 두께 d 계산<br>
+        ⑤ 시료를 여러 번 다시 놓아 평균<br><br>
+        <b>주의</b><br>
+        · 거울·눈금 거리 b를 정확히 재야 한다 (오차가 그대로 두께 오차)<br>
+        · 지레 다리가 시료에 모두 닿아야 한다 (안 닿으면 θ=0)<br>
+        · 진동·바람에도 눈금이 흔들리므로 방진대 위에서 측정<br>
+        · 눈금은 망원경으로 읽어 시차를 줄인다
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="app">Δx = b·tan 2θ ≈ 2bθ · tanθ ≈ 2d/L · d = Δx·L/(4b) · 반사광 2θ 증폭</footer>
+<script src="main.js"></script>
+</body>
+</html>

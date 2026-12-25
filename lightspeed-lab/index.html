@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>빛의 속도 측정 실험실 — 광펄스 왕복 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>💡 빛의 속도 측정 실험실</h1>
+    <p>일반물리학실험Ⅱ #28 · t = 2s/c · t–s 기울기 = 2/c · 1 m당 왕복 6.7 ns</p>
+  </div>
+</header>
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap"><canvas id="bench" width="960" height="560"></canvas></div>
+    <aside class="panel" id="controls">
+      <h3>⚙️ 실험 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-row"><label>거울까지 거리 s</label><input type="range" id="s-slider" class="nicer" min="2" max="30" step="1" value="15"><span class="val" id="s-out">15 m</span></div>
+      </div>
+      <h3>📊 측정 결과</h3>
+      <div class="meter" id="ls-out"></div>
+      <h3>빛의 속도 설명</h3>
+      <div class="meter">
+        <b>원리</b>: 짧은 광펄스가 거울까지 갔다가 돌아오는 시간 Δt를 오실로스코프로 측정. 왕복 거리는 2s이므로 c = 2s/Δt.<br><br>
+        <b>장치 구성 (교재)</b><br>
+        ① 고속 LED(파장 615 nm, 펄스 폭 ~20 ns) 광원<br>
+        ② 광속 측정 장치 내부의 반투명 거울(빔 스플리터)이 빛을 두 갈래로:<br>
+        · 한 갈래는 바로 광검출기로(기준 펄스)<br>
+        · 다른 갈래는 외부 거울까지 왕복 후 검출기로<br>
+        ③ 두 펄스의 시간차 Δt를 오실로스코프로 읽는다<br>
+        ④ 거울 위치 s를 바꿔가며 Δt를 측정<br>
+        ⑤ <b>Δt–s 그래프가 직선</b>, 기울기 = 2/c → <b>c = 2/기울기</b><br><br>
+        <b>정밀도 확보 요점</b><br>
+        · 거리는 길수록 유리 (15 m 왕복이면 약 100 ns — 오실로스코프로 충분히 측정)<br>
+        · 펄스 폭이 짧을수록 도달 시각 판정이 정확<br>
+        · 케이블 지연(전기 신호가 검출기→오실로스코프로 가는 시간)을 보정해야 한다<br>
+        · 여러 거리에서 측정해 기울기로 구하면 절대 지연이 상쇄된다 — 이것이 기울기를 쓰는 이유!<br><br>
+        <b>알아둘 값</b><br>
+        · c = 2.998×10⁸ m/s (진공), 공기 중에서는 1.0003배 느림(≈2.997×10⁸)<br>
+        · 1 m당 왕복 6.67 ns, 1 ns에 30 cm 진행<br>
+        · 빛은 지구를 1초에 7.5바퀴 돈다<br><br>
+        <b>역사</b>: 갈릴레오의 등불 실험(실패) → 피조(1849, 톱니바퀴) → 마이컬슨(1926, 35 km 회전 거울) → 현재 c는 정의값(1983).
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="app">c = 2s/Δt · Δt–s 기울기 = 2/c · c = 2.998×10⁸ m/s · 1 m당 6.7 ns</footer>
+<script src="main.js"></script>
+</body>
+</html>

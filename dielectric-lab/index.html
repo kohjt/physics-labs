@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>유전상수 실험실 — 평행판 축전기 (직접 조작 실험)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>🧱 유전상수 실험실 — C = κε₀A/d</h1>
+    <p>일반물리학실험Ⅱ #18 · 저항-축전기 임피던스 분배로 C 측정 · C–1/d 기울기에서 κε₀</p>
+  </div>
+</header>
+<main>
+  <div class="bench-row">
+    <div class="canvas-wrap"><canvas id="bench" width="960" height="560"></canvas></div>
+    <aside class="panel" id="controls">
+      <h3>⚙️ 실험 조건</h3>
+      <div class="ctrl-box">
+        <div class="ctrl-title">유전체</div>
+        <div class="quick-btns">
+          <button class="qbtn" data-m="air">공기(κ≈1)</button>
+          <button class="qbtn on" data-m="teflon">테플론(2.1)</button>
+          <button class="qbtn" data-m="glass">유리(5)</button>
+          <button class="qbtn" data-m="mica">운모(5.4)</button>
+          <button class="qbtn" data-m="water">물(80)</button>
+        </div>
+        <div class="ctrl-row"><label>판 간격 d</label><input type="range" id="d-slider" class="nicer" min="1" max="10" step="0.5" value="5"><span class="val" id="d-out">5.0 mm</span></div>
+        <div class="ctrl-row"><label>판 면적 A</label><input type="range" id="a-slider" class="nicer" min="50" max="400" step="10" value="200"><span class="val" id="a-out">200 cm²</span></div>
+      </div>
+      <h3>📊 측정 결과</h3>
+      <div class="meter" id="die-out"></div>
+      <h3>유전상수 설명</h3>
+      <div class="meter">
+        <b>평행판 축전기</b>: C = εA/d = κ·ε₀·A/d (κ: 유전상수, ε₀ = 8.854×10⁻¹² F/m)<br><br>
+        <b>유전상수 κ</b>: 진공 대비 유전율 비율(무차원). 유전체가 전기장을 약화시켜 같은 전압에서 더 많은 전하를 저장 → C가 κ배 커진다.<br><br>
+        <b>측정 원리 (교재 방법)</b><br>
+        ① 함수발생기(10 kHz 사인파) + 저항 R(1 kΩ) + 평행판을 <b>직렬</b>로 연결<br>
+        ② 판 전압 V₁과 전체 전압 V₂를 멀티미터·오실로스코프로 측정<br>
+        ③ C = V₁/(2πfR√(V₂²−V₁²)) — 저항과 축전기의 임피던스 분배<br>
+        ④ 판 간격 d를 3~60 mm로 바꿔가며 V₁(저항 R 양단 전압) 측정<br>
+        ⑤ C(d) = C_단자 + κε₀A·(1/d) → <b>1/d에 대한 직선</b><br>
+        · 기울기 = κε₀A → κε₀를 구하고, 진공값을 알면 κ 계산<br>
+        ⑥ 유리·테플론 판을 삽입해 κ_상대 = (C_삽입−C_단자)/(C_공기−C_단자)<br><br>
+        <b>주의</b><br>
+        · 측정 중 단자를 만지면 손의 정전용량이 더해져 오차가 커진다<br>
+        · C_단자(리드선·단자의 기생 용량)를 반드시 보정해야 한다<br>
+        · 주파수가 너무 높으면 유전율이 주파수에 의존(분산)하므로 10 kHz 저주파를 쓴다
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="app">C = κε₀A/d · C = V₁/(2πfR√(V₂²−V₁²)) · 1/d 직선 기울기 = κε₀A</footer>
+<script src="main.js"></script>
+</body>
+</html>
