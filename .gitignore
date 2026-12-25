@@ -2,6 +2,7 @@
 *.docx
 *.md
 !README.md
+!고급물리학_정리노트_정자체.docx
 !SECURITY.md
 !ARTEX-RUNBOOK.md
 !SECURITY-AUDIT-STANDARD.md
